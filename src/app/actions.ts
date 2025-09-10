@@ -4,6 +4,7 @@ import { enableCrossDisciplinaryAnalysis } from '@/ai/flows/enable-cross-discipl
 import { generateOceanographicReport } from '@/ai/flows/generate-oceanographic-reports';
 import { standardizeDiverseDataSets } from '@/ai/flows/standardize-diverse-data-sets';
 import { supportRealTimeDecisions } from '@/ai/flows/support-real-time-decisions';
+import { getChartExplanation } from '@/ai/flows/get-chart-explanation';
 import { z } from 'zod';
 
 const analysisSchema = z.object({
@@ -48,4 +49,14 @@ const ingestionSchema = z.object({
 export async function handleStandardization(formData: unknown) {
     const validatedData = ingestionSchema.parse(formData);
     return await standardizeDiverseDataSets(validatedData);
+}
+
+const chartExplanationSchema = z.object({
+  chartData: z.string(),
+  chartTitle: z.string(),
+});
+
+export async function handleChartExplanation(formData: unknown) {
+  const validatedData = chartExplanationSchema.parse(formData);
+  return await getChartExplanation(validatedData);
 }
