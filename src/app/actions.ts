@@ -5,6 +5,7 @@ import { generateOceanographicReport } from '@/ai/flows/generate-oceanographic-r
 import { standardizeDiverseDataSets } from '@/ai/flows/standardize-diverse-data-sets';
 import { supportRealTimeDecisions } from '@/ai/flows/support-real-time-decisions';
 import { getChartExplanation } from '@/ai/flows/get-chart-explanation';
+import { simulateScenario } from '@/ai/flows/simulate-scenario';
 import { z } from 'zod';
 
 const analysisSchema = z.object({
@@ -59,4 +60,13 @@ const chartExplanationSchema = z.object({
 export async function handleChartExplanation(formData: unknown) {
   const validatedData = chartExplanationSchema.parse(formData);
   return await getChartExplanation(validatedData);
+}
+
+const scenarioSchema = z.object({
+  scenario: z.string(),
+});
+
+export async function handleScenarioSimulation(formData: unknown) {
+  const validatedData = scenarioSchema.parse(formData);
+  return await simulateScenario(validatedData);
 }

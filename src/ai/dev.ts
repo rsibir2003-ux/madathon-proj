@@ -6,3 +6,4 @@ import '@/ai/flows/support-real-time-decisions.ts';
 import '@/ai/flows/generate-oceanographic-reports.ts';
 import '@/ai/flows/standardize-diverse-data-sets.ts';
 import '@/ai/flows/get-chart-explanation.ts';
+import '@/ai/flows/simulate-scenario.ts';
