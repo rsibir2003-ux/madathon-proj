@@ -31,15 +31,12 @@ export function Dashboard() {
 
   useEffect(() => {
     let isMounted = true;
-    axios.get("http://localhost:5000/api/data?per_page=500")
-      .then(resp => {
-        if (isMounted) {
-            setRows(resp.data.data);
-        }
-      })
-      .catch(err => {
-        console.error("Failed to fetch data. Is the Flask API running? Using fallback data.", err);
-        // Load fallback data if API fails
+
+    // By default, use fallback data to avoid network errors if the API isn't running.
+    // To enable the API call, you can change the condition below.
+    const useApi = false; 
+
+    const loadFallbackData = () => {
         const fallbackData = oceanHealthData.map(d => ({
           Date: d.timestamp,
           Latitude: 9.93,
@@ -55,13 +52,29 @@ export function Dashboard() {
         }));
         if (isMounted) {
             setRows(fallbackData as Row[]);
-        }
-      })
-      .finally(() => {
-        if (isMounted) {
             setLoading(false);
         }
-      });
+    }
+
+    if (useApi) {
+        axios.get("http://localhost:5000/api/data?per_page=500")
+          .then(resp => {
+            if (isMounted) {
+                setRows(resp.data.data);
+            }
+          })
+          .catch(err => {
+            console.error("Failed to fetch data from API. Using fallback data.", err);
+            loadFallbackData();
+          })
+          .finally(() => {
+            if (isMounted) {
+                setLoading(false);
+            }
+          });
+    } else {
+        loadFallbackData();
+    }
     
     return () => {
         isMounted = false;
