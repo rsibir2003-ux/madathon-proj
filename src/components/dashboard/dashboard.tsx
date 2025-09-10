@@ -7,6 +7,7 @@ import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianG
 import dynamic from "next/dynamic";
 import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
 import { Loader2 } from "lucide-react";
+import { oceanHealthData } from "@/lib/data";
 
 const MapWithNoSSR = dynamic(() => import("./mini-map"), { ssr: false, loading: () => <div className="h-full w-full flex items-center justify-center"><Loader2 className="h-10 w-10 animate-spin" /></div> });
 
@@ -35,9 +36,22 @@ export function Dashboard() {
         setRows(resp.data.data);
       })
       .catch(err => {
-        console.error("Failed to fetch data. Is the Flask API running?", err);
+        console.error("Failed to fetch data. Is the Flask API running? Using fallback data.", err);
         // Load fallback data if API fails
-        setRows([]);
+        const fallbackData = oceanHealthData.map(d => ({
+          Date: d.timestamp,
+          Latitude: 9.95, // static fallback
+          Longitude: 76.28, // static fallback
+          Sea_Temp_C: d.temperature_c,
+          Salinity_PSU: d.salinity_psu,
+          Oxygen_mgL: d.oxygen_mgL,
+          Chlorophyll_mgM3: d.chlorophyll_ugL,
+          Species: 'Sardine', // static fallback
+          Abundance_Count: Math.floor(Math.random() * 1000), // random fallback
+          Otolith_Shape_Index: Math.random(), // random fallback
+          eDNA_Match_Confidence: '90%', // static fallback
+        }));
+        setRows(fallbackData as Row[]);
       })
       .finally(() => setLoading(false));
   }, []);
