@@ -45,6 +45,13 @@ export function OceanHealthChart() {
           strokeWidth={2}
           dot={false}
         />
+        <Line
+          dataKey="chlorophyll"
+          type="monotone"
+          stroke="var(--color-chlorophyll)"
+          strokeWidth={2}
+          dot={false}
+        />
       </LineChart>
     </ChartContainer>
   );

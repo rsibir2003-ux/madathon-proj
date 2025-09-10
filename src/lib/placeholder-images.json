@@ -23,6 +23,42 @@
       "description": "Otolith from a Merluccius merluccius fish",
       "imageUrl": "https://picsum.photos/seed/otolith4/400/300",
       "imageHint": "fish bone"
+    },
+    {
+      "id": "otolith5",
+      "description": "Otolith from a Scomber scombrus fish",
+      "imageUrl": "https://picsum.photos/seed/otolith5/400/300",
+      "imageHint": "fish bone"
+    },
+    {
+      "id": "otolith6",
+      "description": "Otolith from a Thunnus thynnus fish",
+      "imageUrl": "https://picsum.photos/seed/otolith6/400/300",
+      "imageHint": "fish bone"
+    },
+    {
+      "id": "otolith7",
+      "description": "Otolith from a Engraulis encrasicolus fish",
+      "imageUrl": "https://picsum.photos/seed/otolith7/400/300",
+      "imageHint": "fish bone"
+    },
+    {
+      "id": "otolith8",
+      "description": "Otolith from a Sardina pilchardus fish",
+      "imageUrl": "https://picsum.photos/seed/otolith8/400/300",
+      "imageHint": "fish bone"
+    },
+    {
+      "id": "otolith9",
+      "description": "Otolith from a Lophius piscatorius fish",
+      "imageUrl": "https://picsum.photos/seed/otolith9/400/300",
+      "imageHint": "fish bone"
+    },
+    {
+      "id": "otolith10",
+      "description": "Otolith from a Dicentrarchus labrax fish",
+      "imageUrl": "https://picsum.photos/seed/otolith10/400/300",
+      "imageHint": "fish bone"
     }
   ]
 }
