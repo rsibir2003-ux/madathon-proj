@@ -6,6 +6,7 @@ import { standardizeDiverseDataSets } from '@/ai/flows/standardize-diverse-data-
 import { supportRealTimeDecisions } from '@/ai/flows/support-real-time-decisions';
 import { getChartExplanation } from '@/ai/flows/get-chart-explanation';
 import { simulateScenario } from '@/ai/flows/simulate-scenario';
+import { simulateMultiScenario } from '@/ai/flows/simulate-multi-scenario';
 import { z } from 'zod';
 
 const analysisSchema = z.object({
@@ -69,4 +70,13 @@ const scenarioSchema = z.object({
 export async function handleScenarioSimulation(formData: unknown) {
   const validatedData = scenarioSchema.parse(formData);
   return await simulateScenario(validatedData);
+}
+
+const multiScenarioSchema = z.object({
+  scenarios: z.array(z.string()),
+});
+
+export async function handleMultiScenarioSimulation(formData: unknown) {
+  const validatedData = multiScenarioSchema.parse(formData);
+  return await simulateMultiScenario(validatedData);
 }

@@ -5,12 +5,14 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Separator } from '@/components/ui/separator';
-import { Loader2, Sparkles, Wand2, Beaker, LineChart as LineChartIcon } from 'lucide-react';
-import { handleChartExplanation, handleScenarioSimulation } from '@/app/actions';
+import { Loader2, Sparkles, Wand2, Beaker, LineChart as LineChartIcon, FlaskConical, X } from 'lucide-react';
+import { handleChartExplanation, handleScenarioSimulation, handleMultiScenarioSimulation } from '@/app/actions';
 import { oceanHealthData, oceanHealthConfig } from '@/lib/data';
 import type { SimulateScenarioOutput } from '@/ai/flows/simulate-scenario';
+import type { SimulateMultiScenarioOutput } from '@/ai/flows/simulate-multi-scenario';
 import { ChartContainer, ChartTooltip, ChartTooltipContent, ChartLegend, ChartLegendContent } from '@/components/ui/chart';
 import { LineChart, CartesianGrid, XAxis, YAxis, Line } from 'recharts';
+import { ScrollArea } from '../ui/scroll-area';
 
 
 export function AiCopilot() {
@@ -21,13 +23,16 @@ export function AiCopilot() {
   const [scenarioResult, setScenarioResult] = useState<SimulateScenarioOutput | null>(null);
   const [isSimulationLoading, setIsSimulationLoading] = useState(false);
 
+  const [multiScenarioInput, setMultiScenarioInput] = useState('');
+  const [scenarios, setScenarios] = useState<string[]>([]);
+  const [multiSimResults, setMultiSimResults] = useState<SimulateMultiScenarioOutput | null>(null);
+  const [isMultiSimLoading, setIsMultiSimLoading] = useState(false);
+
 
   const explainChart = async (chartTitle: string, data: any) => {
     setIsExplanationLoading(true);
     setExplanation('');
     try {
-      // We need to remove the 'month' key for the AI to understand the data better,
-      // as it's a display-only field.
       const dataForAI = data.map(({ month, ...rest }: any) => rest);
       const response = await handleChartExplanation({
         chartTitle,
@@ -57,9 +62,34 @@ export function AiCopilot() {
     }
   };
 
+  const addScenario = () => {
+    if (multiScenarioInput.trim()) {
+      setScenarios([...scenarios, multiScenarioInput.trim()]);
+      setMultiScenarioInput('');
+    }
+  };
+
+  const removeScenario = (index: number) => {
+    setScenarios(scenarios.filter((_, i) => i !== index));
+  };
+
+  const runMultiScenario = async () => {
+    if (scenarios.length === 0) return;
+    setIsMultiSimLoading(true);
+    setMultiSimResults(null);
+    try {
+      const response = await handleMultiScenarioSimulation({ scenarios });
+      setMultiSimResults(response);
+    } catch (error) {
+      console.error('Failed to run multi-simulation:', error);
+    } finally {
+      setIsMultiSimLoading(false);
+    }
+  }
+
 
   return (
-    <div className="h-full p-4 space-y-4 flex flex-col">
+    <ScrollArea className="h-full p-4 space-y-4 flex flex-col">
         <div className='flex items-center gap-2'>
             <Wand2 className="h-6 w-6 text-primary" />
             <h2 className="text-lg font-semibold">AI Co-Pilot</h2>
@@ -96,9 +126,9 @@ export function AiCopilot() {
 
       <Card className="bg-background/50">
         <CardHeader>
-          <CardTitle className="text-base">Scenario Simulator</CardTitle>
+          <CardTitle className="text-base">Single Scenario Simulator</CardTitle>
           <CardDescription className="text-xs">
-            Project the impact of potential environmental changes.
+            Project the impact of a potential environmental change.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-3">
@@ -124,39 +154,121 @@ export function AiCopilot() {
       {isSimulationLoading && <div className="flex justify-center items-center p-4"><Loader2 className="h-6 w-6 animate-spin text-primary" /></div>}
 
       {scenarioResult && (
-        <div className="flex-grow flex flex-col mt-4">
-            <Card className="bg-secondary flex-grow flex flex-col">
-                <CardHeader>
-                    <CardTitle className="text-base flex items-center gap-2"><LineChartIcon className="h-5 w-5" /> Scenario Projection</CardTitle>
-                </CardHeader>
-                <CardContent className="flex-grow flex flex-col space-y-4">
-                    <p className="text-xs text-muted-foreground whitespace-pre-wrap">{scenarioResult.explanation}</p>
-                    <div className="flex-grow min-h-[200px]">
-                      <ChartContainer config={oceanHealthConfig} className="h-full w-full">
-                        <LineChart data={scenarioResult.simulatedData}>
-                          <CartesianGrid vertical={false} />
-                          <XAxis dataKey="month" tickLine={false} axisLine={false} tickMargin={8} fontSize={10} />
-                          <YAxis tickMargin={8} fontSize={10} />
-                          <ChartTooltip content={<ChartTooltipContent />} />
-                          <ChartLegend content={<ChartLegendContent />} />
-                          {Object.keys(oceanHealthConfig).map((key) => (
-                            <Line
-                              key={key}
-                              dataKey={key}
-                              type="monotone"
-                              stroke={`var(--color-${key})`}
-                              strokeWidth={2}
-                              dot={false}
-                            />
-                          ))}
-                        </LineChart>
-                      </ChartContainer>
+        <Card className="bg-secondary flex-grow flex flex-col">
+            <CardHeader>
+                <CardTitle className="text-base flex items-center gap-2"><LineChartIcon className="h-5 w-5" /> Single Scenario Projection</CardTitle>
+            </CardHeader>
+            <CardContent className="flex-grow flex flex-col space-y-4">
+                <p className="text-xs text-muted-foreground whitespace-pre-wrap">{scenarioResult.explanation}</p>
+                <div className="flex-grow min-h-[200px]">
+                  <ChartContainer config={oceanHealthConfig} className="h-full w-full">
+                    <LineChart data={scenarioResult.simulatedData}>
+                      <CartesianGrid vertical={false} />
+                      <XAxis dataKey="month" tickLine={false} axisLine={false} tickMargin={8} fontSize={10} />
+                      <YAxis tickMargin={8} fontSize={10} />
+                      <ChartTooltip content={<ChartTooltipContent />} />
+                      <ChartLegend content={<ChartLegendContent />} />
+                      {Object.keys(oceanHealthConfig).map((key) => (
+                        <Line
+                          key={key}
+                          dataKey={key}
+                          type="monotone"
+                          stroke={`var(--color-${key})`}
+                          strokeWidth={2}
+                          dot={false}
+                        />
+                      ))}
+                    </LineChart>
+                  </ChartContainer>
+                </div>
+            </CardContent>
+        </Card>
+      )}
+
+      <Separator />
+
+      <Card className="bg-background/50">
+        <CardHeader>
+            <CardTitle className="text-base">Multi-Scenario Simulator</CardTitle>
+            <CardDescription className="text-xs">
+                Compare multiple scenarios side-by-side.
+            </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+            <div className="space-y-2">
+                {scenarios.map((s, idx) => (
+                    <div key={idx} className="flex items-center justify-between text-sm p-2 bg-secondary rounded-md">
+                        <span>{s}</span>
+                        <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => removeScenario(idx)}>
+                            <X className="h-4 w-4" />
+                        </Button>
                     </div>
-                </CardContent>
+                ))}
+            </div>
+            <div className='flex gap-2'>
+                <Input 
+                    placeholder="Add scenario..."
+                    value={multiScenarioInput}
+                    onChange={(e) => setMultiScenarioInput(e.target.value)}
+                    onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                            addScenario();
+                        }
+                    }}
+                />
+                <Button onClick={addScenario}>Add</Button>
+            </div>
+            <Button
+                size="sm"
+                variant="outline"
+                className="w-full"
+                onClick={runMultiScenario}
+                disabled={isMultiSimLoading || scenarios.length === 0}
+            >
+                {isMultiSimLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <FlaskConical className="mr-2 h-4 w-4" />}
+                Run {scenarios.length} Scenarios
+            </Button>
+        </CardContent>
+      </Card>
+      
+      {isMultiSimLoading && <div className="flex justify-center items-center p-4"><Loader2 className="h-6 w-6 animate-spin text-primary" /></div>}
+      
+      {multiSimResults && (
+        <div className="space-y-4 mt-4">
+          {multiSimResults.map((res, idx) => (
+            <Card key={idx} className="bg-secondary">
+              <CardHeader>
+                <CardTitle className="text-base">Scenario {idx + 1}: {res.scenario}</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-2">
+                <p className="text-xs text-muted-foreground whitespace-pre-wrap">{res.explanation}</p>
+                <div className="min-h-[200px]">
+                    <ChartContainer config={oceanHealthConfig} className="h-full w-full">
+                        <LineChart data={res.simulatedData}>
+                            <CartesianGrid vertical={false} />
+                            <XAxis dataKey="month" tickLine={false} axisLine={false} tickMargin={8} fontSize={10} />
+                            <YAxis tickMargin={8} fontSize={10} />
+                            <ChartTooltip content={<ChartTooltipContent />} />
+                            <ChartLegend content={<ChartLegendContent />} />
+                            {Object.keys(oceanHealthConfig).map((key) => (
+                                <Line
+                                key={key}
+                                dataKey={key}
+                                type="monotone"
+                                stroke={`var(--color-${key})`}
+                                strokeWidth={2}
+                                dot={false}
+                                />
+                            ))}
+                        </LineChart>
+                    </ChartContainer>
+                </div>
+              </CardContent>
             </Card>
+          ))}
         </div>
       )}
 
-    </div>
+    </ScrollArea>
   );
 }
