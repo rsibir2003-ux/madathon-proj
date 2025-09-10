@@ -30,10 +30,12 @@ export function Dashboard() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // In a real app, the API URL would be in an environment variable
+    let isMounted = true;
     axios.get("http://localhost:5000/api/data?per_page=500")
       .then(resp => {
-        setRows(resp.data.data);
+        if (isMounted) {
+            setRows(resp.data.data);
+        }
       })
       .catch(err => {
         console.error("Failed to fetch data. Is the Flask API running? Using fallback data.", err);
@@ -51,9 +53,19 @@ export function Dashboard() {
           Otolith_Shape_Index: Math.random(), // random fallback
           eDNA_Match_Confidence: '90%', // static fallback
         }));
-        setRows(fallbackData as Row[]);
+        if (isMounted) {
+            setRows(fallbackData as Row[]);
+        }
       })
-      .finally(() => setLoading(false));
+      .finally(() => {
+        if (isMounted) {
+            setLoading(false);
+        }
+      });
+    
+    return () => {
+        isMounted = false;
+    };
   }, []);
 
   // aggregate daily mean temp sample for chart
