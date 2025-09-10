@@ -15,9 +15,12 @@ export function AiCopilot() {
     setIsLoading(true);
     setExplanation('');
     try {
+      // We need to remove the 'month' key for the AI to understand the data better,
+      // as it's a display-only field.
+      const dataForAI = data.map(({ month, ...rest }: any) => rest);
       const response = await handleChartExplanation({
         chartTitle,
-        chartData: JSON.stringify(data, null, 2),
+        chartData: JSON.stringify(dataForAI, null, 2),
       });
       setExplanation(response.explanation);
     } catch (error) {

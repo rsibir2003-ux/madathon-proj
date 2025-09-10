@@ -25,32 +25,63 @@ export function OceanHealthChart() {
         <ChartTooltip content={<ChartTooltipContent />} />
         <ChartLegend content={<ChartLegendContent />} />
         <Line
-          dataKey="temperature"
+          dataKey="temperature_c"
           type="monotone"
-          stroke="var(--color-temperature)"
+          stroke="var(--color-temperature_c)"
           strokeWidth={2}
           dot={false}
         />
         <Line
-          dataKey="salinity"
+          dataKey="salinity_psu"
           type="monotone"
-          stroke="var(--color-salinity)"
+          stroke="var(--color-salinity_psu)"
           strokeWidth={2}
           dot={false}
         />
         <Line
-          dataKey="oxygen"
+          dataKey="oxygen_mgL"
           type="monotone"
-          stroke="var(--color-oxygen)"
+          stroke="var(--color-oxygen_mgL)"
           strokeWidth={2}
           dot={false}
         />
         <Line
-          dataKey="chlorophyll"
+          dataKey="chlorophyll_ugL"
           type="monotone"
-          stroke="var(--color-chlorophyll)"
+          stroke="var(--color-chlorophyll_ugL)"
           strokeWidth={2}
           dot={false}
+        />
+        <Line
+          dataKey="turbidity_NTU"
+          type="monotone"
+          stroke="var(--color-turbidity_NTU)"
+          strokeWidth={2}
+          dot={false}
+        />
+        <Line
+          dataKey="nitrate_uM"
+          type="monotone"
+          stroke="var(--color-nitrate_uM)"
+          strokeWidth={2}
+          dot={false}
+          strokeDasharray="3 3"
+        />
+        <Line
+          dataKey="phosphate_uM"
+          type="monotone"
+          stroke="var(--color-phosphate_uM)"
+          strokeWidth={2}
+          dot={false}
+          strokeDasharray="3 3"
+        />
+        <Line
+          dataKey="silicate_uM"
+          type="monotone"
+          stroke="var(--color-silicate_uM)"
+          strokeWidth={2}
+          dot={false}
+          strokeDasharray="3 3"
         />
       </LineChart>
     </ChartContainer>

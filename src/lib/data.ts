@@ -1,23 +1,28 @@
 export const oceanHealthData = [
-  { month: 'Jan', temperature: 22.1, salinity: 34.2, oxygen: 5.8, chlorophyll: 0.8 },
-  { month: 'Feb', temperature: 22.5, salinity: 34.1, oxygen: 5.9, chlorophyll: 1.1 },
-  { month: 'Mar', temperature: 23.2, salinity: 34.3, oxygen: 5.7, chlorophyll: 1.5 },
-  { month: 'Apr', temperature: 24.0, salinity: 34.5, oxygen: 5.6, chlorophyll: 2.1 },
-  { month: 'May', temperature: 25.1, salinity: 34.8, oxygen: 5.5, chlorophyll: 1.8 },
-  { month: 'Jun', temperature: 26.3, salinity: 35.1, oxygen: 5.4, chlorophyll: 1.4 },
-  { month: 'Jul', temperature: 26.8, salinity: 35.2, oxygen: 5.3, chlorophyll: 1.2 },
-  { month: 'Aug', temperature: 26.5, salinity: 35.0, oxygen: 5.5, chlorophyll: 1.0 },
-  { month: 'Sep', temperature: 25.9, salinity: 34.9, oxygen: 5.6, chlorophyll: 1.3 },
-  { month: 'Oct', temperature: 24.8, salinity: 34.7, oxygen: 5.7, chlorophyll: 1.6 },
-  { month: 'Nov', temperature: 23.9, salinity: 34.6, oxygen: 5.8, chlorophyll: 1.2 },
-  { month: 'Dec', temperature: 22.8, salinity: 34.4, oxygen: 5.9, chlorophyll: 0.9 },
-];
+  { timestamp: '2024-05-01T00:00:00Z', location_id: 1, temperature_c: 22.1, salinity_psu: 34.2, oxygen_mgL: 5.8, chlorophyll_ugL: 0.8, turbidity_NTU: 1.2, nitrate_uM: 2.1, phosphate_uM: 0.3, silicate_uM: 5.5, current_speed_ms: 0.2, current_direction_deg: 180 },
+  { timestamp: '2024-05-02T00:00:00Z', location_id: 1, temperature_c: 22.3, salinity_psu: 34.1, oxygen_mgL: 5.9, chlorophyll_ugL: 1.1, turbidity_NTU: 1.5, nitrate_uM: 1.9, phosphate_uM: 0.4, silicate_uM: 5.2, current_speed_ms: 0.3, current_direction_deg: 175 },
+  { timestamp: '2024-05-03T00:00:00Z', location_id: 1, temperature_c: 22.2, salinity_psu: 34.3, oxygen_mgL: 5.7, chlorophyll_ugL: 1.5, turbidity_NTU: 1.8, nitrate_uM: 2.5, phosphate_uM: 0.5, silicate_uM: 6.1, current_speed_ms: 0.2, current_direction_deg: 185 },
+  { timestamp: '2024-05-04T00:00:00Z', location_id: 1, temperature_c: 22.5, salinity_psu: 34.5, oxygen_mgL: 5.6, chlorophyll_ugL: 2.1, turbidity_NTU: 2.2, nitrate_uM: 3.1, phosphate_uM: 0.6, silicate_uM: 6.8, current_speed_ms: 0.4, current_direction_deg: 190 },
+  { timestamp: '2024-05-05T00:00:00Z', location_id: 1, temperature_c: 22.8, salinity_psu: 34.8, oxygen_mgL: 5.5, chlorophyll_ugL: 1.8, turbidity_NTU: 2.0, nitrate_uM: 2.8, phosphate_uM: 0.5, silicate_uM: 6.5, current_speed_ms: 0.3, current_direction_deg: 195 },
+  { timestamp: '2024-05-06T00:00:00Z', location_id: 1, temperature_c: 23.1, salinity_psu: 35.1, oxygen_mgL: 5.4, chlorophyll_ugL: 1.4, turbidity_NTU: 1.6, nitrate_uM: 2.4, phosphate_uM: 0.4, silicate_uM: 6.2, current_speed_ms: 0.2, current_direction_deg: 200 },
+  { timestamp: '2024-05-07T00:00:00Z', location_id: 1, temperature_c: 23.4, salinity_psu: 35.2, oxygen_mgL: 5.3, chlorophyll_ugL: 1.2, turbidity_NTU: 1.3, nitrate_uM: 2.2, phosphate_uM: 0.3, silicate_uM: 5.8, current_speed_ms: 0.3, current_direction_deg: 205 },
+  { timestamp: '2024-05-08T00:00:00Z', location_id: 1, temperature_c: 23.2, salinity_psu: 35.0, oxygen_mgL: 5.5, chlorophyll_ugL: 1.0, turbidity_NTU: 1.1, nitrate_uM: 2.0, phosphate_uM: 0.3, silicate_uM: 5.6, current_speed_ms: 0.2, current_direction_deg: 200 },
+  { timestamp: '2024-05-09T00:00:00Z', location_id: 1, temperature_c: 23.0, salinity_psu: 34.9, oxygen_mgL: 5.6, chlorophyll_ugL: 1.3, turbidity_NTU: 1.4, nitrate_uM: 2.3, phosphate_uM: 0.4, silicate_uM: 6.0, current_speed_ms: 0.3, current_direction_deg: 195 },
+  { timestamp: '2024-05-10T00:00:00Z', location_id: 1, temperature_c: 22.8, salinity_psu: 34.7, oxygen_mgL: 5.7, chlorophyll_ugL: 1.6, turbidity_NTU: 1.7, nitrate_uM: 2.6, phosphate_uM: 0.5, silicate_uM: 6.4, current_speed_ms: 0.2, current_direction_deg: 190 },
+  { timestamp: '2024-05-11T00:00:00Z', location_id: 1, temperature_c: 22.6, salinity_psu: 34.6, oxygen_mgL: 5.8, chlorophyll_ugL: 1.2, turbidity_NTU: 1.5, nitrate_uM: 2.2, phosphate_uM: 0.4, silicate_uM: 5.9, current_speed_ms: 0.3, current_direction_deg: 185 },
+  { timestamp: '2024-05-12T00:00:00Z', location_id: 1, temperature_c: 22.4, salinity_psu: 34.4, oxygen_mgL: 5.9, chlorophyll_ugL: 0.9, turbidity_NTU: 1.3, nitrate_uM: 1.8, phosphate_uM: 0.3, silicate_uM: 5.4, current_speed_ms: 0.2, current_direction_deg: 180 },
+].map(d => ({...d, month: new Date(d.timestamp).toLocaleString('default', { month: 'short' })}));
+
 
 export const oceanHealthConfig = {
-  temperature: { label: 'Temperature (°C)', color: 'hsl(var(--chart-1))' },
-  salinity: { label: 'Salinity (PSU)', color: 'hsl(var(--chart-2))' },
-  oxygen: { label: 'Oxygen (ml/L)', color: 'hsl(var(--chart-3))' },
-  chlorophyll: { label: 'Chlorophyll (mg/m³)', color: 'hsl(var(--chart-4))' },
+  temperature_c: { label: 'Temperature (°C)', color: 'hsl(var(--chart-1))' },
+  salinity_psu: { label: 'Salinity (PSU)', color: 'hsl(var(--chart-2))' },
+  oxygen_mgL: { label: 'Oxygen (mg/L)', color: 'hsl(var(--chart-3))' },
+  chlorophyll_ugL: { label: 'Chlorophyll (µg/L)', color: 'hsl(var(--chart-4))' },
+  turbidity_NTU: { label: 'Turbidity (NTU)', color: 'hsl(var(--chart-5))' },
+  nitrate_uM: { label: 'Nitrate (µM)', color: 'hsl(var(--chart-1))', strokeDasharray: "3 3" },
+  phosphate_uM: { label: 'Phosphate (µM)', color: 'hsl(var(--chart-2))', strokeDasharray: "3 3" },
+  silicate_uM: { label: 'Silicate (µM)', color: 'hsl(var(--chart-3))', strokeDasharray: "3 3" },
 };
 
 export const speciesSightingsData = [
