@@ -1,0 +1,51 @@
+'use server';
+
+import { enableCrossDisciplinaryAnalysis } from '@/ai/flows/enable-cross-disciplinary-analysis';
+import { generateOceanographicReport } from '@/ai/flows/generate-oceanographic-reports';
+import { standardizeDiverseDataSets } from '@/ai/flows/standardize-diverse-data-sets';
+import { supportRealTimeDecisions } from '@/ai/flows/support-real-time-decisions';
+import { z } from 'zod';
+
+const analysisSchema = z.object({
+  oceanParameters: z.string(),
+  biodiversityData: z.string(),
+  fishDistributionData: z.string(),
+  ecosystemHealthData: z.string(),
+});
+
+export async function handleAnalysis(formData: unknown) {
+  const validatedData = analysisSchema.parse(formData);
+  return await enableCrossDisciplinaryAnalysis(validatedData);
+}
+
+const reportSchema = z.object({
+  reportType: z.string(),
+  timePeriod: z.string(),
+  additionalContext: z.string().optional(),
+});
+
+export async function handleReportGeneration(formData: unknown) {
+  const validatedData = reportSchema.parse(formData);
+  return await generateOceanographicReport(validatedData);
+}
+
+const monitoringSchema = z.object({
+  eventDescription: z.string(),
+  oceanographicData: z.string().optional(),
+  fisheriesData: z.string().optional(),
+});
+
+export async function handleRealTimeDecision(formData: unknown) {
+  const validatedData = monitoringSchema.parse(formData);
+  return await supportRealTimeDecisions(validatedData);
+}
+
+const ingestionSchema = z.object({
+  datasetDescription: z.string(),
+  dataset: z.string(),
+});
+
+export async function handleStandardization(formData: unknown) {
+    const validatedData = ingestionSchema.parse(formData);
+    return await standardizeDiverseDataSets(validatedData);
+}

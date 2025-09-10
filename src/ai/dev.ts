@@ -1,1 +1,7 @@
-// Flows will be imported for their side effects in this file.
+import { config } from 'dotenv';
+config();
+
+import '@/ai/flows/enable-cross-disciplinary-analysis.ts';
+import '@/ai/flows/support-real-time-decisions.ts';
+import '@/ai/flows/generate-oceanographic-reports.ts';
+import '@/ai/flows/standardize-diverse-data-sets.ts';

@@ -1,0 +1,105 @@
+'use client';
+
+import {
+  Avatar,
+  AvatarFallback,
+  AvatarImage,
+} from '@/components/ui/avatar';
+import { Button } from '@/components/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { SidebarTrigger } from '@/components/ui/sidebar';
+import { usePathname } from 'next/navigation';
+import {
+  AlertTriangle,
+  BarChart,
+  Database,
+  Dna,
+  Fish,
+  FileText,
+  FlaskConical,
+  LayoutDashboard,
+  LogOut,
+  Settings,
+  User,
+} from 'lucide-react';
+
+const getPageTitle = (pathname: string) => {
+  switch (pathname) {
+    case '/dashboard':
+      return { title: 'Dashboard', icon: LayoutDashboard };
+    case '/data-management':
+      return { title: 'Data Management', icon: Database };
+    case '/analysis':
+      return { title: 'Correlation Analysis', icon: BarChart };
+    case '/reports':
+      return { title: 'Report Generation', icon: FileText };
+    case '/monitoring':
+      return { title: 'Real-Time Monitoring', icon: AlertTriangle };
+    case '/taxonomy':
+      return { title: 'Taxonomy', icon: Fish };
+    case '/otoliths':
+      return { title: 'Otoliths', icon: FlaskConical };
+    case '/edna':
+      return { title: 'eDNA', icon: Dna };
+    default:
+      return { title: 'AquaInsight', icon: LayoutDashboard };
+  }
+};
+
+export function AppHeader() {
+  const pathname = usePathname();
+  const { title, icon: Icon } = getPageTitle(pathname);
+
+  return (
+    <header className="sticky top-0 z-10 flex h-16 items-center gap-4 border-b bg-background/80 px-4 backdrop-blur-sm sm:px-6">
+      <SidebarTrigger className="md:hidden" />
+      <div className="flex items-center gap-2">
+        <Icon className="h-5 w-5 text-muted-foreground" />
+        <h1 className="text-lg font-semibold">{title}</h1>
+      </div>
+      <div className="ml-auto flex items-center gap-4">
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="ghost" className="relative h-8 w-8 rounded-full">
+              <Avatar className="h-9 w-9">
+                <AvatarImage src="https://i.pravatar.cc/150?u=a042581f4e29026704d" alt="@shadcn" />
+                <AvatarFallback>SC</AvatarFallback>
+              </Avatar>
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent className="w-56" align="end" forceMount>
+            <DropdownMenuLabel className="font-normal">
+              <div className="flex flex-col space-y-1">
+                <p className="text-sm font-medium leading-none">CMLRE Admin</p>
+                <p className="text-xs leading-none text-muted-foreground">
+                  admin@cmlre.gov.in
+                </p>
+              </div>
+            </DropdownMenuLabel>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem>
+              <User className="mr-2 h-4 w-4" />
+              <span>Profile</span>
+            </DropdownMenuItem>
+            <DropdownMenuItem>
+              <Settings className="mr-2 h-4 w-4" />
+              <span>Settings</span>
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem>
+              <LogOut className="mr-2 h-4 w-4" />
+              <span>Log out</span>
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
+    </header>
+  );
+}
