@@ -9,6 +9,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarSeparator,
+  SidebarGroupLabel
 } from '@/components/ui/sidebar';
 import {
   AlertTriangle,
@@ -52,6 +53,7 @@ export function AppSidebar() {
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>
+            <SidebarGroupLabel>Core Features</SidebarGroupLabel>
           <SidebarMenu>
             {navItems.map((item) => (
               <SidebarMenuItem key={item.href}>
@@ -73,6 +75,7 @@ export function AppSidebar() {
         </SidebarGroup>
         <SidebarSeparator />
         <SidebarGroup>
+        <SidebarGroupLabel>Data Views</SidebarGroupLabel>
           <SidebarMenu>
             {dataNavItems.map((item) => (
               <SidebarMenuItem key={item.href}>
