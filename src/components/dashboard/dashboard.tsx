@@ -42,16 +42,16 @@ export function Dashboard() {
         // Load fallback data if API fails
         const fallbackData = oceanHealthData.map(d => ({
           Date: d.timestamp,
-          Latitude: 15.49, // Changed from 9.95
-          Longitude: 73.82, // Changed from 76.28
+          Latitude: 9.93,
+          Longitude: 76.26,
           Sea_Temp_C: d.temperature_c,
           Salinity_PSU: d.salinity_psu,
           Oxygen_mgL: d.oxygen_mgL,
           Chlorophyll_mgM3: d.chlorophyll_ugL,
-          Species: 'Mackerel', // Changed from Sardine
+          Species: 'Sardine',
           Abundance_Count: Math.floor(Math.random() * 1000), // random fallback
           Otolith_Shape_Index: Math.random(), // random fallback
-          eDNA_Match_Confidence: '92%', // Changed from 90%
+          eDNA_Match_Confidence: '90%',
         }));
         if (isMounted) {
             setRows(fallbackData as Row[]);

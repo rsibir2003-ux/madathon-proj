@@ -13,7 +13,7 @@ type Point = {
 }
 
 export default function MiniMap({ points } : { points: Point[] }) {
-  const center: [number, number] = points.length > 0 ? [points[0].Latitude, points[0].Longitude] : [15.49, 73.82]; // Changed from [9.95, 76.28]
+  const center: [number, number] = points.length > 0 ? [points[0].Latitude, points[0].Longitude] : [9.93, 76.26];
   
   return (
     <MapContainer center={center} zoom={7} style={{ height: "100%", width: "100%" }}>
