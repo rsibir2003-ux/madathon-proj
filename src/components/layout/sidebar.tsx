@@ -19,6 +19,7 @@ import {
   Fish,
   FlaskConical,
   LayoutDashboard,
+  Waves,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -35,6 +36,7 @@ const dataNavItems = [
   { href: '/taxonomy', icon: Fish, label: 'Taxonomy' },
   { href: '/otoliths', icon: FlaskConical, label: 'Otoliths' },
   { href: '/edna', icon: Dna, label: 'eDNA' },
+  { href: '/acoustic', icon: Waves, label: 'Acoustic' },
 ];
 
 export function AppSidebar() {

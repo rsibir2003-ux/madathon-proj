@@ -34,6 +34,7 @@ import {
   User,
   Moon,
   Sun,
+  Waves,
 } from 'lucide-react';
 import { useTheme } from 'next-themes';
 
@@ -55,6 +56,8 @@ const getPageTitle = (pathname: string) => {
       return { title: 'Otoliths', icon: FlaskConical };
     case '/edna':
       return { title: 'eDNA', icon: Dna };
+    case '/acoustic':
+      return { title: 'Acoustic & Sonar', icon: Waves };
     default:
       return { title: 'AquaInsight', icon: LayoutDashboard };
   }

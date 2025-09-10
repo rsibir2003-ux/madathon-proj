@@ -73,3 +73,16 @@ export const ednaData = [
   { id: 'EDNA009', sequenceId: 'OM456789', collectionDate: '2023-11-01', location: 'Celebes Sea', speciesDetected: 'Decapterus russelli' },
   { id: 'EDNA010', sequenceId: 'PQ012345', collectionDate: '2023-11-10', location: 'Sulu Sea', speciesDetected: 'Stolephorus indicus' },
 ];
+
+export const acousticData = [
+  { transectId: 'TR001', date: '2023-11-01', area: 'Area 5', frequency: '38 kHz', svMean: -65.2, biomassEst: 1200.5 },
+  { transectId: 'TR002', date: '2023-11-02', area: 'Area 5', frequency: '120 kHz', svMean: -71.8, biomassEst: 850.2 },
+  { transectId: 'TR003', date: '2023-11-03', area: 'Area 6', frequency: '38 kHz', svMean: -68.1, biomassEst: 950.0 },
+  { transectId: 'TR004', date: '2023-11-04', area: 'Area 6', frequency: '200 kHz', svMean: -75.0, biomassEst: 450.7 },
+  { transectId: 'TR005', date: '2023-11-05', area: 'Area 7', frequency: '120 kHz', svMean: -70.5, biomassEst: 1100.8 },
+  { transectId: 'TR006', date: '2023-11-06', area: 'Area 7', frequency: '38 kHz', svMean: -64.3, biomassEst: 1500.1 },
+  { transectId: 'TR007', date: '2023-11-07', area: 'Area 8', frequency: '200 kHz', svMean: -78.2, biomassEst: 300.4 },
+  { transectId: 'TR008', date: '2023-11-08', area: 'Area 8', frequency: '120 kHz', svMean: -72.1, biomassEst: 700.6 },
+  { transectId: 'TR009', date: '2023-11-09', area: 'Area 9', frequency: '38 kHz', svMean: -66.9, biomassEst: 1350.9 },
+  { transectId: 'TR010', date: '2023-11-10', area: 'Area 9', frequency: '120 kHz', svMean: -73.4, biomassEst: 650.3 },
+];
