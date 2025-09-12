@@ -5,7 +5,7 @@ import {firebase} from '@genkit-ai/firebase';
 
 const ai = genkit({
   plugins: [
-    googleAI({apiVersion: 'v1beta'}),
+    googleAI(),
     firebase(), // Initialize firebase plugin
   ],
   // add metadata for explainability usage
