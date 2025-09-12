@@ -33,10 +33,10 @@ export function AnalysisForm() {
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      oceanParameters: '',
-      biodiversityData: '',
-      fishDistributionData: '',
-      ecosystemHealthData: '',
+      oceanParameters: 'Over the last 60 days in the Arabian Sea, sea surface temperature shows a warming trend of +1.5°C. Salinity has remained stable at 35 PSU, while dissolved oxygen levels have decreased by 8% in coastal zones below 50m depth.',
+      biodiversityData: 'A significant increase in Noctiluca scintillans blooms has been observed, covering approximately 250 square kilometers. Concurrent satellite data indicates a 30% increase in chlorophyll-a concentration in the same region. Zooplankton density has declined by 15%.',
+      fishDistributionData: 'Indian Oil Sardine (Sardinella longiceps) populations have shown a northward shift of approximately 75km along the coastline. Sightings of juvenile Yellowfin Tuna have increased in the northern sector, suggesting a potential shift in spawning grounds.',
+      ecosystemHealthData: 'Minor coral bleaching events (affecting ~5% of colonies) were recorded at two reef sites. Water turbidity has increased by 12% near river mouths following recent monsoon activity. eDNA analysis shows a slight increase in invasive ascidian species.',
     },
   });
 
