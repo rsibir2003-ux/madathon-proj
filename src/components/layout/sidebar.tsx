@@ -12,21 +12,36 @@ import {
   SidebarGroupLabel
 } from '@/components/ui/sidebar';
 import {
+  AlertTriangle,
+  BarChart,
+  Database,
+  Dna,
+  FileText,
+  Fish,
+  FlaskConical,
   LayoutDashboard,
-  CloudSunRain,
-  Tractor,
-  Bus,
+  Waves,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
-const dashboardNavItems = [
-  { href: '/dashboard', icon: LayoutDashboard, label: 'Main Dashboard' },
-  { href: '/monsoon', icon: CloudSunRain, label: 'Monsoon & Disaster' },
-  { href: '/agri', icon: Tractor, label: 'Agriculture & Fisheries' },
-  { href: '/transport', icon: Bus, label: 'Transport & Accidents' },
+const coreNavItems = [
+  { href: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
+  { href: '/monitoring', icon: AlertTriangle, label: 'Real-Time Monitoring' },
 ];
 
+const dataNavItems = [
+    { href: '/data-management', icon: Database, label: 'Data Management' },
+    { href: '/analysis', icon: BarChart, label: 'Correlation Analysis' },
+    { href: '/reports', icon: FileText, label: 'Report Generation' },
+];
+
+const biologyNavItems = [
+  { href: '/taxonomy', icon: Fish, label: 'Taxonomy' },
+  { href: '/otoliths', icon: FlaskConical, label: 'Otoliths' },
+  { href: '/edna', icon: Dna, label: 'eDNA' },
+  { href: '/acoustic', icon: Waves, label: 'Acoustic' },
+];
 
 export function AppSidebar() {
   const pathname = usePathname();
@@ -36,14 +51,58 @@ export function AppSidebar() {
       <SidebarHeader>
         <div className="flex items-center gap-2">
           <Icons.logo className="h-8 w-8 text-primary" />
-          <span className="text-lg font-semibold text-primary">KGIP</span>
+          <span className="text-lg font-semibold text-primary">AquaInsight</span>
         </div>
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>
-            <SidebarGroupLabel>Dashboards</SidebarGroupLabel>
+            <SidebarGroupLabel>Core</SidebarGroupLabel>
           <SidebarMenu>
-            {dashboardNavItems.map((item) => (
+            {coreNavItems.map((item) => (
+              <SidebarMenuItem key={item.href}>
+                <SidebarMenuButton
+                  asChild
+                  isActive={pathname === item.href}
+                  tooltip={item.label}
+                  as={Link}
+                  href={item.href}
+                >
+                  <>
+                    <item.icon />
+                    <span>{item.label}</span>
+                  </>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            ))}
+          </SidebarMenu>
+        </SidebarGroup>
+        <SidebarSeparator />
+        <SidebarGroup>
+        <SidebarGroupLabel>Data</SidebarGroupLabel>
+          <SidebarMenu>
+            {dataNavItems.map((item) => (
+              <SidebarMenuItem key={item.href}>
+                <SidebarMenuButton
+                  asChild
+                  isActive={pathname === item.href}
+                  tooltip={item.label}
+                  as={Link}
+                  href={item.href}
+                >
+                  <>
+                    <item.icon />
+                    <span>{item.label}</span>
+                  </>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            ))}
+          </SidebarMenu>
+        </SidebarGroup>
+        <SidebarSeparator />
+        <SidebarGroup>
+        <SidebarGroupLabel>Biology</SidebarGroupLabel>
+          <SidebarMenu>
+            {biologyNavItems.map((item) => (
               <SidebarMenuItem key={item.href}>
                 <SidebarMenuButton
                   asChild

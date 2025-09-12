@@ -5,8 +5,8 @@ import { ThemeProvider } from '@/components/theme-provider';
 import 'leaflet/dist/leaflet.css';
 
 export const metadata: Metadata = {
-  title: 'KGIP',
-  description: 'Kerala Governance Intelligence Platform',
+  title: 'AquaInsight',
+  description: 'AI-driven Unified Data Platform for Oceanographic, Fisheries, and Molecular Biodiversity Insights',
 };
 
 export default function RootLayout({
