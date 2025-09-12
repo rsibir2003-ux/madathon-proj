@@ -9,7 +9,7 @@ export default function DataManagementPage() {
         <CardHeader>
           <CardTitle>Data Ingestion & Standardization</CardTitle>
           <CardDescription>
-            Upload or paste raw data to be standardized by the AI into a consistent format.
+            Upload or paste raw data to be standardized by the AI into a consistent format. Supports CSV, TSV, GeoParquet, and more.
           </CardDescription>
         </CardHeader>
         <CardContent>

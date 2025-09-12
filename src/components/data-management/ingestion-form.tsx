@@ -75,7 +75,7 @@ export function IngestionForm() {
             name="dataset"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Raw Dataset</FormLabel>
+                <FormLabel>Raw Dataset (CSV, TSV, GeoParquet, etc.)</FormLabel>
                 <FormControl>
                   <Textarea
                     placeholder="Paste your raw data here (e.g., CSV, JSON, or unstructured text)."
