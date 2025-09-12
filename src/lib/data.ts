@@ -133,21 +133,6 @@ export const speciesSightingsData = [
     { name: 'Haddock', value: 200, fill: 'hsl(var(--chart-5))' },
 ];
 
-export const taxonomyData = [
-  { id: 'TX001', kingdom: 'Animalia', phylum: 'Chordata', class: 'Actinopterygii', order: 'Scombriformes', family: 'Scombridae', genus: 'Scomber', species: 'S. scombrus' },
-  { id: 'TX002', kingdom: 'Animalia', phylum: 'Chordata', class: 'Actinopterygii', order: 'Clupeiformes', family: 'Clupeidae', genus: 'Sardina', species: 'S. pilchardus' },
-  { id: 'TX003', kingdom: 'Animalia', phylum: 'Chordata', class: 'Actinopterygii', order: 'Scombriformes', family: 'Scombridae', genus: 'Thunnus', species: 'T. thynnus' },
-  { id: 'TX004', kingdom: 'Animalia', phylum: 'Mollusca', class: 'Cephalopoda', order: 'Teuthida', family: 'Loliginidae', genus: 'Loligo', species: 'L. vulgaris' },
-  { id: 'TX005', kingdom: 'Animalia', phylum: 'Arthropoda', class: 'Malacostraca', order: 'Decapoda', family: 'Nephropidae', genus: 'Homarus', species: 'H. gammarus' },
-  { id: 'TX006', kingdom: 'Animalia', phylum: 'Chordata', class: 'Actinopterygii', order: 'Gadiformes', family: 'Gadidae', genus: 'Gadus', species: 'G. morhua' },
-  { id: 'TX007', kingdom: 'Animalia', phylum: 'Chordata', class: 'Actinopterygii', order: 'Clupeiformes', family: 'Engraulidae', genus: 'Engraulis', species: 'E. encrasicolus' },
-  { id: 'TX008', kingdom: 'Animalia', phylum: 'Chordata', class: 'Actinopterygii', order: 'Perciformes', family: 'Lutjanidae', genus: 'Lutjanus', species: 'L. campechanus' },
-  { id: 'TX009', kingdom: 'Animalia', phylum: 'Chordata', class: 'Actinopterygii', order: 'Gadiformes', family: 'Merlucciidae', genus: 'Merluccius', species: 'M. merluccius' },
-  { id: 'TX010', kingdom: 'Animalia', phylum: 'Mollusca', class: 'Bivalvia', order: 'Mytiloida', family: 'Mytilidae', genus: 'Mytilus', species: 'M. edulis' },
-  { id: 'TX011', kingdom: 'Animalia', phylum: 'Echinodermata', class: 'Asteroidea', order: 'Forcipulatida', family: 'Asteriidae', genus: 'Asterias', species: 'A. rubens' },
-  { id: 'TX012', kingdom: 'Animalia', phylum: 'Cnidaria', class: 'Scyphozoa', order: 'Semaeostomeae', family: 'Ulmaridae', genus: 'Aurelia', species: 'A. aurita' },
-];
-
 export const otolithData = [
   { id: 'OT001', species: 'Gadus morhua', collectionDate: '2023-05-12', location: 'North Sea', imageId: 'otolith1' },
   { id: 'OT002', species: 'Salmo salar', collectionDate: '2023-06-21', location: 'Baltic Sea', imageId: 'otolith2' },
