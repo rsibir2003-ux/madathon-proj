@@ -2,9 +2,7 @@
 
 import {
   Activity,
-  AlertTriangle,
   Droplet,
-  Fish,
   Thermometer,
   Waves,
 } from 'lucide-react';
@@ -13,7 +11,14 @@ import { OceanHealthChart } from './ocean-health-chart';
 import { SpeciesSightingChart } from './species-sighting-chart';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '../ui/card';
 import { oceanHealthData } from '@/lib/data';
-import { RecentEventsTable } from './recent-events-table';
+import dynamic from 'next/dynamic';
+import { Loader2 } from 'lucide-react';
+
+const InteractiveMap = dynamic(() => import('./interactive-map').then(mod => mod.InteractiveMap), {
+    ssr: false,
+    loading: () => <div className="h-[500px] w-full flex items-center justify-center"><Loader2 className="h-10 w-10 animate-spin text-primary" /></div>
+});
+
 
 export function Dashboard() {
     const latestData = oceanHealthData[oceanHealthData.length - 1];
@@ -57,6 +62,30 @@ export function Dashboard() {
           icon={<Activity className="h-5 w-5 text-muted-foreground" />}
         />
       </div>
+      
+      <Card>
+        <CardHeader>
+          <CardTitle>Real-Time Monitoring Map</CardTitle>
+          <CardDescription>
+            Interactive map of live monitoring events. Click an event marker for details and AI analysis.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="h-[500px] w-full p-0">
+            <InteractiveMap events={oceanHealthData.map(d => ({
+                vesselId: d.vesselId,
+                latitude: d.latitude,
+                longitude: d.longitude,
+                timestamp: d.timestamp,
+                vesselName: d.vesselId.slice(0,6), // Placeholder
+                vesselFlag: d.vesselFlag,
+                activity: d.activity,
+                speciesCaught: d.speciesCaught,
+                catchWeightKg: d.catchWeightKg,
+                alertStatus: d.alertStatus,
+                alertReason: d.alertReason
+            }))} />
+        </CardContent>
+      </Card>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <Card>
@@ -82,18 +111,6 @@ export function Dashboard() {
           </CardContent>
         </Card>
       </div>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Recent Monitoring Events</CardTitle>
-          <CardDescription>
-            A log of the latest vessel activities and environmental alerts from real-time monitoring.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-            <RecentEventsTable />
-        </CardContent>
-      </Card>
     </div>
   );
 }
