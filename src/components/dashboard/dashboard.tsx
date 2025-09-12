@@ -33,8 +33,8 @@ type Point = {
 
 export function Dashboard() {
     const mapPoints = oceanHealthData.map(d => ({
-        Latitude: 9.93,
-        Longitude: 76.26,
+        Latitude: 9.931233,
+        Longitude: 76.267303,
         Species: 'Sardine',
         Date: d.timestamp,
         Abundance_Count: Math.floor(Math.random() * 1000),
@@ -77,7 +77,7 @@ export function Dashboard() {
       <Card>
         <CardHeader>
           <CardTitle>Spatial Data Points (Sample)</CardTitle>
-          <CardDescription>A map view of recent data collection points. Click points for details.</CardDescription>
+          <CardDescription>A map view of recent data collection points near Kerala. Click points for details.</CardDescription>
         </CardHeader>
         <CardContent>
           <div className="h-[450px] w-full rounded-md overflow-hidden border">
