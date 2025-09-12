@@ -8,9 +8,6 @@ const ai = genkit({
     googleAI(),
     firebase(), // Initialize firebase plugin
   ],
-  // add metadata for explainability usage
-  explainability: true,
-  logLevel: 'debug',
   flowStateStore: 'firestore',
   traceStore: 'firestore',
 });
