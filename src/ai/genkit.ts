@@ -1,7 +1,17 @@
-import {genkit} from 'genkit';
-import {googleAI} from '@genkit-ai/googleai';
+import { genkit } from "genkit";
+import { googleAI } from "@genkit-ai/googleai";
+import { firebase } from "@genkit-ai/firebase";
 
-export const ai = genkit({
-  plugins: [googleAI()],
-  model: 'googleai/gemini-2.5-flash',
+const ai = genkit({
+  plugins: [
+    googleAI({ apiVersion: "v1beta" }),
+    firebase(), // Initialize firebase plugin
+  ],
+  // add metadata for explainability usage
+  explainability: true,
+  logLevel: "debug",
+  flowStateStore: "firestore",
+  traceStore: "firestore"
 });
+
+export { ai };

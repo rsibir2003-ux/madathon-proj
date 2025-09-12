@@ -21,45 +21,30 @@ import {
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import { usePathname } from 'next/navigation';
 import {
-  AlertTriangle,
-  BarChart,
-  Database,
-  Dna,
-  Fish,
-  FileText,
-  FlaskConical,
   LayoutDashboard,
   LogOut,
   Settings,
   User,
   Moon,
   Sun,
-  Waves,
+  CloudSunRain,
+  Tractor,
+  Bus,
 } from 'lucide-react';
 import { useTheme } from 'next-themes';
 
 const getPageTitle = (pathname: string) => {
   switch (pathname) {
     case '/dashboard':
-      return { title: 'Dashboard', icon: LayoutDashboard };
-    case '/data-management':
-      return { title: 'Data Management', icon: Database };
-    case '/analysis':
-      return { title: 'Correlation Analysis', icon: BarChart };
-    case '/reports':
-      return { title: 'Report Generation', icon: FileText };
-    case '/monitoring':
-      return { title: 'Real-Time Monitoring', icon: AlertTriangle };
-    case '/taxonomy':
-      return { title: 'Taxonomy', icon: Fish };
-    case '/otoliths':
-      return { title: 'Otoliths', icon: FlaskConical };
-    case '/edna':
-      return { title: 'eDNA', icon: Dna };
-    case '/acoustic':
-      return { title: 'Acoustic & Sonar', icon: Waves };
+      return { title: 'KGIP Dashboard', icon: LayoutDashboard };
+    case '/monsoon':
+      return { title: 'Monsoon & Disaster', icon: CloudSunRain };
+    case '/agri':
+      return { title: 'Agriculture & Fisheries', icon: Tractor };
+    case '/transport':
+      return { title: 'Transport & Accidents', icon: Bus };
     default:
-      return { title: 'AquaInsight', icon: LayoutDashboard };
+      return { title: 'KGIP', icon: LayoutDashboard };
   }
 };
 
@@ -80,17 +65,17 @@ export function AppHeader() {
           <DropdownMenuTrigger asChild>
             <Button variant="ghost" className="relative h-8 w-8 rounded-full">
               <Avatar className="h-9 w-9">
-                <AvatarImage src="https://i.pravatar.cc/150?u=a042581f4e29026704d" alt="@shadcn" />
-                <AvatarFallback>SC</AvatarFallback>
+                <AvatarImage src="https://i.pravatar.cc/150?u=a042581f4e29026704d" alt="Kerala State Admin" />
+                <AvatarFallback>KA</AvatarFallback>
               </Avatar>
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent className="w-56" align="end" forceMount>
             <DropdownMenuLabel className="font-normal">
               <div className="flex flex-col space-y-1">
-                <p className="text-sm font-medium leading-none">CMLRE Admin</p>
+                <p className="text-sm font-medium leading-none">State Admin</p>
                 <p className="text-xs leading-none text-muted-foreground">
-                  admin@cmlre.gov.in
+                  admin@kerala.gov.in
                 </p>
               </div>
             </DropdownMenuLabel>
