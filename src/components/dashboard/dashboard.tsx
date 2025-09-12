@@ -13,6 +13,8 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '../ui
 import { oceanHealthData } from '@/lib/data';
 import dynamic from 'next/dynamic';
 import { Loader2 } from 'lucide-react';
+import { RecentEventsTable } from './recent-events-table';
+
 
 const InteractiveMap = dynamic(() => import('./interactive-map').then(mod => mod.InteractiveMap), {
     ssr: false,
@@ -71,19 +73,7 @@ export function Dashboard() {
           </CardDescription>
         </CardHeader>
         <CardContent className="h-[500px] w-full p-0">
-            <InteractiveMap events={oceanHealthData.map(d => ({
-                vesselId: d.vesselId,
-                latitude: d.latitude,
-                longitude: d.longitude,
-                timestamp: d.timestamp,
-                vesselName: d.vesselId.slice(0,6), // Placeholder
-                vesselFlag: d.vesselFlag,
-                activity: d.activity,
-                speciesCaught: d.speciesCaught,
-                catchWeightKg: d.catchWeightKg,
-                alertStatus: d.alertStatus,
-                alertReason: d.alertReason
-            }))} />
+            <InteractiveMap events={oceanHealthData} />
         </CardContent>
       </Card>
 
@@ -100,15 +90,13 @@ export function Dashboard() {
           </CardContent>
         </Card>
         <Card>
-          <CardHeader>
-            <CardTitle>Top Species Sightings</CardTitle>
-            <CardDescription>
-                A summary of the most frequently sighted species in recent surveys.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <SpeciesSightingChart />
-          </CardContent>
+            <CardHeader>
+                <CardTitle>Recent Monitoring Events</CardTitle>
+                <CardDescription>A log of the latest activities from monitored vessels and areas.</CardDescription>
+            </CardHeader>
+            <CardContent>
+                <RecentEventsTable events={oceanHealthData.slice(-10).reverse()} />
+            </CardContent>
         </Card>
       </div>
     </div>
