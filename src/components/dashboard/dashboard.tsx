@@ -1,152 +1,97 @@
 'use client';
-// components/Dashboard.tsx (React + TypeScript + Tailwind)
-// Requires: recharts, react-leaflet, leaflet, axios
-import React, { useEffect, useState } from "react";
-import axios from "axios";
-import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, Legend } from "recharts";
-import dynamic from "next/dynamic";
-import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
-import { Loader2 } from "lucide-react";
-import { oceanHealthData } from "@/lib/data";
 
-const MapWithNoSSR = dynamic(() => import("./mini-map"), { ssr: false, loading: () => <div className="h-full w-full flex items-center justify-center"><Loader2 className="h-10 w-10 animate-spin" /></div> });
-
-type Row = {
-  Date: string;
-  Latitude: number;
-  Longitude: number;
-  Sea_Temp_C: number;
-  Salinity_PSU: number;
-  Oxygen_mgL: number;
-  Chlorophyll_mgM3: number;
-  Species: string;
-  Abundance_Count: number;
-  Otolith_Shape_Index: number;
-  eDNA_Match_Confidence: string;
-};
+import {
+  Activity,
+  AlertTriangle,
+  Droplet,
+  Fish,
+  Thermometer,
+  Waves,
+} from 'lucide-react';
+import { KpiCard } from './kpi-card';
+import { OceanHealthChart } from './ocean-health-chart';
+import { SpeciesSightingChart } from './species-sighting-chart';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '../ui/card';
+import { oceanHealthData } from '@/lib/data';
+import { RecentEventsTable } from './recent-events-table';
 
 export function Dashboard() {
-  const [rows, setRows] = useState<Row[]>([]);
-  const [loading, setLoading] = useState(true);
+    const latestData = oceanHealthData[oceanHealthData.length - 1];
+    const prevData = oceanHealthData[oceanHealthData.length - 2];
 
-  useEffect(() => {
-    let isMounted = true;
-
-    // By default, use fallback data to avoid network errors if the API isn't running.
-    // To enable the API call, you can change the condition below.
-    const useApi = false; 
-
-    const loadFallbackData = () => {
-        const fallbackData = oceanHealthData.map(d => ({
-          Date: d.timestamp,
-          Latitude: 9.93,
-          Longitude: 76.26,
-          Sea_Temp_C: d.temperature_c,
-          Salinity_PSU: d.salinity_psu,
-          Oxygen_mgL: d.oxygen_mgL,
-          Chlorophyll_mgM3: d.chlorophyll_ugL,
-          Species: 'Sardine',
-          Abundance_Count: Math.floor(Math.random() * 1000), // random fallback
-          Otolith_Shape_Index: Math.random(), // random fallback
-          eDNA_Match_Confidence: '90%',
-        }));
-        if (isMounted) {
-            setRows(fallbackData as Row[]);
-            setLoading(false);
-        }
+    const getChangeType = (current: number, previous: number) => {
+        if (current > previous) return 'increase';
+        if (current < previous) return 'decrease';
+        return 'increase'; // default
     }
-
-    if (useApi) {
-        axios.get("http://localhost:5000/api/data?per_page=500")
-          .then(resp => {
-            if (isMounted) {
-                setRows(resp.data.data);
-            }
-          })
-          .catch(err => {
-            console.error("Failed to fetch data from API. Using fallback data.", err);
-            loadFallbackData();
-          })
-          .finally(() => {
-            if (isMounted) {
-                setLoading(false);
-            }
-          });
-    } else {
-        loadFallbackData();
-    }
-    
-    return () => {
-        isMounted = false;
-    };
-  }, []);
-
-  // aggregate daily mean temp sample for chart
-  const daily = rows.reduce((acc: any, r) => {
-    const date = r.Date.split('T')[0];
-    acc[date] = acc[date] || { Date: date, Sea_Temp_C: 0, count: 0 };
-    acc[date].Sea_Temp_C += parseFloat(r.Sea_Temp_C as unknown as string) || 0;
-    acc[date].count += 1;
-    return acc;
-  }, {});
-  
-  const dailyArr = Object.values(daily).map((v: any) => ({ Date: v.Date, "Sea Temp": +(v.Sea_Temp_C / v.count).toFixed(2) }))
-    .sort((a:any,b:any)=> a.Date.localeCompare(b.Date)).slice(-60);
-
-  const topSpecies = rows.length > 0 ? [...new Set(rows.slice(0, 10).map(r => r.Species))].join(", ") : 'N/A';
-
-  if (loading) {
-    return <div className="h-full w-full flex items-center justify-center"><Loader2 className="h-12 w-12 animate-spin text-primary" /></div>
-  }
 
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <Card className="lg:col-span-2">
-            <CardHeader>
-                <CardTitle>Sea Surface Temperature (last 60 days avg)</CardTitle>
-            </CardHeader>
-            <CardContent>
-                <ResponsiveContainer width="100%" height={300}>
-                <LineChart data={dailyArr}>
-                    <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis dataKey="Date" tick={{ fontSize: 12 }} />
-                    <YAxis tick={{ fontSize: 12 }} />
-                    <Tooltip />
-                    <Legend />
-                    <Line type="monotone" dataKey="Sea Temp" stroke="hsl(var(--primary))" strokeWidth={2} dot={false} />
-                </LineChart>
-                </ResponsiveContainer>
-            </CardContent>
-        </Card>
+      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <KpiCard
+          title="Avg. Temperature"
+          value={`${latestData.temperature_c}°C`}
+          change={`${(latestData.temperature_c - prevData.temperature_c).toFixed(1)}°C`}
+          changeType={getChangeType(latestData.temperature_c, prevData.temperature_c)}
+          icon={<Thermometer className="h-5 w-5 text-muted-foreground" />}
+        />
+        <KpiCard
+          title="Avg. Salinity"
+          value={`${latestData.salinity_psu} PSU`}
+          change={`${(latestData.salinity_psu - prevData.salinity_psu).toFixed(1)} PSU`}
+          changeType={getChangeType(latestData.salinity_psu, prevData.salinity_psu)}
+          icon={<Waves className="h-5 w-5 text-muted-foreground" />}
+        />
+        <KpiCard
+          title="Avg. Oxygen"
+          value={`${latestData.oxygen_mgL} mg/L`}
+            change={`${(latestData.oxygen_mgL - prevData.oxygen_mgL).toFixed(1)} mg/L`}
+            changeType={getChangeType(latestData.oxygen_mgL, prevData.oxygen_mgL)}
+          icon={<Droplet className="h-5 w-5 text-muted-foreground" />}
+        />
+        <KpiCard
+          title="Chlorophyll"
+          value={`${latestData.chlorophyll_ugL} µg/L`}
+            change={`${(latestData.chlorophyll_ugL - prevData.chlorophyll_ugL).toFixed(1)} µg/L`}
+            changeType={getChangeType(latestData.chlorophyll_ugL, prevData.chlorophyll_ugL)}
+          icon={<Activity className="h-5 w-5 text-muted-foreground" />}
+        />
+      </div>
 
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <Card>
-            <CardHeader>
-                <CardTitle>Quick Stats</CardTitle>
-            </CardHeader>
-            <CardContent>
-                <div className="mt-4 space-y-4 text-sm">
-                    <div className="flex justify-between">
-                        <span className="text-muted-foreground">Records Loaded:</span>
-                        <span className="font-semibold">{rows.length}</span>
-                    </div>
-                    <div className="flex flex-col">
-                        <span className="text-muted-foreground">Top Species (sample):</span>
-                        <span className="font-semibold truncate">{topSpecies}</span>
-                    </div>
-                </div>
-            </CardContent>
+          <CardHeader>
+            <CardTitle>Ocean Health Trends</CardTitle>
+            <CardDescription>
+                A multi-parameter view of key oceanographic indicators over the last recorded period.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <OceanHealthChart />
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
+            <CardTitle>Top Species Sightings</CardTitle>
+            <CardDescription>
+                A summary of the most frequently sighted species in recent surveys.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <SpeciesSightingChart />
+          </CardContent>
         </Card>
       </div>
 
       <Card>
         <CardHeader>
-            <CardTitle>Spatial Data Points</CardTitle>
+          <CardTitle>Recent Monitoring Events</CardTitle>
+          <CardDescription>
+            A log of the latest vessel activities and environmental alerts from real-time monitoring.
+          </CardDescription>
         </CardHeader>
         <CardContent>
-            <div className="h-[450px] w-full rounded-md overflow-hidden border">
-                <MapWithNoSSR points={rows.slice(0,500)} />
-            </div>
+            <RecentEventsTable />
         </CardContent>
       </Card>
     </div>
