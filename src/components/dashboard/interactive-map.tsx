@@ -50,6 +50,13 @@ const getMarkerIcon = (status: string) => {
       });
 };
 
+const getBadgeVariant = (status: string): "destructive" | "warning" | "success" | "default" | "secondary" | "outline" | null | undefined => {
+    if (status === 'Violation') return 'destructive';
+    if (status === 'Warning') return 'warning';
+    if (status === 'Clear') return 'success';
+    return 'default';
+};
+
 export function InteractiveMap({ events }: InteractiveMapProps) {
     const [selectedEvent, setSelectedEvent] = useState<Event | null>(null);
     const [isAnalysisLoading, setIsAnalysisLoading] = useState(false);
@@ -94,7 +101,7 @@ export function InteractiveMap({ events }: InteractiveMapProps) {
                         <div className="font-bold text-base">{event.vesselName}</div>
                         <div><span className="font-semibold">Vessel ID:</span> {event.vesselId} ({event.vesselFlag})</div>
                         <div><span className="font-semibold">Activity:</span> {event.activity}</div>
-                        <div><span className="font-semibold">Status:</span> <Badge variant={event.alertStatus === 'Violation' ? 'destructive' : event.alertStatus === 'Warning' ? 'warning' : 'success'}>{event.alertStatus}</Badge></div>
+                        <div><span className="font-semibold">Status:</span> <Badge variant={getBadgeVariant(event.alertStatus)}>{event.alertStatus}</Badge></div>
                         <Button size="sm" className="w-full" onClick={() => handleAnalyze(event)}>Analyze with AI</Button>
                     </div>
                 </Popup>
@@ -126,10 +133,6 @@ export function InteractiveMap({ events }: InteractiveMapProps) {
                          </div>
                     )}
                 </div>
-                <button className="absolute right-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-accent data-[state=open]:text-muted-foreground" onClick={handleCloseDialog}>
-                    <X className="h-4 w-4" />
-                    <span className="sr-only">Close</span>
-                </button>
             </DialogContent>
         </Dialog>
         </>

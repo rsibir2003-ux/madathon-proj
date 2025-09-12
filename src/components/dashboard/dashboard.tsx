@@ -8,7 +8,6 @@ import {
 } from 'lucide-react';
 import { KpiCard } from './kpi-card';
 import { OceanHealthChart } from './ocean-health-chart';
-import { SpeciesSightingChart } from './species-sighting-chart';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '../ui/card';
 import { oceanHealthData } from '@/lib/data';
 import dynamic from 'next/dynamic';
@@ -31,6 +30,19 @@ export function Dashboard() {
         if (current < previous) return 'decrease';
         return 'increase'; // default
     }
+    
+    const monitoringEvents = oceanHealthData.map(d => ({
+        vesselId: `VESSEL-${d.location_id}${Math.floor(Math.random()*1000)}`,
+        latitude: 9.93 + (Math.random() - 0.5) * 2,
+        longitude: 76.26 + (Math.random() - 0.5) * 2,
+        timestamp: d.timestamp,
+        vesselName: `Vessel ${d.location_id}`,
+        vesselFlag: "IN",
+        activity: "Fishing",
+        speciesCaught: "Sardine",
+        catchWeightKg: Math.floor(Math.random() * 500),
+        alertStatus: ["Clear", "Warning", "Violation"][Math.floor(Math.random()*3)],
+    }));
 
   return (
     <div className="space-y-6">
@@ -73,11 +85,11 @@ export function Dashboard() {
           </CardDescription>
         </CardHeader>
         <CardContent className="h-[500px] w-full p-0">
-            <InteractiveMap events={oceanHealthData} />
+            <InteractiveMap events={monitoringEvents} />
         </CardContent>
       </Card>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6">
         <Card>
           <CardHeader>
             <CardTitle>Ocean Health Trends</CardTitle>
@@ -95,7 +107,7 @@ export function Dashboard() {
                 <CardDescription>A log of the latest activities from monitored vessels and areas.</CardDescription>
             </CardHeader>
             <CardContent>
-                <RecentEventsTable events={oceanHealthData.slice(-10).reverse()} />
+                <RecentEventsTable events={monitoringEvents.slice(-10).reverse()} />
             </CardContent>
         </Card>
       </div>

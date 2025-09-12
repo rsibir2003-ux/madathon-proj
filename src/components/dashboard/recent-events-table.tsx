@@ -28,10 +28,11 @@ type RecentEventsTableProps = {
 };
 
 export function RecentEventsTable({ events }: RecentEventsTableProps) {
-    const getBadgeVariant = (status: string) => {
+    const getBadgeVariant = (status: string): "destructive" | "warning" | "success" | "default" | "secondary" | "outline" | null | undefined => {
         if (status === 'Violation') return 'destructive';
         if (status === 'Warning') return 'warning';
-        return 'success';
+        if (status === 'Clear') return 'success';
+        return 'default';
     }
 
     return (
