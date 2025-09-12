@@ -8,7 +8,6 @@ import dynamic from "next/dynamic";
 import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
 import { Loader2 } from "lucide-react";
 import { oceanHealthData } from "@/lib/data";
-import 'leaflet/dist/leaflet.css';
 
 const MapWithNoSSR = dynamic(() => import("./mini-map"), { ssr: false, loading: () => <div className="h-full w-full flex items-center justify-center"><Loader2 className="h-10 w-10 animate-spin" /></div> });
 
