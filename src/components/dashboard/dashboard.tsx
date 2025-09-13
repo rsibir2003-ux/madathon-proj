@@ -41,7 +41,7 @@ const SiteDataChart = ({ data, metric }: { data: SiteData; metric: Metric }) => 
     }));
   }, [data, metric]);
 
-  const { unit, color } = metricDetails[metric];
+  const { unit } = metricDetails[metric];
   const gradientId = `color-${metric}`;
 
   return (
@@ -49,11 +49,11 @@ const SiteDataChart = ({ data, metric }: { data: SiteData; metric: Metric }) => 
       <AreaChart data={chartData} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>
         <defs>
           <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="5%" stopColor={color} stopOpacity={0.4} />
-            <stop offset="95%" stopColor={color} stopOpacity={0} />
+            <stop offset="5%" stopColor="hsl(var(--chart-3))" stopOpacity={0.4} />
+            <stop offset="95%" stopColor="hsl(var(--chart-3))" stopOpacity={0} />
           </linearGradient>
         </defs>
-        <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border) / 0.5)" />
+        <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border) / 0.2)" />
         <XAxis dataKey="month" tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 12 }} tickLine={false} axisLine={false} />
         <YAxis
           tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 12 }}
@@ -71,7 +71,7 @@ const SiteDataChart = ({ data, metric }: { data: SiteData; metric: Metric }) => 
           labelStyle={{ color: 'hsl(var(--foreground))' }}
           formatter={(value: number) => [`${value.toFixed(2)} ${unit}`, null]}
         />
-        <Area type="monotone" dataKey="value" stroke={color} strokeWidth={2} fill={`url(#${gradientId})`} />
+        <Area type="monotone" dataKey="value" stroke="hsl(var(--chart-3))" strokeWidth={2} fill={`url(#${gradientId})`} />
       </AreaChart>
     </ResponsiveContainer>
   );
@@ -83,7 +83,7 @@ export function Dashboard() {
   const [lastUpdated, setLastUpdated] = useState(new Date());
 
   useEffect(() => {
-    const timer = setInterval(() => setLastUpdated(new Date()), 5000);
+    const timer = setInterval(() => setLastUpdated(new Date()), 1000);
     return () => clearInterval(timer);
   }, []);
   
@@ -121,12 +121,12 @@ export function Dashboard() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <Tabs defaultValue="temperature_c">
-            <TabsList className="grid w-full grid-cols-2 sm:grid-cols-4 lg:grid-cols-8">
+          <Tabs defaultValue="temperature_c" className="w-full">
+            <TabsList className="grid w-full grid-cols-2 md:grid-cols-4 lg:grid-cols-8 h-auto flex-wrap">
               {(Object.keys(metricDetails) as Metric[]).map((metric) => {
                 const { label, icon: Icon } = metricDetails[metric];
                 return (
-                  <TabsTrigger key={metric} value={metric}>
+                  <TabsTrigger key={metric} value={metric} className="py-2">
                     <Icon className="mr-2 h-4 w-4" />
                     {label}
                   </TabsTrigger>
@@ -134,7 +134,7 @@ export function Dashboard() {
               })}
             </TabsList>
             {(Object.keys(metricDetails) as Metric[]).map((metric) => (
-              <TabsContent key={metric} value={metric}>
+              <TabsContent key={metric} value={metric} className="pt-4">
                 <SiteDataChart data={selectedSiteData} metric={metric} />
               </TabsContent>
             ))}
