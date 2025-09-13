@@ -1,3 +1,4 @@
+'use client';
 export const oceanHealthConfig = {
   temperature_c: { label: 'Temperature (°C)', color: 'hsl(var(--chart-1))' },
   salinity_psu: { label: 'Salinity (PSU)', color: 'hsl(var(--chart-2))' },
@@ -11,10 +12,17 @@ export const oceanHealthConfig = {
 
 const generateSiteData = (siteId: string, siteName: string, region: string, lat: number, lon: number, baseTemp: number, baseSalinity: number, baseOxygen: number) => {
   const data = [];
-  const startDate = new Date('2024-01-01');
-  for (let i = 0; i < 12; i++) {
-    const date = new Date(startDate);
-    date.setMonth(startDate.getMonth() + i);
+  const today = new Date();
+  const numDays = 90;
+
+  for (let i = 0; i < numDays; i++) {
+    const date = new Date(today);
+    date.setDate(today.getDate() - (numDays - 1 - i));
+    
+    // Create a slow-moving sine wave over the 90 days for the core metrics
+    const dayOfYearSin = Math.sin((i / numDays) * Math.PI * 2);
+    const dayOfYearCos = Math.cos((i / numDays) * Math.PI * 2);
+
     data.push({
       timestamp: date.toISOString(),
       siteId,
@@ -22,19 +30,20 @@ const generateSiteData = (siteId: string, siteName: string, region: string, lat:
       region,
       latitude: lat,
       longitude: lon,
-      month: date.toLocaleString('default', { month: 'short' }),
-      temperature_c: parseFloat((baseTemp + Math.sin(i / 3) * 2 + (Math.random() - 0.5)).toFixed(2)),
-      salinity_psu: parseFloat((baseSalinity + Math.cos(i / 4) * 0.5 + (Math.random() - 0.5) * 0.2).toFixed(2)),
-      oxygen_mgL: parseFloat((baseOxygen - Math.sin(i / 2) * 0.5 + (Math.random() - 0.5) * 0.1).toFixed(2)),
-      chlorophyll_ugL: parseFloat((1.5 + Math.sin(i / 2) * 1 + Math.random() * 0.5).toFixed(2)),
-      turbidity_NTU: parseFloat((2.0 + Math.cos(i / 3) * 0.5 + Math.random() * 0.3).toFixed(2)),
-      nitrate_uM: parseFloat((3.0 + Math.sin(i/2.5) * 1.5 + Math.random() * 0.5).toFixed(2)),
-      phosphate_uM: parseFloat((0.5 + Math.cos(i/3.5) * 0.2 + Math.random() * 0.1).toFixed(2)),
-      silicate_uM: parseFloat((6.0 + Math.sin(i/4) * 2 + Math.random() * 0.8).toFixed(2)),
+      date: date.toLocaleDateString('default', { month: 'short', day: 'numeric' }),
+      temperature_c: parseFloat((baseTemp + dayOfYearSin * 2 + (Math.random() - 0.5) * 0.5).toFixed(2)),
+      salinity_psu: parseFloat((baseSalinity + dayOfYearCos * 0.5 + (Math.random() - 0.5) * 0.2).toFixed(2)),
+      oxygen_mgL: parseFloat((baseOxygen - dayOfYearSin * 0.5 + (Math.random() - 0.5) * 0.1).toFixed(2)),
+      chlorophyll_ugL: parseFloat(Math.max(0, 1.5 + dayOfYearSin * 1 + Math.random() * 0.5).toFixed(2)),
+      turbidity_NTU: parseFloat(Math.max(0, 2.0 + dayOfYearCos * 0.5 + Math.random() * 0.3).toFixed(2)),
+      nitrate_uM: parseFloat(Math.max(0, 3.0 + dayOfYearSin * 1.5 + Math.random() * 0.5).toFixed(2)),
+      phosphate_uM: parseFloat(Math.max(0, 0.5 + dayOfYearCos * 0.2 + Math.random() * 0.1).toFixed(2)),
+      silicate_uM: parseFloat(Math.max(0, 6.0 + dayOfYearSin * 2 + Math.random() * 0.8).toFixed(2)),
     });
   }
   return data;
 }
+
 
 export const oceanHealthDataBySite = {
   kochi: generateSiteData('kochi', 'Kochi', 'Arabian Sea', 9.9312, 76.2673, 28, 34.5, 5.5),
@@ -43,8 +52,6 @@ export const oceanHealthDataBySite = {
   visakhapatnam: generateSiteData('visakhapatnam', 'Visakhapatnam', 'Bay of Bengal', 17.6868, 83.2185, 28.5, 34.0, 5.6),
   port_blair: generateSiteData('port_blair', 'Port Blair', 'Andaman Sea', 11.6234, 92.7265, 29.5, 33.5, 6.0),
 };
-
-export const oceanHealthData = oceanHealthDataBySite.kochi;
 
 export const speciesSightingsData = [
     { name: 'Mackerel', value: 340, fill: 'hsl(var(--chart-1))' },
@@ -112,3 +119,5 @@ export const acousticData = [
   { transectId: 'TR009', date: '2023-11-09', area: 'Area 9', frequency: '38 kHz', svMean: -66.9, biomassEst: 1350.9 },
   { transectId: 'TR010', date: '2023-11-10', area: 'Area 9', frequency: '120 kHz', svMean: -73.4, biomassEst: 650.3 },
 ];
+
+export const oceanHealthData = oceanHealthDataBySite.kochi;

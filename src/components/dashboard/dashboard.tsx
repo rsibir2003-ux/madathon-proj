@@ -3,7 +3,7 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import dynamic from 'next/dynamic';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts';
 import { Loader2, Thermometer, Waves, Wind, Leaf, FlaskConical } from 'lucide-react';
 import { oceanHealthDataBySite } from '@/lib/data';
@@ -15,7 +15,7 @@ const MiniMap = dynamic(() => import('./mini-map'), {
 
 type SiteData = (typeof oceanHealthDataBySite)['kochi'];
 type ChartData = {
-  month: string;
+  date: string;
   value: number;
 };
 type Metric = 'temperature_c' | 'salinity_psu' | 'oxygen_mgL' | 'chlorophyll_ugL' | 'turbidity_NTU' | 'nitrate_uM' | 'phosphate_uM' | 'silicate_uM';
@@ -36,30 +36,44 @@ const metricDetails: Record<Metric, { label: string; unit: string; icon: React.E
 const SiteDataChart = ({ data, metric }: { data: SiteData; metric: Metric }) => {
   const chartData: ChartData[] = useMemo(() => {
     return data.map(item => ({
-      month: item.month,
+      date: item.date,
       value: item[metric],
     }));
   }, [data, metric]);
 
-  const { unit } = metricDetails[metric];
+  const { unit, color } = metricDetails[metric];
   const gradientId = `color-${metric}`;
+
+  const yDomain = useMemo(() => {
+    const values = chartData.map(d => d.value);
+    const min = Math.min(...values);
+    const max = Math.max(...values);
+    const padding = (max - min) * 0.1;
+    return [Math.floor((min - padding) * 10) / 10, Math.ceil((max + padding) * 10) / 10];
+  }, [chartData]);
 
   return (
     <ResponsiveContainer width="100%" height={250}>
       <AreaChart data={chartData} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>
         <defs>
           <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="5%" stopColor="hsl(var(--chart-3))" stopOpacity={0.4} />
-            <stop offset="95%" stopColor="hsl(var(--chart-3))" stopOpacity={0} />
+            <stop offset="5%" stopColor={color} stopOpacity={0.4} />
+            <stop offset="95%" stopColor={color} stopOpacity={0} />
           </linearGradient>
         </defs>
         <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border) / 0.2)" />
-        <XAxis dataKey="month" tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 12 }} tickLine={false} axisLine={false} />
+        <XAxis 
+          dataKey="date" 
+          tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 12 }} 
+          tickLine={false} 
+          axisLine={false}
+          interval={14} // Show a tick every 2 weeks
+        />
         <YAxis
           tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 12 }}
           tickLine={false}
           axisLine={false}
-          domain={['dataMin - 1', 'dataMax + 1']}
+          domain={yDomain}
           tickFormatter={(value) => value.toFixed(1)}
         />
         <Tooltip
@@ -67,11 +81,12 @@ const SiteDataChart = ({ data, metric }: { data: SiteData; metric: Metric }) => 
             backgroundColor: 'hsl(var(--background))',
             borderColor: 'hsl(var(--border))',
             borderRadius: 'var(--radius)',
+            boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)',
           }}
           labelStyle={{ color: 'hsl(var(--foreground))' }}
           formatter={(value: number) => [`${value.toFixed(2)} ${unit}`, null]}
         />
-        <Area type="monotone" dataKey="value" stroke="hsl(var(--chart-3))" strokeWidth={2} fill={`url(#${gradientId})`} />
+        <Area type="monotone" dataKey="value" stroke={color} strokeWidth={2} fill={`url(#${gradientId})`} />
       </AreaChart>
     </ResponsiveContainer>
   );
@@ -80,6 +95,7 @@ const SiteDataChart = ({ data, metric }: { data: SiteData; metric: Metric }) => 
 
 export function Dashboard() {
   const [selectedSiteId, setSelectedSiteId] = useState<keyof typeof oceanHealthDataBySite>('kochi');
+  const [activeMetric, setActiveMetric] = useState<Metric>('chlorophyll_ugL');
   const [lastUpdated, setLastUpdated] = useState(new Date());
 
   useEffect(() => {
@@ -107,7 +123,7 @@ export function Dashboard() {
           <CardDescription>Select a monitoring site on the map to view detailed oceanographic data.</CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="h-[400px] w-full rounded-md overflow-hidden border">
+          <div className="h-[400px] w-full rounded-md overflow-hidden border border-border/20">
             <MiniMap sites={sites} onSiteSelect={setSelectedSiteId} selectedSiteId={selectedSiteId} />
           </div>
         </CardContent>
@@ -121,23 +137,21 @@ export function Dashboard() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <Tabs defaultValue="temperature_c" className="w-full">
-            <TabsList className="grid w-full grid-cols-2 md:grid-cols-4 lg:grid-cols-8 h-auto flex-wrap">
+          <Tabs value={activeMetric} onValueChange={(value) => setActiveMetric(value as Metric)} className="w-full">
+            <TabsList className="grid w-full grid-cols-2 md:grid-cols-4 lg:grid-cols-4 h-auto flex-wrap gap-2 p-2 bg-card">
               {(Object.keys(metricDetails) as Metric[]).map((metric) => {
                 const { label, icon: Icon } = metricDetails[metric];
                 return (
-                  <TabsTrigger key={metric} value={metric} className="py-2">
-                    <Icon className="mr-2 h-4 w-4" />
+                  <TabsTrigger key={metric} value={metric} className="flex-1 py-3 text-sm data-[state=active]:bg-primary/10 data-[state=active]:text-primary data-[state=active]:shadow-none">
+                    <Icon className="mr-2 h-5 w-5" />
                     {label}
                   </TabsTrigger>
                 );
               })}
             </TabsList>
-            {(Object.keys(metricDetails) as Metric[]).map((metric) => (
-              <TabsContent key={metric} value={metric} className="pt-4">
-                <SiteDataChart data={selectedSiteData} metric={metric} />
-              </TabsContent>
-            ))}
+            <div className="pt-4">
+              <SiteDataChart data={selectedSiteData} metric={activeMetric} />
+            </div>
           </Tabs>
         </CardContent>
       </Card>
