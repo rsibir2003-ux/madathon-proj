@@ -6,14 +6,28 @@ import {
   Thermometer,
   Waves,
 } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
 import { KpiCard } from './kpi-card';
 import { OceanHealthChart } from './ocean-health-chart';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '../ui/card';
-import { oceanHealthData } from '@/lib/data';
+import { oceanHealthData as initialOceanHealthData } from '@/lib/data';
 import dynamic from 'next/dynamic';
 import { Loader2 } from 'lucide-react';
 import { RecentEventsTable } from './recent-events-table';
 
+type Event = {
+    vesselId: string;
+    latitude: number;
+    longitude: number;
+    timestamp: string;
+    vesselName: string;
+    vesselFlag: string;
+    activity: string;
+    speciesCaught: string | null;
+    catchWeightKg: number;
+    alertStatus: string;
+    alertReason?: string;
+};
 
 const InteractiveMap = dynamic(() => import('./interactive-map').then(mod => mod.InteractiveMap), {
     ssr: false,
@@ -21,7 +35,52 @@ const InteractiveMap = dynamic(() => import('./interactive-map').then(mod => mod
 });
 
 
+const generateMonitoringEvent = (dataPoint: any): Event => ({
+    vesselId: `VESSEL-${dataPoint.location_id}${Math.floor(Math.random() * 1000)}`,
+    latitude: 9.93 + (Math.random() - 0.5) * 2,
+    longitude: 76.26 + (Math.random() - 0.5) * 2,
+    timestamp: new Date().toISOString(),
+    vesselName: `Vessel ${dataPoint.location_id}`,
+    vesselFlag: "IN",
+    activity: ["Fishing", "Patrolling", "Anchored", "Transiting"][Math.floor(Math.random() * 4)],
+    speciesCaught: "Sardine",
+    catchWeightKg: Math.floor(Math.random() * 500),
+    alertStatus: ["Clear", "Warning", "Violation"][Math.floor(Math.random()*3)],
+});
+
+const fluctuateData = (data: any[]) => {
+    return data.map(d => ({
+        ...d,
+        temperature_c: parseFloat((d.temperature_c + (Math.random() - 0.5) * 0.2).toFixed(1)),
+        salinity_psu: parseFloat((d.salinity_psu + (Math.random() - 0.5) * 0.1).toFixed(1)),
+        oxygen_mgL: parseFloat((d.oxygen_mgL + (Math.random() - 0.5) * 0.1).toFixed(1)),
+        chlorophyll_ugL: parseFloat((d.chlorophyll_ugL + (Math.random() - 0.5) * 0.2).toFixed(1)),
+    }));
+};
+
 export function Dashboard() {
+    const [oceanHealthData, setOceanHealthData] = useState(initialOceanHealthData);
+    const [monitoringEvents, setMonitoringEvents] = useState<Event[]>([]);
+
+    useEffect(() => {
+        const interval = setInterval(() => {
+            // Fluctuate ocean health data
+            const newHealthData = fluctuateData(oceanHealthData);
+            setOceanHealthData(newHealthData);
+
+            // Generate new set of monitoring events
+            const newMonitoringEvents = newHealthData.map(generateMonitoringEvent);
+            setMonitoringEvents(newMonitoringEvents);
+
+        }, 5000); // Update every 5 seconds
+
+        // Initial load
+        setMonitoringEvents(initialOceanHealthData.map(generateMonitoringEvent));
+        
+        return () => clearInterval(interval);
+    }, [oceanHealthData]);
+
+
     const latestData = oceanHealthData[oceanHealthData.length - 1];
     const prevData = oceanHealthData[oceanHealthData.length - 2];
 
@@ -31,19 +90,6 @@ export function Dashboard() {
         return 'increase'; // default
     }
     
-    const monitoringEvents = oceanHealthData.map(d => ({
-        vesselId: `VESSEL-${d.location_id}${Math.floor(Math.random()*1000)}`,
-        latitude: 9.93 + (Math.random() - 0.5) * 2,
-        longitude: 76.26 + (Math.random() - 0.5) * 2,
-        timestamp: d.timestamp,
-        vesselName: `Vessel ${d.location_id}`,
-        vesselFlag: "IN",
-        activity: "Fishing",
-        speciesCaught: "Sardine",
-        catchWeightKg: Math.floor(Math.random() * 500),
-        alertStatus: ["Clear", "Warning", "Violation"][Math.floor(Math.random()*3)],
-    }));
-
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
@@ -81,7 +127,7 @@ export function Dashboard() {
         <CardHeader>
           <CardTitle>Real-Time Monitoring Map</CardTitle>
           <CardDescription>
-            Interactive map of live monitoring events. Click an event marker for details and AI analysis.
+            Interactive map of live monitoring events. Data updates every 5 seconds.
           </CardDescription>
         </CardHeader>
         <CardContent className="h-[500px] w-full p-0">

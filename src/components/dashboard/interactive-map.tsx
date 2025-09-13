@@ -1,7 +1,7 @@
 'use client'
-import React, { useState } from "react";
-import { MapContainer, TileLayer, Marker, Popup } from "react-leaflet";
-import { divIcon } from 'leaflet';
+import React, { useState, useEffect } from "react";
+import { MapContainer, TileLayer, Marker, Popup, useMap } from "react-leaflet";
+import { divIcon, LatLngExpression } from 'leaflet';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { Badge } from "@/components/ui/badge";
 import { Button } from "../ui/button";
@@ -37,7 +37,7 @@ const getMarkerIcon = (status: string) => {
     if (status === 'Clear') bgColor = 'bg-green-600';
 
     const iconMarkup = renderToStaticMarkup(
-        <div className={`relative flex items-center justify-center w-6 h-6 rounded-full ${bgColor} border-2 border-white shadow-md`}>
+        <div className={`relative flex items-center justify-center w-6 h-6 rounded-full ${bgColor} border-2 border-white shadow-md animate-pulse`}>
          <div className="w-2 h-2 bg-white rounded-full"></div>
         </div>
       );
@@ -50,12 +50,25 @@ const getMarkerIcon = (status: string) => {
       });
 };
 
-const getBadgeVariant = (status: string): "destructive" | "warning" | "success" | "default" | "secondary" | "outline" | null | undefined => {
+const getBadgeVariant = (status: string): "destructive" | "secondary" | "outline" | null | undefined => {
     if (status === 'Violation') return 'destructive';
-    if (status === 'Warning') return 'warning';
-    if (status === 'Clear') return 'success';
+    if (status === 'Warning') return 'secondary';
+    if (status === 'Clear') return 'default';
     return 'default';
 };
+
+const MapUpdater = ({ events }: { events: Event[] }) => {
+    const map = useMap();
+    useEffect(() => {
+        if (events.length > 0) {
+            const bounds = events.map(e => [e.latitude, e.longitude] as LatLngExpression);
+            if (bounds.length > 0) {
+                map.fitBounds(bounds, { padding: [50, 50] });
+            }
+        }
+    }, [events, map]);
+    return null;
+}
 
 export function InteractiveMap({ events }: InteractiveMapProps) {
     const [selectedEvent, setSelectedEvent] = useState<Event | null>(null);
@@ -95,7 +108,7 @@ export function InteractiveMap({ events }: InteractiveMapProps) {
             url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
             />
             {events.map((event) => (
-            <Marker key={event.vesselId + event.timestamp} position={[event.latitude, event.longitude]} icon={getMarkerIcon(event.alertStatus)}>
+            <Marker key={event.vesselId} position={[event.latitude, event.longitude]} icon={getMarkerIcon(event.alertStatus)}>
                 <Popup>
                     <div className="space-y-2 text-sm">
                         <div className="font-bold text-base">{event.vesselName}</div>
@@ -107,6 +120,7 @@ export function InteractiveMap({ events }: InteractiveMapProps) {
                 </Popup>
             </Marker>
             ))}
+            <MapUpdater events={events} />
         </MapContainer>
 
         <Dialog open={!!selectedEvent} onOpenChange={(isOpen) => !isOpen && handleCloseDialog()}>
