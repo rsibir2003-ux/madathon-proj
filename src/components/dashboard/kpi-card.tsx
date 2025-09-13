@@ -1,39 +1,37 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
-import { ArrowDownRight, ArrowUpRight } from 'lucide-react';
+import { ArrowDown, ArrowUp } from 'lucide-react';
 
 type KpiCardProps = {
   title: string;
   value: string;
   change: string;
-  icon: React.ReactNode;
   changeType: 'increase' | 'decrease';
 };
 
-export function KpiCard({ title, value, change, icon, changeType }: KpiCardProps) {
+export function KpiCard({ title, value, change, changeType }: KpiCardProps) {
   return (
     <Card>
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-        <CardTitle className="text-sm font-medium">{title}</CardTitle>
-        {icon}
+        <CardTitle className="text-sm font-medium text-muted-foreground">{title}</CardTitle>
       </CardHeader>
       <CardContent>
         <div className="text-2xl font-bold">{value}</div>
-        <div className="flex items-center text-xs text-muted-foreground">
+        <div className="flex items-center text-xs">
           {changeType === 'increase' ? (
-            <ArrowUpRight className="h-4 w-4 text-green-500" />
+            <ArrowUp className="h-4 w-4 text-green-500" />
           ) : (
-            <ArrowDownRight className="h-4 w-4 text-red-500" />
+            <ArrowDown className="h-4 w-4 text-red-500" />
           )}
           <span
             className={cn('ml-1', {
-              'text-green-600': changeType === 'increase',
-              'text-red-600': changeType === 'decrease',
+              'text-green-500': changeType === 'increase',
+              'text-red-500': changeType === 'decrease',
             })}
           >
             {change}
           </span>
-          <span> vs last month</span>
+          <span className='text-muted-foreground ml-1'>vs last month</span>
         </div>
       </CardContent>
     </Card>

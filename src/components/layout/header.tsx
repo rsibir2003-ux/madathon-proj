@@ -23,6 +23,7 @@ import { usePathname } from 'next/navigation';
 import {
   AlertTriangle,
   BarChart,
+  Bell,
   Database,
   Dna,
   Fish,
@@ -30,6 +31,7 @@ import {
   FlaskConical,
   LayoutDashboard,
   LogOut,
+  MessageSquare,
   Settings,
   User,
   Moon,
@@ -37,6 +39,7 @@ import {
   Waves,
 } from 'lucide-react';
 import { useTheme } from 'next-themes';
+import { Icons } from '../icons';
 
 const getPageTitle = (pathname: string) => {
   switch (pathname) {
@@ -69,13 +72,18 @@ export function AppHeader() {
   const { setTheme } = useTheme();
 
   return (
-    <header className="sticky top-0 z-10 flex h-16 items-center gap-4 border-b bg-background/80 px-4 backdrop-blur-sm sm:px-6">
+    <header className="sticky top-0 z-10 flex h-16 items-center gap-4 border-b border-border/20 bg-background/80 px-4 backdrop-blur-sm sm:px-6">
       <SidebarTrigger className="md:hidden" />
       <div className="flex items-center gap-2">
-        <Icon className="h-5 w-5 text-muted-foreground" />
-        <h1 className="text-lg font-semibold">{title}</h1>
+        <h1 className="text-xl font-semibold">{title}</h1>
       </div>
-      <div className="ml-auto flex items-center gap-4">
+      <div className="ml-auto flex items-center gap-2">
+        <Button variant="ghost" size="icon" className="rounded-full">
+            <MessageSquare className="h-5 w-5" />
+        </Button>
+         <Button variant="ghost" size="icon" className="rounded-full">
+            <Bell className="h-5 w-5" />
+        </Button>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="ghost" className="relative h-8 w-8 rounded-full">

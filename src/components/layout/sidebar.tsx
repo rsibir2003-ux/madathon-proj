@@ -51,12 +51,11 @@ export function AppSidebar() {
       <SidebarHeader>
         <div className="flex items-center gap-2">
           <Icons.logo className="h-8 w-8 text-primary" />
-          <span className="text-lg font-semibold text-primary">AquaInsight</span>
+          <span className="text-lg font-semibold text-primary">KETOS</span>
         </div>
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>
-            <SidebarGroupLabel>Core</SidebarGroupLabel>
           <SidebarMenu>
             {coreNavItems.map((item) => (
               <SidebarMenuItem key={item.href}>
@@ -78,7 +77,6 @@ export function AppSidebar() {
         </SidebarGroup>
         <SidebarSeparator />
         <SidebarGroup>
-        <SidebarGroupLabel>Data</SidebarGroupLabel>
           <SidebarMenu>
             {dataNavItems.map((item) => (
               <SidebarMenuItem key={item.href}>
@@ -100,7 +98,6 @@ export function AppSidebar() {
         </SidebarGroup>
         <SidebarSeparator />
         <SidebarGroup>
-        <SidebarGroupLabel>Biology</SidebarGroupLabel>
           <SidebarMenu>
             {biologyNavItems.map((item) => (
               <SidebarMenuItem key={item.href}>
