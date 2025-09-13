@@ -5,16 +5,14 @@ import {
   ChartTooltipContent,
 } from '@/components/ui/chart';
 import {
-  LineChart,
-  Line,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
   Area,
   AreaChart,
-  ReferenceDot
+  CartesianGrid,
+  ReferenceDot,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
 } from 'recharts';
 
 const chartData = [
@@ -39,13 +37,14 @@ const chartConfig = {
 
 export function WaterQualityChart() {
   return (
-    <div className="w-full h-[350px]">
+    <div className="w-full h-[350px] relative">
         <div className='absolute top-6 left-6'>
             <div className='text-sm text-muted-foreground'>Previous Setup</div>
             <div className='text-2xl font-bold'>• 58,610</div>
         </div>
-      <ResponsiveContainer width="100%" height="100%">
+      <ChartContainer config={chartConfig} className="w-full h-full">
         <AreaChart
+          accessibilityLayer
           data={chartData}
           margin={{
             top: 50,
@@ -118,7 +117,7 @@ export function WaterQualityChart() {
             </foreignObject>
           </ReferenceDot>
         </AreaChart>
-      </ResponsiveContainer>
+      </ChartContainer>
     </div>
   );
 }
