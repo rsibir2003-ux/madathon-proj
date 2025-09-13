@@ -23,6 +23,9 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
             {children}
           </main>
         </div>
+        <div className="hidden lg:block w-[350px] border-l bg-sidebar text-sidebar-foreground">
+          <AiCopilot />
+        </div>
       </div>
     </SidebarProvider>
   );
