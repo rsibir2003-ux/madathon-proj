@@ -1,19 +1,3 @@
-export const oceanHealthData = [
-  { timestamp: '2024-05-01T00:00:00Z', location_id: 1, temperature_c: 22.1, salinity_psu: 34.2, oxygen_mgL: 5.8, chlorophyll_ugL: 0.8, turbidity_NTU: 1.2, nitrate_uM: 2.1, phosphate_uM: 0.3, silicate_uM: 5.5, current_speed_ms: 0.2, current_direction_deg: 180 },
-  { timestamp: '2024-05-02T00:00:00Z', location_id: 1, temperature_c: 22.3, salinity_psu: 34.1, oxygen_mgL: 5.9, chlorophyll_ugL: 1.1, turbidity_NTU: 1.5, nitrate_uM: 1.9, phosphate_uM: 0.4, silicate_uM: 5.2, current_speed_ms: 0.3, current_direction_deg: 175 },
-  { timestamp: '2024-05-03T00:00:00Z', location_id: 1, temperature_c: 22.2, salinity_psu: 34.3, oxygen_mgL: 5.7, chlorophyll_ugL: 1.5, turbidity_NTU: 1.8, nitrate_uM: 2.5, phosphate_uM: 0.5, silicate_uM: 6.1, current_speed_ms: 0.2, current_direction_deg: 185 },
-  { timestamp: '2024-05-04T00:00:00Z', location_id: 1, temperature_c: 22.5, salinity_psu: 34.5, oxygen_mgL: 5.6, chlorophyll_ugL: 2.1, turbidity_NTU: 2.2, nitrate_uM: 3.1, phosphate_uM: 0.6, silicate_uM: 6.8, current_speed_ms: 0.4, current_direction_deg: 190 },
-  { timestamp: '2024-05-05T00:00:00Z', location_id: 1, temperature_c: 22.8, salinity_psu: 34.8, oxygen_mgL: 5.5, chlorophyll_ugL: 1.8, turbidity_NTU: 2.0, nitrate_uM: 2.8, phosphate_uM: 0.5, silicate_uM: 6.5, current_speed_ms: 0.3, current_direction_deg: 195 },
-  { timestamp: '2024-05-06T00:00:00Z', location_id: 1, temperature_c: 23.1, salinity_psu: 35.1, oxygen_mgL: 5.4, chlorophyll_ugL: 1.4, turbidity_NTU: 1.6, nitrate_uM: 2.4, phosphate_uM: 0.4, silicate_uM: 6.2, current_speed_ms: 0.2, current_direction_deg: 200 },
-  { timestamp: '2024-05-07T00:00:00Z', location_id: 1, temperature_c: 23.4, salinity_psu: 35.2, oxygen_mgL: 5.3, chlorophyll_ugL: 1.2, turbidity_NTU: 1.3, nitrate_uM: 2.2, phosphate_uM: 0.3, silicate_uM: 5.8, current_speed_ms: 0.3, current_direction_deg: 205 },
-  { timestamp: '2024-05-08T00:00:00Z', location_id: 1, temperature_c: 23.2, salinity_psu: 35.0, oxygen_mgL: 5.5, chlorophyll_ugL: 1.0, turbidity_NTU: 1.1, nitrate_uM: 2.0, phosphate_uM: 0.3, silicate_uM: 5.6, current_speed_ms: 0.2, current_direction_deg: 200 },
-  { timestamp: '2024-05-09T00:00:00Z', location_id: 1, temperature_c: 23.0, salinity_psu: 34.9, oxygen_mgL: 5.6, chlorophyll_ugL: 1.3, turbidity_NTU: 1.4, nitrate_uM: 2.3, phosphate_uM: 0.4, silicate_uM: 6.0, current_speed_ms: 0.3, current_direction_deg: 195 },
-  { timestamp: '2024-05-10T00:00:00Z', location_id: 1, temperature_c: 22.8, salinity_psu: 34.7, oxygen_mgL: 5.7, chlorophyll_ugL: 1.6, turbidity_NTU: 1.7, nitrate_uM: 2.6, phosphate_uM: 0.5, silicate_uM: 6.4, current_speed_ms: 0.2, current_direction_deg: 190 },
-  { timestamp: '2024-05-11T00:00:00Z', location_id: 1, temperature_c: 22.6, salinity_psu: 34.6, oxygen_mgL: 5.8, chlorophyll_ugL: 1.2, turbidity_NTU: 1.5, nitrate_uM: 2.2, phosphate_uM: 0.4, silicate_uM: 5.9, current_speed_ms: 0.3, current_direction_deg: 185 },
-  { timestamp: '2024-05-12T00:00:00Z', location_id: 1, temperature_c: 22.4, salinity_psu: 34.4, oxygen_mgL: 5.9, chlorophyll_ugL: 0.9, turbidity_NTU: 1.3, nitrate_uM: 1.8, phosphate_uM: 0.3, silicate_uM: 5.4, current_speed_ms: 0.2, current_direction_deg: 180 },
-].map(d => ({...d, month: new Date(d.timestamp).toLocaleString('default', { month: 'short' })}));
-
-
 export const oceanHealthConfig = {
   temperature_c: { label: 'Temperature (°C)', color: 'hsl(var(--chart-1))' },
   salinity_psu: { label: 'Salinity (PSU)', color: 'hsl(var(--chart-2))' },
@@ -24,6 +8,43 @@ export const oceanHealthConfig = {
   phosphate_uM: { label: 'Phosphate (µM)', color: 'hsl(var(--chart-2))', strokeDasharray: "3 3" },
   silicate_uM: { label: 'Silicate (µM)', color: 'hsl(var(--chart-3))', strokeDasharray: "3 3" },
 };
+
+const generateSiteData = (siteId: string, siteName: string, region: string, lat: number, lon: number, baseTemp: number, baseSalinity: number, baseOxygen: number) => {
+  const data = [];
+  const startDate = new Date('2024-01-01');
+  for (let i = 0; i < 12; i++) {
+    const date = new Date(startDate);
+    date.setMonth(startDate.getMonth() + i);
+    data.push({
+      timestamp: date.toISOString(),
+      siteId,
+      siteName,
+      region,
+      latitude: lat,
+      longitude: lon,
+      month: date.toLocaleString('default', { month: 'short' }),
+      temperature_c: parseFloat((baseTemp + Math.sin(i / 3) * 2 + (Math.random() - 0.5)).toFixed(2)),
+      salinity_psu: parseFloat((baseSalinity + Math.cos(i / 4) * 0.5 + (Math.random() - 0.5) * 0.2).toFixed(2)),
+      oxygen_mgL: parseFloat((baseOxygen - Math.sin(i / 2) * 0.5 + (Math.random() - 0.5) * 0.1).toFixed(2)),
+      chlorophyll_ugL: parseFloat((1.5 + Math.sin(i / 2) * 1 + Math.random() * 0.5).toFixed(2)),
+      turbidity_NTU: parseFloat((2.0 + Math.cos(i / 3) * 0.5 + Math.random() * 0.3).toFixed(2)),
+      nitrate_uM: parseFloat((3.0 + Math.sin(i/2.5) * 1.5 + Math.random() * 0.5).toFixed(2)),
+      phosphate_uM: parseFloat((0.5 + Math.cos(i/3.5) * 0.2 + Math.random() * 0.1).toFixed(2)),
+      silicate_uM: parseFloat((6.0 + Math.sin(i/4) * 2 + Math.random() * 0.8).toFixed(2)),
+    });
+  }
+  return data;
+}
+
+export const oceanHealthDataBySite = {
+  kochi: generateSiteData('kochi', 'Kochi', 'Arabian Sea', 9.9312, 76.2673, 28, 34.5, 5.5),
+  mumbai: generateSiteData('mumbai', 'Mumbai', 'Arabian Sea', 19.0760, 72.8777, 27, 35.0, 5.2),
+  chennai: generateSiteData('chennai', 'Chennai', 'Bay of Bengal', 13.0827, 80.2707, 29, 33.8, 5.8),
+  visakhapatnam: generateSiteData('visakhapatnam', 'Visakhapatnam', 'Bay of Bengal', 17.6868, 83.2185, 28.5, 34.0, 5.6),
+  port_blair: generateSiteData('port_blair', 'Port Blair', 'Andaman Sea', 11.6234, 92.7265, 29.5, 33.5, 6.0),
+};
+
+export const oceanHealthData = oceanHealthDataBySite.kochi;
 
 export const speciesSightingsData = [
     { name: 'Mackerel', value: 340, fill: 'hsl(var(--chart-1))' },
