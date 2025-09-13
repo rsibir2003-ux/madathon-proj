@@ -135,18 +135,6 @@ export function Dashboard() {
     <div className="space-y-6">
       <Card>
         <CardHeader>
-          <CardTitle>Global Site Monitoring</CardTitle>
-          <CardDescription>Select a monitoring site on the map to view detailed oceanographic data.</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="h-[400px] w-full rounded-md overflow-hidden border border-border/20">
-            <MiniMap sites={sites} onSiteSelect={setSelectedSiteId} selectedSiteId={selectedSiteId} />
-          </div>
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
             <div className="flex flex-wrap items-center justify-between gap-4">
                 <div>
                     <CardTitle>Site Details: {siteName}</CardTitle>
@@ -191,6 +179,18 @@ export function Dashboard() {
               <SiteDataChart data={selectedSiteData} metric={activeMetric} />
             </div>
           </Tabs>
+        </CardContent>
+      </Card>
+      
+      <Card>
+        <CardHeader>
+          <CardTitle>Global Site Monitoring</CardTitle>
+          <CardDescription>Select a monitoring site on the map to view detailed oceanographic data.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="h-[400px] w-full rounded-md overflow-hidden border border-border/20">
+            <MiniMap sites={sites} onSiteSelect={setSelectedSiteId} selectedSiteId={selectedSiteId} />
+          </div>
         </CardContent>
       </Card>
     </div>
