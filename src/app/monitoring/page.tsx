@@ -18,11 +18,43 @@ const getAISAlertStatus = (vessel: any) => {
     return { status: 'Clear', reason: undefined };
 }
 
+const generateSimulatedVesselData = (count = 20, bbox = [8.9, 74.5, 10.9, 77.5]) => {
+    const vessels = [];
+    const activities = ['Under way using engine', 'Fishing', 'At anchor', 'Moored'];
+    const vesselNames = ['Sagar Kanya', 'Matsya Drishti', 'Varuna', 'Sagar Sampada', 'Oceanic Explorer'];
+    const flags = ['IN', 'MV', 'LK', 'AE', 'SG'];
+
+    for(let i=0; i < count; i++) {
+        const lat = bbox[0] + Math.random() * (bbox[2] - bbox[0]);
+        const lon = bbox[1] + Math.random() * (bbox[3] - bbox[1]);
+        const status = Math.random() > 0.9 ? 'Warning' : 'Clear';
+        vessels.push({
+            vesselId: `SIM-${Math.floor(100000 + Math.random() * 900000)}`,
+            latitude: lat,
+            longitude: lon,
+            timestamp: new Date().toISOString(),
+            vesselName: vesselNames[i % vesselNames.length],
+            vesselFlag: flags[i % flags.length],
+            activity: activities[i % activities.length],
+            speciesCaught: null,
+            catchWeightKg: 0,
+            alertStatus: status,
+            alertReason: status === 'Warning' ? 'Simulated unusual activity' : undefined,
+        });
+    }
+    return vessels;
+};
+
 
 export default function MonitoringPage() {
-    const [vessels, setVessels] = useState([]);
+    const [vessels, setVessels] = useState<any[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string|null>(null);
+
+    const loadFallbackData = () => {
+        setVessels(generateSimulatedVesselData());
+        setError("Live vessel feed unavailable. Displaying simulated data.");
+    };
 
     useEffect(() => {
         const fetchVesselData = async () => {
@@ -33,7 +65,7 @@ export default function MonitoringPage() {
                 // We're scoping it to an area in the Arabian Sea near Kochi.
                 const response = await axios.get('https://api.vesselfinder.com/api/pub/pro.json?userkey=PROXY_8a2d7f8d6c7b94921b066023b6b1509a&bbox=8.9,74.5,10.9,77.5');
                 
-                if (response.data && response.data.AIS) {
+                if (response.data && response.data.AIS && Array.isArray(response.data.AIS) && response.data.AIS.length > 0) {
                     const formattedVessels = response.data.AIS.map((v: any) => {
                         const {status, reason} = getAISAlertStatus(v);
                         return {
@@ -52,11 +84,11 @@ export default function MonitoringPage() {
                     });
                     setVessels(formattedVessels);
                 } else {
-                    setVessels([]);
+                    throw new Error("No vessels found in the live feed.");
                 }
             } catch (err) {
                 console.error("Failed to fetch vessel data:", err);
-                setError("Could not retrieve live vessel data.");
+                loadFallbackData();
             } finally {
                 setLoading(false);
             }
@@ -93,12 +125,15 @@ export default function MonitoringPage() {
                          <Card className="h-full">
                             <CardHeader>
                                 <CardTitle>Live AIS Vessel Monitoring</CardTitle>
-                                <CardDescription>Real-time vessel tracking in the Arabian Sea off the Kerala coast.</CardDescription>
+                                <CardDescription>
+                                    Real-time vessel tracking in the Arabian Sea off the Kerala coast.
+                                    {error && <span className="text-yellow-500 ml-2">({error})</span>}
+                                </CardDescription>
                             </CardHeader>
                             <CardContent className="h-[calc(100%-4rem)]">
-                                {loading && <div className="flex items-center justify-center h-full"><Loader2 className="h-8 w-8 animate-spin" /></div>}
-                                {error && <div className="flex items-center justify-center h-full text-destructive"><Info className="h-6 w-6 mr-2" />{error}</div>}
-                                {!loading && !error && <InteractiveMap events={vessels} />}
+                                {loading && vessels.length === 0 && <div className="flex items-center justify-center h-full"><Loader2 className="h-8 w-8 animate-spin" /><span className="ml-2">Connecting to live feed...</span></div>}
+                                {!loading && vessels.length === 0 && <div className="flex items-center justify-center h-full text-destructive"><Info className="h-6 w-6 mr-2" />No vessels detected.</div>}
+                                {vessels.length > 0 && <InteractiveMap events={vessels} />}
                             </CardContent>
                         </Card>
                     </motion.div>
