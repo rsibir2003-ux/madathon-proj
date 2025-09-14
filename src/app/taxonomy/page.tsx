@@ -1,13 +1,13 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { DashboardShell } from '@/components/dashboard-shell';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { speciesData, Species } from '@/lib/species-data';
+import { newSpeciesList, generateSpeciesData, Species } from '@/lib/species-data';
 import { Input } from '@/components/ui/input';
-import { Search } from 'lucide-react';
+import { Search, Loader2 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import Image from 'next/image';
 import { KpiCard } from '@/components/dashboard/kpi-card';
@@ -31,13 +31,34 @@ const getIucnStatusVariant = (status: string) => {
 
 
 export default function TaxonomyPage() {
+  const [speciesData, setSpeciesData] = useState<Species[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
-  const [selectedSpecies, setSelectedSpecies] = useState<Species | null>(speciesData[0]);
+  const [selectedSpecies, setSelectedSpecies] = useState<Species | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const data = generateSpeciesData();
+    setSpeciesData(data);
+    setSelectedSpecies(data[0]);
+    setLoading(false);
+  }, []);
+
 
   const filteredSpecies = speciesData.filter(s => 
     s.commonName.toLowerCase().includes(searchTerm.toLowerCase()) ||
     s.scientificName.toLowerCase().includes(searchTerm.toLowerCase())
   );
+
+  if (loading) {
+      return (
+        <DashboardShell>
+            <div className="flex items-center justify-center h-full">
+                <Loader2 className="h-12 w-12 animate-spin text-primary" />
+                <p className="ml-4 text-lg text-muted-foreground">Loading Species Database...</p>
+            </div>
+        </DashboardShell>
+      )
+  }
 
   return (
     <DashboardShell>

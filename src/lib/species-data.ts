@@ -59,7 +59,7 @@ const getRandomSize = (avgMin: number, avgMax: number) => {
     return { avgSizeKg: parseFloat(avg.toFixed(2)), maxSizeKg: parseFloat(max.toFixed(2)) }
 }
 
-const newSpeciesList = [
+export const newSpeciesList = [
     // Fishes
     { commonName: 'Yellowfin Tuna', scientificName: 'Thunnus albacares' },
     { commonName: 'Bluefin Tuna', scientificName: 'Thunnus thynnus' },
@@ -225,31 +225,33 @@ const newSpeciesList = [
     { commonName: 'Spiny Red Algae', scientificName: 'Hypnea musciformis' },
 ];
 
-export const speciesData: Species[] = newSpeciesList.map((species, index) => {
-    let size = { avgSizeKg: 1, maxSizeKg: 2 };
-    if (species.commonName.includes('Whale') || species.commonName.includes('Shark')) {
-        size = getRandomSize(500, 10000);
-    } else if (species.commonName.includes('Dolphin') || species.commonName.includes('Seal') || species.commonName.includes('Marlin')) {
-        size = getRandomSize(100, 400);
-    } else if (species.commonName.includes('Tuna') || species.commonName.includes('Cod') || species.commonName.includes('Grouper')) {
-        size = getRandomSize(10, 50);
-    } else if (species.commonName.includes('Sardine') || species.commonName.includes('Anchovy') || species.commonName.includes('Shrimp')) {
-        size = getRandomSize(0.01, 0.1);
-    } else {
-        size = getRandomSize(0.5, 5);
-    }
+export const generateSpeciesData = () => {
+    return newSpeciesList.map((species, index) => {
+        let size = { avgSizeKg: 1, maxSizeKg: 2 };
+        if (species.commonName.includes('Whale') || species.commonName.includes('Shark')) {
+            size = getRandomSize(500, 10000);
+        } else if (species.commonName.includes('Dolphin') || species.commonName.includes('Seal') || species.commonName.includes('Marlin')) {
+            size = getRandomSize(100, 400);
+        } else if (species.commonName.includes('Tuna') || species.commonName.includes('Cod') || species.commonName.includes('Grouper')) {
+            size = getRandomSize(10, 50);
+        } else if (species.commonName.includes('Sardine') || species.commonName.includes('Anchovy') || species.commonName.includes('Shrimp')) {
+            size = getRandomSize(0.01, 0.1);
+        } else {
+            size = getRandomSize(0.5, 5);
+        }
 
-    return {
-        speciesId: `FSP-${String(index + 1).padStart(4, '0')}`,
-        commonName: species.commonName,
-        scientificName: species.scientificName,
-        dnaSequence: generateDnaSequence(),
-        dnaSource: dnaSources[index % dnaSources.length],
-        iucnStatus: getRandomStatus(species.commonName),
-        preferredTempRangeC: getRandomRange(5, 25, 5, 15),
-        preferredSalinityPSU: getRandomRange(28, 34, 4, 6),
-        habitatDepthM: getRandomRange(10, 200, 50, 500),
-        distributionArea: 'Global Oceans',
-        ...size,
-    };
-});
+        return {
+            speciesId: `FSP-${String(index + 1).padStart(4, '0')}`,
+            commonName: species.commonName,
+            scientificName: species.scientificName,
+            dnaSequence: generateDnaSequence(),
+            dnaSource: dnaSources[index % dnaSources.length],
+            iucnStatus: getRandomStatus(species.commonName),
+            preferredTempRangeC: getRandomRange(5, 25, 5, 15),
+            preferredSalinityPSU: getRandomRange(28, 34, 4, 6),
+            habitatDepthM: getRandomRange(10, 200, 50, 500),
+            distributionArea: 'Global Oceans',
+            ...size,
+        };
+    });
+}
