@@ -5,9 +5,10 @@ import React, { useState, useMemo, useEffect } from 'react';
 import dynamic from 'next/dynamic';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts';
-import { Loader2, Info } from 'lucide-react';
+import { Loader2, Info, CloudLightning } from 'lucide-react';
 import axios from 'axios';
 import { DashboardShell } from '@/components/dashboard-shell';
+import { oceanHealthDataBySite } from '@/lib/data';
 
 const MiniMap = dynamic(() => import('@/components/dashboard/mini-map'), {
   ssr: false,
@@ -48,28 +49,42 @@ export default function DashboardPage() {
     // Using a public proxy for ERDDAP to avoid CORS issues. This endpoint fetches temp data for the last day.
     const BUOY_API_URL = `https://erddap.ifremer.fr/erddap/tabledap/${BUOY_ID}.json?time,sea_surface_temperature&time>=now-1day`;
 
+    const loadFallbackData = () => {
+        const fallbackData = oceanHealthDataBySite.kochi.map(d => ({
+            time: new Date(d.timestamp).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
+            temperature: d.temperature_c,
+        })).slice(-100);
+        setBuoyData(fallbackData);
+        setError("Live feed unavailable. Displaying latest cached data.");
+    };
+
     useEffect(() => {
         const fetchData = async () => {
             setLoading(true);
             setError(null);
             try {
                 const response = await axios.get(BUOY_API_URL);
-                const rawData = response.data.table.rows;
-                
-                const formattedData: FormattedChartData[] = rawData.map((point: BuoyDataPoint) => ({
-                    time: new Date(point[0]).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
-                    temperature: point[1],
-                })).slice(-100); // Get latest 100 points
+                if (response.data && response.data.table && response.data.table.rows.length > 0) {
+                    const rawData = response.data.table.rows;
+                    
+                    const formattedData: FormattedChartData[] = rawData.map((point: BuoyDataPoint) => ({
+                        time: new Date(point[0]).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
+                        temperature: point[1],
+                    })).slice(-100); // Get latest 100 points
 
-                if (formattedData.length === 0) {
-                     throw new Error("No recent data available from the sensor.");
+                    if (formattedData.length === 0) {
+                        throw new Error("No recent data available from the sensor.");
+                    }
+                    
+                    setBuoyData(formattedData);
+                } else {
+                    throw new Error("Empty or invalid data received from sensor.");
                 }
 
-                setBuoyData(formattedData);
                 setLastUpdated(new Date());
             } catch (err) {
                 console.error("Failed to fetch real buoy data:", err);
-                setError("Could not retrieve live data. Please check sensor status or network.");
+                loadFallbackData();
             } finally {
                 setLoading(false);
             }
@@ -106,17 +121,18 @@ export default function DashboardPage() {
                     <CardDescription>
                         Real-time sea surface temperature from buoy <span className="font-mono">{BUOY_ID}</span> off the Kochi coast. Last updated: {lastUpdated.toLocaleTimeString()}
                     </CardDescription>
+                     {error && (
+                        <div className="text-sm text-yellow-500 flex items-center gap-2 pt-2">
+                            <CloudLightning className="h-4 w-4" />
+                            {error}
+                        </div>
+                     )}
                 </CardHeader>
                 <CardContent>
                     {loading && buoyData.length === 0 ? (
                          <div className="h-[250px] w-full flex items-center justify-center">
                             <Loader2 className="h-10 w-10 animate-spin" />
                             <span className="ml-4 text-muted-foreground">Connecting to live sensor feed...</span>
-                        </div>
-                    ) : error ? (
-                        <div className="h-[250px] w-full flex items-center justify-center text-destructive">
-                            <Info className="h-6 w-6 mr-4" />
-                            <span>{error}</span>
                         </div>
                     ) : (
                         <ResponsiveContainer width="100%" height={250}>
