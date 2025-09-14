@@ -28,4 +28,3 @@ export function DnaViewer({ sequence, source }: { sequence: string, source: stri
     </div>
   );
 }
-

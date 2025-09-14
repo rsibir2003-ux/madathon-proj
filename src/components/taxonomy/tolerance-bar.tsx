@@ -49,4 +49,3 @@ export function ToleranceBar({ label, unit, range, domain, color }: ToleranceBar
         </TooltipProvider>
     );
 }
-
