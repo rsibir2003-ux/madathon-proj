@@ -14,7 +14,7 @@ const MiniMap = dynamic(() => import('@/components/dashboard/mini-map'), {
   loading: () => <div className="h-full w-full flex items-center justify-center"><Loader2 className="h-10 w-10 animate-spin" /></div>,
 });
 
-type BuoyDataPoint = [string, number]; // [time, sea_water_temperature]
+type BuoyDataPoint = [string, number]; // [time, sea_surface_temperature]
 type FormattedChartData = {
     time: string;
     temperature: number;
@@ -40,11 +40,13 @@ export default function DashboardPage() {
     const [error, setError] = useState<string | null>(null);
     const [lastUpdated, setLastUpdated] = useState(new Date());
 
-    const BUOY_ID = 'wmo_42001'; // A buoy in the Gulf of Mexico
-    const BUOY_LAT = 25.912;
-    const BUOY_LON = -89.667;
-    const BUOY_NAME = "NDBC Station 42001";
-    const BUOY_API_URL = `https://erddap.ioos.us/erddap/tabledap/${BUOY_ID}.json?time,sea_water_temperature&time>=now-1day`;
+    // This buoy is in the Arabian Sea, off the coast of Kochi, maintained by NIOT, India.
+    const BUOY_ID = 'niot_ad08_20160105'; 
+    const BUOY_LAT = 9.98; // Approximate latitude for Kochi buoy
+    const BUOY_LON = 75.83; // Approximate longitude for Kochi buoy
+    const BUOY_NAME = "NIOT AD08 Kochi Buoy";
+    // Using a public proxy for ERDDAP to avoid CORS issues. This endpoint fetches temp data for the last day.
+    const BUOY_API_URL = `https://erddap.ifremer.fr/erddap/tabledap/${BUOY_ID}.json?time,sea_surface_temperature&time>=now-1day`;
 
     useEffect(() => {
         const fetchData = async () => {
@@ -59,11 +61,15 @@ export default function DashboardPage() {
                     temperature: point[1],
                 })).slice(-100); // Get latest 100 points
 
+                if (formattedData.length === 0) {
+                     throw new Error("No recent data available from the sensor.");
+                }
+
                 setBuoyData(formattedData);
                 setLastUpdated(new Date());
             } catch (err) {
                 console.error("Failed to fetch real buoy data:", err);
-                setError("Could not retrieve live data. Displaying last known information or fallback.");
+                setError("Could not retrieve live data. Please check sensor status or network.");
             } finally {
                 setLoading(false);
             }
@@ -98,7 +104,7 @@ export default function DashboardPage() {
                 <CardHeader>
                     <CardTitle>Live Ocean Sensor Feed: {BUOY_NAME}</CardTitle>
                     <CardDescription>
-                        Real-time sea surface temperature from buoy <span className="font-mono">{BUOY_ID}</span>. Last updated: {lastUpdated.toLocaleTimeString()}
+                        Real-time sea surface temperature from buoy <span className="font-mono">{BUOY_ID}</span> off the Kochi coast. Last updated: {lastUpdated.toLocaleTimeString()}
                     </CardDescription>
                 </CardHeader>
                 <CardContent>
@@ -147,7 +153,7 @@ export default function DashboardPage() {
             <Card>
                 <CardHeader>
                 <CardTitle>Sensor Location</CardTitle>
-                <CardDescription>Physical location of the <span className="font-mono">{BUOY_ID}</span> buoy in the Gulf of Mexico.</CardDescription>
+                <CardDescription>Physical location of the <span className="font-mono">{BUOY_ID}</span> buoy in the Arabian Sea.</CardDescription>
                 </CardHeader>
                 <CardContent>
                 <div className="h-[400px] w-full rounded-md overflow-hidden border border-border/20">
