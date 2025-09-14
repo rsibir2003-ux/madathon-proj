@@ -8,6 +8,7 @@ import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianG
 import { Loader2, Thermometer, Waves, Wind, Leaf, FlaskConical } from 'lucide-react';
 import { oceanHealthDataBySite } from '@/lib/data';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import axios from 'axios';
 
 const MiniMap = dynamic(() => import('./mini-map'), {
   ssr: false,
@@ -106,6 +107,9 @@ export function Dashboard() {
   const [activeMetric, setActiveMetric] = useState<Metric>('temperature_c');
   const [lastUpdated, setLastUpdated] = useState(new Date());
   
+  const [loading, setLoading] = useState(true);
+  const [siteData, setSiteData] = useState(oceanHealthDataBySite);
+
   const currentYear = new Date().getFullYear();
   const [selectedYear, setSelectedYear] = useState(String(currentYear));
   const [selectedMonth, setSelectedMonth] = useState(String(new Date().getMonth()));
@@ -118,20 +122,38 @@ export function Dashboard() {
 
   useEffect(() => {
     const timer = setInterval(() => setLastUpdated(new Date()), 1000);
+    
+    setLoading(true);
+    axios.get("https://storage.googleapis.com/dataskill-temp/ocean_health_data.json")
+      .then(resp => {
+        setSiteData(resp.data);
+      })
+      .catch(err => {
+        console.error("Failed to fetch real data from API. Using fallback data.", err);
+        setSiteData(oceanHealthDataBySite); // fallback
+      })
+      .finally(() => {
+        setLoading(false);
+      });
+
     return () => clearInterval(timer);
   }, []);
   
-  const selectedSiteData = oceanHealthDataBySite[selectedSiteId];
-  const siteDetails = Object.values(oceanHealthDataBySite).find(site => site[0].siteId === selectedSiteId);
+  const selectedSiteData = siteData[selectedSiteId];
+  const siteDetails = Object.values(siteData).find(site => site[0].siteId === selectedSiteId);
   const siteName = siteDetails ? siteDetails[0].siteName : 'Unknown Site';
   const region = siteDetails ? siteDetails[0].region : 'Unknown Region';
 
-  const sites = Object.values(oceanHealthDataBySite).map(site => ({
+  const sites = Object.values(siteData).map(site => ({
     id: site[0].siteId,
     name: site[0].siteName,
     latitude: site[0].latitude,
     longitude: site[0].longitude,
   }));
+
+  if (loading) {
+    return <div className="h-full w-full flex items-center justify-center"><Loader2 className="h-12 w-12 animate-spin text-primary" /></div>
+  }
 
   return (
     <div className="space-y-6">
