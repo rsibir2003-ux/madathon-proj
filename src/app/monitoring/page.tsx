@@ -10,6 +10,7 @@ import { Progress } from '@/components/ui/progress';
 import { AlertCircle, CheckCircle, Fish, Siren, Waves, Zap } from 'lucide-react';
 import { SpeciesListCard } from '@/components/monitoring/species-list-card';
 import { Icons } from '@/components/icons';
+import { DashboardShell } from '@/components/dashboard-shell';
 
 
 const generateMockVessels = (count: number) => {
@@ -102,10 +103,7 @@ export default function MonitoringPage() {
     };
     
     return (
-        <div className="min-h-screen bg-gray-900 text-white p-4 sm:p-6 lg:p-8" style={{
-            backgroundImage: 'linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px)',
-            backgroundSize: '20px 20px',
-        }}>
+        <DashboardShell>
             <div className="grid grid-cols-12 gap-6 h-full">
                 {/* Left Column */}
                 <div className="col-span-12 lg:col-span-3 space-y-6">
@@ -215,6 +213,6 @@ export default function MonitoringPage() {
                     </motion.div>
                 </div>
             </div>
-        </div>
+        </DashboardShell>
     );
 }
