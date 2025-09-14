@@ -4,6 +4,7 @@
 
 
 
+
 export type OtolithSample = {
   id: string;
   species: string;
@@ -92,7 +93,7 @@ const generateSiteData = (siteId: string, siteName: string, region: string, lat:
       region,
       latitude: lat,
       longitude: lon,
-      date: date.toLocaleDateString('default', { month: 'short', day: 'numeric' }),
+      month: date.toLocaleString('default', { month: 'short' }),
       temperature_c: parseFloat((baseTemp + dayOfYearSin * 1.5 + (Math.random() - 0.5) * 0.4).toFixed(2)),
       salinity_psu: parseFloat((baseSalinity + dayOfYearCos * 0.3 + (Math.random() - 0.5) * 0.2).toFixed(2)),
       oxygen_mgL: parseFloat((baseOxygen - dayOfYearSin * 0.4 + (Math.random() - 0.5) * 0.1).toFixed(2)),
