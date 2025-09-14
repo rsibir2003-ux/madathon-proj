@@ -1,4 +1,62 @@
 
+
+export type OtolithSample = {
+  id: string;
+  species: string;
+  collectionDate: string;
+  location: string;
+  imageId: string;
+  ageYears: number;
+  lengthMm: number;
+  weightG: number;
+  analysisDate: string;
+  analyst: string;
+  growthRateMmPerYear: number;
+  environmentalMarkers: {
+    'Sr/Ca': number; // Strontium/Calcium ratio
+    'Ba/Ca': number; // Barium/Calcium ratio
+    'Mg/Ca': number; // Magnesium/Calcium ratio
+    'Zn/Ca': number; // Zinc/Calcium ratio
+  };
+};
+
+const analysts = ['Dr. Aris', 'Dr. Chen', 'Dr. Boyer'];
+const locations = ['North Sea', 'Baltic Sea', 'English Channel', 'Bay of Biscay', 'Celtic Sea', 'Mediterranean Sea', 'Adriatic Sea', 'Alboran Sea', 'Irish Sea', 'Black Sea'];
+const speciesList = ['Gadus morhua', 'Salmo salar', 'Pleuronectes platessa', 'Merluccius merluccius', 'Scomber scombrus', 'Thunnus thynnus', 'Engraulis encrasicolus', 'Sardina pilchardus', 'Lophius piscatorius', 'Dicentrarchus labrax'];
+
+const generateOtolithData = (count: number): OtolithSample[] => {
+  const data: OtolithSample[] = [];
+  for (let i = 0; i < count; i++) {
+    const age = Math.floor(Math.random() * 15) + 2;
+    const length = 150 + age * (20 + Math.random() * 10) + (Math.random() - 0.5) * 40;
+    const weight = Math.pow(length / 10, 3) * 0.01 + (Math.random() - 0.5) * 50;
+    const collectionDate = new Date(2023, Math.floor(Math.random() * 12), Math.floor(Math.random() * 28) + 1);
+    const analysisDate = new Date(collectionDate.getTime() + (Math.random() * 30 * 24 * 60 * 60 * 1000));
+
+    data.push({
+      id: `OT${String(i + 1).padStart(3, '0')}`,
+      species: speciesList[i % speciesList.length],
+      collectionDate: collectionDate.toLocaleDateString('en-CA'),
+      location: locations[i % locations.length],
+      imageId: `otolith${(i % 10) + 1}`,
+      ageYears: age,
+      lengthMm: Math.round(length),
+      weightG: Math.round(weight),
+      analysisDate: analysisDate.toLocaleDateString('en-CA'),
+      analyst: analysts[i % analysts.length],
+      growthRateMmPerYear: parseFloat((length / age).toFixed(2)),
+      environmentalMarkers: {
+        'Sr/Ca': parseFloat((0.8 + Math.random() * 0.4).toFixed(3)),
+        'Ba/Ca': parseFloat((0.005 + Math.random() * 0.01).toFixed(4)),
+        'Mg/Ca': parseFloat((1.2 + Math.random() * 0.5).toFixed(3)),
+        'Zn/Ca': parseFloat((0.02 + Math.random() * 0.03).toFixed(4)),
+      }
+    });
+  }
+  return data;
+};
+
+
 export const oceanHealthConfig = {
   temperature_c: { label: 'Temperature (°C)', color: 'hsl(var(--chart-1))' },
   salinity_psu: { label: 'Salinity (PSU)', color: 'hsl(var(--chart-2))' },
@@ -68,18 +126,7 @@ export const speciesSightingsData = [
     { name: 'Haddock', value: 200, fill: 'hsl(var(--chart-5))' },
 ];
 
-export const otolithData = [
-  { id: 'OT001', species: 'Gadus morhua', collectionDate: '2023-05-12', location: 'North Sea', imageId: 'otolith1' },
-  { id: 'OT002', species: 'Salmo salar', collectionDate: '2023-06-21', location: 'Baltic Sea', imageId: 'otolith2' },
-  { id: 'OT003', species: 'Pleuronectes platessa', collectionDate: '2023-07-02', location: 'English Channel', imageId: 'otolith3' },
-  { id: 'OT004', species: 'Merluccius merluccius', collectionDate: '2023-08-15', location: 'Bay of Biscay', imageId: 'otolith4' },
-  { id: 'OT005', species: 'Scomber scombrus', collectionDate: '2023-09-01', location: 'Celtic Sea', imageId: 'otolith5' },
-  { id: 'OT006', species: 'Thunnus thynnus', collectionDate: '2023-10-10', location: 'Mediterranean Sea', imageId: 'otolith6' },
-  { id: 'OT007', species: 'Engraulis encrasicolus', collectionDate: '2023-11-05', location: 'Adriatic Sea', imageId: 'otolith7' },
-  { id: 'OT008', species: 'Sardina pilchardus', collectionDate: '2023-12-18', location: 'Alboran Sea', imageId: 'otolith8' },
-  { id: 'OT009', species: 'Lophius piscatorius', collectionDate: '2024-01-22', location: 'Irish Sea', imageId: 'otolith9' },
-  { id: 'OT010', species: 'Dicentrarchus labrax', collectionDate: '2024-02-14', location: 'Black Sea', imageId: 'otolith10' },
-];
+export const otolithData = generateOtolithData(40);
 
 export const ednaData = [
   { id: 'EDNA001', sequenceId: 'KJ654321', collectionDate: '2023-09-10', location: 'Arabian Sea', speciesDetected: 'Thunnus albacares' },
