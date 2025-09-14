@@ -11,7 +11,8 @@ import { Search } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import Image from 'next/image';
 import { KpiCard } from '@/components/dashboard/kpi-card';
-import { BarChart, Bar, XAxis, YAxis, ResponsiveContainer, Tooltip as RechartsTooltip } from 'recharts';
+import { ToleranceBar } from '@/components/taxonomy/tolerance-bar';
+import { DnaViewer } from '@/components/taxonomy/dna-viewer';
 
 const getIucnStatusVariant = (status: string) => {
   switch (status.toLowerCase()) {
@@ -28,27 +29,6 @@ const getIucnStatusVariant = (status: string) => {
   }
 };
 
-const EnvironmentalChart = ({ data, label, color }: { data: any[], label: string, color: string }) => (
-    <ResponsiveContainer width="100%" height={80}>
-        <BarChart data={data} layout="vertical">
-            <XAxis type="number" hide />
-            <YAxis type="category" dataKey="name" hide />
-            <RechartsTooltip cursor={{ fill: 'transparent' }} content={({ active, payload }) => {
-                if (active && payload && payload.length) {
-                    return <div className="bg-background/80 p-2 border rounded-lg shadow-lg">
-                        <p className="text-sm">{`${payload[0].payload.name}: ${payload[0].value[0]} - ${payload[0].value[1]}`}</p>
-                    </div>
-                }
-                return null;
-            }}/>
-            <Bar dataKey="range" background={{ fill: 'hsl(var(--secondary))' }} radius={4}>
-                 {data.map((entry, index) => (
-                    <cell key={`cell-${index}`} fill={color} />
-                ))}
-            </Bar>
-        </BarChart>
-    </ResponsiveContainer>
-);
 
 export default function TaxonomyPage() {
   const [searchTerm, setSearchTerm] = useState('');
@@ -58,9 +38,6 @@ export default function TaxonomyPage() {
     s.commonName.toLowerCase().includes(searchTerm.toLowerCase()) ||
     s.scientificName.toLowerCase().includes(searchTerm.toLowerCase())
   );
-
-  const tempChartData = selectedSpecies ? [{ name: 'Temp', range: selectedSpecies.preferredTempRangeC }] : [];
-  const salinityChartData = selectedSpecies ? [{ name: 'Salinity', range: selectedSpecies.preferredSalinityPSU }] : [];
 
   return (
     <DashboardShell>
@@ -139,33 +116,36 @@ export default function TaxonomyPage() {
                     </CardHeader>
                     <CardContent className="space-y-6">
                         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                            <KpiCard title="Avg Size" value={`${selectedSpecies.avgSizeKg} kg`} change="" changeType="increase" />
-                            <KpiCard title="Max Size" value={`${selectedSpecies.maxSizeKg} kg`} change="" changeType="increase" />
-                            <KpiCard title="Min Depth" value={`${selectedSpecies.habitatDepthM[0]} m`} change="" changeType="decrease" />
-                            <KpiCard title="Max Depth" value={`${selectedSpecies.habitatDepthM[1]} m`} change="" changeType="decrease" />
+                           <KpiCard title="Avg Size" value={`${selectedSpecies.avgSizeKg} kg`} change="" changeType="neutral" />
+                           <KpiCard title="Max Size" value={`${selectedSpecies.maxSizeKg} kg`} change="" changeType="neutral" />
+                           <KpiCard title="Min Depth" value={`${selectedSpecies.habitatDepthM[0]} m`} change="" changeType="neutral" />
+                           <KpiCard title="Max Depth" value={`${selectedSpecies.habitatDepthM[1]} m`} change="" changeType="neutral" />
                         </div>
                         
                         <div className="space-y-4">
-                            <div>
+                             <div>
                                 <h4 className="font-semibold mb-2">Environmental Tolerance</h4>
                                 <div className="space-y-3">
-                                    <div>
-                                        <label className="text-sm font-medium text-muted-foreground">Temperature ({selectedSpecies.preferredTempRangeC[0]}°C - {selectedSpecies.preferredTempRangeC[1]}°C)</label>
-                                        <EnvironmentalChart data={tempChartData} label="Temperature" color="hsl(var(--chart-1))" />
-                                    </div>
-                                    <div>
-                                        <label className="text-sm font-medium text-muted-foreground">Salinity ({selectedSpecies.preferredSalinityPSU[0]} - {selectedSpecies.preferredSalinityPSU[1]} PSU)</label>
-                                        <EnvironmentalChart data={salinityChartData} label="Salinity" color="hsl(var(--chart-2))" />
-                                    </div>
+                                    <ToleranceBar 
+                                        label="Temperature"
+                                        unit="°C"
+                                        range={selectedSpecies.preferredTempRangeC}
+                                        color="hsl(var(--chart-1))"
+                                        domain={[0, 40]}
+                                    />
+                                    <ToleranceBar 
+                                        label="Salinity"
+                                        unit="PSU"
+                                        range={selectedSpecies.preferredSalinityPSU}
+                                        color="hsl(var(--chart-2))"
+                                        domain={[20, 45]}
+                                    />
                                 </div>
                             </div>
                         </div>
                          <div>
                             <h4 className="font-semibold mb-2">DNA Sequence Snippet</h4>
-                            <div className="p-3 bg-secondary/50 rounded-md font-mono text-xs break-all h-24 overflow-y-auto">
-                                {selectedSpecies.dnaSequence}
-                            </div>
-                            <p className="text-xs text-muted-foreground mt-1">Source: {selectedSpecies.dnaSource}</p>
+                            <DnaViewer sequence={selectedSpecies.dnaSequence} source={selectedSpecies.dnaSource} />
                         </div>
                     </CardContent>
                 </Card>
@@ -179,4 +159,3 @@ export default function TaxonomyPage() {
     </DashboardShell>
   );
 }
-
