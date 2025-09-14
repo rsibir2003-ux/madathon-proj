@@ -7,6 +7,7 @@ import { supportRealTimeDecisions } from '@/ai/flows/support-real-time-decisions
 import { getChartExplanation } from '@/ai/flows/get-chart-explanation';
 import { simulateScenario } from '@/ai/flows/simulate-scenario';
 import { simulateMultiScenario } from '@/ai/flows/simulate-multi-scenario';
+import { getAnalysisSuggestion } from '@/ai/flows/get-analysis-suggestion';
 import { z } from 'zod';
 
 const analysisSchema = z.object({
@@ -79,4 +80,18 @@ const multiScenarioSchema = z.object({
 export async function handleMultiScenarioSimulation(formData: unknown) {
   const validatedData = multiScenarioSchema.parse(formData);
   return await simulateMultiScenario(validatedData);
+}
+
+const GetAnalysisSuggestionInputSchema = z.object({
+  category: z.enum([
+    'oceanParameters',
+    'biodiversityData',
+    'fishDistributionData',
+    'ecosystemHealthData',
+  ]),
+});
+
+export async function handleSuggestion(formData: unknown) {
+    const validatedData = GetAnalysisSuggestionInputSchema.parse(formData);
+    return await getAnalysisSuggestion(validatedData);
 }
