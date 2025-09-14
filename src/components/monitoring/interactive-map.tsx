@@ -95,6 +95,7 @@ export function InteractiveMap({ events }: InteractiveMapProps) {
     const [selectedEvent, setSelectedEvent] = useState<Event | null>(null);
     const [isAnalysisLoading, setIsAnalysisLoading] = useState(false);
     const [analysisResult, setAnalysisResult] = useState<SupportRealTimeDecisionsOutput | null>(null);
+    const map = useMap();
 
     const handleAnalyze = async (event: Event) => {
         setIsAnalysisLoading(true);
@@ -114,24 +115,25 @@ export function InteractiveMap({ events }: InteractiveMapProps) {
         }
     };
     
+    React.useEffect(() => {
+        if (events.length > 0) {
+            const bounds = events.map(e => [e.latitude, e.longitude] as LatLngExpression);
+            if (bounds.length > 0) {
+                map.fitBounds(bounds, { padding: [50, 50] });
+            }
+        }
+    }, [events, map]);
+    
     const handleCloseDialog = () => {
         setSelectedEvent(null);
         setAnalysisResult(null);
     }
     
-    const center: [number, number] = events.length > 0 ? [9.93, 76.26] : [9.93, 76.26];
-    
     return (
         <>
-        <MapContainer center={center} zoom={9} style={{ height: "100%", width: "100%" }} scrollWheelZoom={false}>
-            <TileLayer
-                attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
-                url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
-            />
-            {events.map((event) => (
-                <AnimatedMarker key={event.vesselId} event={event} handleAnalyze={handleAnalyze} />
-            ))}
-        </MapContainer>
+        {events.map((event) => (
+            <AnimatedMarker key={event.vesselId} event={event} handleAnalyze={handleAnalyze} />
+        ))}
 
         <Dialog open={!!selectedEvent} onOpenChange={(isOpen) => !isOpen && handleCloseDialog()}>
             <DialogContent className="sm:max-w-[500px]">
@@ -162,3 +164,19 @@ export function InteractiveMap({ events }: InteractiveMapProps) {
         </>
     );
 }
+
+const InteractiveMapWrapper = (props: InteractiveMapProps) => {
+    const center: [number, number] = props.events.length > 0 ? [9.93, 76.26] : [9.93, 76.26];
+    
+    return (
+        <MapContainer center={center} zoom={9} style={{ height: "100%", width: "100%" }} scrollWheelZoom={false}>
+            <TileLayer
+                attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
+                url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
+            />
+            <InteractiveMap {...props} />
+        </MapContainer>
+    )
+}
+
+export { InteractiveMapWrapper as InteractiveMap };
