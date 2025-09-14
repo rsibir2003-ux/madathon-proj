@@ -5,7 +5,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { environmentData, vesselData, iotData, ecosystemSignals, Event } from "@/lib/monitoring-data";
-import { Thermometer, Waves, Wind, Droplets, Anchor, Dna, Signal, Bot } from 'lucide-react';
+import { Thermometer, Waves, Wind, Droplets, Anchor, Dna, Signal, Bot, BarChart } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import { Skeleton } from "@/components/ui/skeleton";
 import { useState, useEffect } from "react";
@@ -28,7 +28,7 @@ export default function MonitoringPage() {
 
     useEffect(() => {
         const interval = setInterval(() => {
-            // Flu-ctuate environment data
+            // Fluctuate environment data
             setEnv(prevEnv => ({
                 ...prevEnv,
                 waterTemp: parseFloat((prevEnv.waterTemp + (Math.random() - 0.5) * 0.2).toFixed(1)),
