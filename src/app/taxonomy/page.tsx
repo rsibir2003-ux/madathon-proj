@@ -10,7 +10,7 @@ import { Input } from '@/components/ui/input';
 import { Search, Loader2 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import Image from 'next/image';
-import { KpiCard } from '@/components/dashboard/kpi-card';
+import { KpiCard } from '@/components/kpi-card';
 import { ToleranceBar } from '@/components/taxonomy/tolerance-bar';
 import { DnaViewer } from '@/components/taxonomy/dna-viewer';
 
@@ -119,11 +119,12 @@ export default function TaxonomyPage() {
                         <div className="flex items-center gap-4">
                              <div className="relative w-24 h-24 rounded-lg overflow-hidden border-2 border-primary/20">
                                 <Image 
-                                    src={`https://picsum.photos/seed/${selectedSpecies.scientificName.replace(' ', '')}/200/200`}
+                                    src={`https://picsum.photos/seed/${selectedSpecies.scientificName.replace(/ /g, '')}/200/200`}
                                     alt={selectedSpecies.commonName}
-                                    layout="fill"
-                                    objectFit="cover"
-                                    data-ai-hint={`${selectedSpecies.commonName} fish`}
+                                    width={200}
+                                    height={200}
+                                    className="object-cover w-full h-full"
+                                    data-ai-hint={`${selectedSpecies.commonName.toLowerCase()}`}
                                 />
                             </div>
                             <div>
