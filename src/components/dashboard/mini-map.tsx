@@ -21,23 +21,27 @@ const MapUpdater = ({ sites, selectedSiteId }: { sites: Site[], selectedSiteId: 
     useEffect(() => {
         const selectedSite = sites.find(s => s.id === selectedSiteId);
         if (selectedSite) {
-            map.flyTo([selectedSite.latitude, selectedSite.longitude], 9, {
+            map.flyTo([selectedSite.latitude, selectedSite.longitude], 7, {
                 animate: true,
                 duration: 1.5,
             });
         } else if (sites.length > 0) {
             const bounds = sites.map(s => [s.latitude, s.longitude] as LatLngExpression);
-            map.fitBounds(bounds, { padding: [50, 50] });
+            if(bounds.length > 1) {
+                map.fitBounds(bounds, { padding: [50, 50] });
+            } else {
+                 map.flyTo(bounds[0], 7);
+            }
         }
     }, [selectedSiteId, sites, map]);
     return null;
 }
 
 export default function MiniMap({ sites, onSiteSelect, selectedSiteId }: MiniMapProps) {
-  const center: [number, number] = sites.length > 0 ? [10.5, 76.5] : [9.93, 76.26];
+  const center: [number, number] = sites.length > 0 ? [sites[0].latitude, sites[0].longitude] : [25, -90];
   
   return (
-    <MapContainer center={center} zoom={7} style={{ height: "100%", width: "100%" }}>
+    <MapContainer center={center} zoom={5} style={{ height: "100%", width: "100%" }}>
       <TileLayer
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
