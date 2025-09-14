@@ -5,7 +5,6 @@ import { useDropzone } from 'react-dropzone';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Badge } from '@/components/ui/badge';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Icons } from '@/components/icons';
 import { Progress } from '@/components/ui/progress';
@@ -86,28 +85,20 @@ export function FileIngestionDashboard() {
   const getStatusIcon = (status: IngestionStatus) => {
     switch (status) {
       case 'Processing':
-        return <Icons.processing className="h-4 w-4 text-blue-400 animate-spin" />;
+        return Icons.processing({ className: "h-4 w-4 text-blue-400 animate-spin" });
       case 'Completed':
-        return <Icons.fileCheck className="h-4 w-4 text-green-500" />;
+        return Icons.fileCheck({ className: "h-4 w-4 text-green-500" });
       case 'Failed':
-        return <Icons.fileX className="h-4 w-4 text-red-500" />;
+        return Icons.fileX({ className: "h-4 w-4 text-red-500" });
     }
   };
-  
-  const getStatusBadge = (status: IngestionStatus): "secondary" | "success" | "destructive" => {
-    switch (status) {
-        case 'Processing': return 'secondary';
-        case 'Completed': return 'success';
-        case 'Failed': return 'destructive';
-    }
-  }
 
   return (
     <div className="grid gap-6">
       <Card {...getRootProps()} className={`border-2 border-dashed transition-colors ${isDragActive ? 'border-primary bg-primary/10' : 'border-border/30 bg-card'}`}>
         <CardContent className="p-6 text-center flex flex-col items-center justify-center min-h-[200px]">
           <input {...getInputProps()} />
-          <Icons.uploadCloud className="w-12 h-12 text-muted-foreground mb-4" />
+          {Icons.uploadCloud({ className: "w-12 h-12 text-muted-foreground mb-4" })}
           <h3 className="text-lg font-semibold">Drag & drop files here</h3>
           <p className="text-muted-foreground text-sm">or</p>
           <Button variant="outline" className="mt-4" onClick={(e) => { e.stopPropagation(); document.querySelector<HTMLInputElement>('input[type="file"]')?.click() }}>
