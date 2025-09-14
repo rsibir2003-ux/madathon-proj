@@ -4,7 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
-import { environmentData, vesselData, iotData, ecosystemSignals, Event } from "@/lib/monitoring-data";
+import { environmentData as initialEnvData, vesselData as initialVesselData, iotData as initialIotData, ecosystemSignals as initialSignals, Event } from "@/lib/monitoring-data";
 import { Thermometer, Waves, Wind, Droplets, Anchor, Dna, Signal, Bot, BarChart } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import { Skeleton } from "@/components/ui/skeleton";
@@ -16,40 +16,42 @@ const InteractiveMap = dynamic(() => import('@/components/monitoring/interactive
     loading: () => <Skeleton className="h-full w-full" />
 });
 
-type EnvironmentData = typeof environmentData;
-type IotData = typeof iotData;
-type EcosystemSignal = typeof ecosystemSignals[0];
+type EnvironmentData = typeof initialEnvData;
+type IotData = typeof initialIotData;
+type EcosystemSignal = typeof initialSignals[0];
 
 export default function MonitoringPage() {
-    const [env, setEnv] = useState<EnvironmentData>(environmentData);
-    const [vessels, setVessels] = useState<Event[]>(vesselData.events);
-    const [iot, setIot] = useState<IotData>(iotData);
-    const [signals, setSignals] = useState<EcosystemSignal[]>(ecosystemSignals);
+    const [env, setEnv] = useState<EnvironmentData>(initialEnvData);
+    const [vessels, setVessels] = useState<Event[]>(initialVesselData.events);
+    const [iot, setIot] = useState<IotData>(initialIotData);
+    const [signals, setSignals] = useState<EcosystemSignal[]>(initialSignals);
 
     useEffect(() => {
         const interval = setInterval(() => {
-            // Fluctuate environment data
+            const time = Date.now() / 10000; // time in 10s of seconds for slower sine wave
+
+            // Fluctuate environment data smoothly
             setEnv(prevEnv => ({
                 ...prevEnv,
-                waterTemp: parseFloat((prevEnv.waterTemp + (Math.random() - 0.5) * 0.2).toFixed(1)),
-                salinity: parseFloat((prevEnv.salinity + (Math.random() - 0.5) * 0.1).toFixed(1)),
-                windSpeed: Math.max(0, prevEnv.windSpeed + (Math.random() - 0.5) * 2),
-                waveHeight: Math.max(0.1, parseFloat((prevEnv.waveHeight + (Math.random() - 0.5) * 0.1).toFixed(1)))
+                waterTemp: parseFloat((initialEnvData.waterTemp + Math.sin(time) * 0.5).toFixed(1)),
+                salinity: parseFloat((initialEnvData.salinity + Math.cos(time) * 0.2).toFixed(1)),
+                windSpeed: Math.max(0, initialEnvData.windSpeed + Math.sin(time * 1.5) * 5),
+                waveHeight: Math.max(0.1, parseFloat((initialEnvData.waveHeight + (Math.cos(time * 2) * 0.3)).toFixed(1)))
             }));
 
             // Fluctuate vessel positions
             setVessels(prevVessels => prevVessels.map(v => ({
                 ...v,
-                latitude: v.latitude + (Math.random() - 0.5) * 0.001,
-                longitude: v.longitude + (Math.random() - 0.5) * 0.001,
+                latitude: v.latitude + (Math.random() - 0.5) * 0.0005,
+                longitude: v.longitude + (Math.random() - 0.5) * 0.0005,
             })));
 
             // Fluctuate IoT sensor status
             setIot(prevIot => {
                 const newIot = [...prevIot];
-                if (Math.random() > 0.8) {
+                if (Math.random() > 0.95) { // Lower probability to feel less chaotic
                     const randomIndex = Math.floor(Math.random() * newIot.length);
-                    const statuses: typeof iotData[0]['status'][] = ["Operational", "Battery Low", "Signal Lost", "Maintenance"];
+                    const statuses: typeof initialIotData[0]['status'][] = ["Operational", "Battery Low", "Signal Lost", "Maintenance"];
                     newIot[randomIndex].status = statuses[Math.floor(Math.random() * statuses.length)];
                 }
                 return newIot;
@@ -59,16 +61,16 @@ export default function MonitoringPage() {
             setSignals(prevSignals => {
                  const newSignals = prevSignals.map(s => ({
                     ...s,
-                    confidence: Math.min(100, Math.max(70, s.confidence + Math.floor((Math.random() - 0.4) * 5)))
+                    confidence: Math.min(100, Math.max(70, s.confidence + Math.floor((Math.random() - 0.45) * 4)))
                 }));
                 // Occasionally add a new signal
-                if (Math.random() > 0.9) {
+                if (Math.random() > 0.98) {
                     const newId = `SIG${Math.floor(Math.random() * 900) + 100}`;
                     if (!newSignals.some(s => s.id === newId)) {
                         newSignals.unshift({
                              id: newId,
-                             source: 'Acoustic',
-                             signal: 'New anomalous sound pattern detected',
+                             source: ['Acoustic', 'eDNA', 'Video'][Math.floor(Math.random()*3)] as any,
+                             signal: 'New anomalous pattern detected',
                              confidence: Math.floor(Math.random() * 30) + 70,
                              timestamp: new Date().toISOString()
                         });
@@ -78,7 +80,7 @@ export default function MonitoringPage() {
             });
 
 
-        }, 3000);
+        }, 1000); // Update every second
 
         return () => clearInterval(interval);
     }, []);

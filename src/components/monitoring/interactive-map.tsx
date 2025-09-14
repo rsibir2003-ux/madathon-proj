@@ -62,16 +62,17 @@ const getBadgeVariant = (status: string): "destructive" | "warning" | "success" 
     return 'default';
 };
 
-const AnimatedMarker = ({ event }: { event: Event }) => {
+const AnimatedMarker = ({ event, handleAnalyze }: { event: Event; handleAnalyze: (event: Event) => void }) => {
   const map = useMap();
   const [currentPosition, setCurrentPosition] = useState<[number, number]>([event.latitude, event.longitude]);
 
   React.useEffect(() => {
-    // This effect is a bit of a hack to make the marker "move" smoothly on the map
-    // In a real app, you'd likely use a more sophisticated library for this.
-    const newPos: LatLngExpression = [event.latitude, event.longitude];
-    // A proper implementation would use requestAnimationFrame to smoothly interpolate
-    setCurrentPosition(newPos);
+    setCurrentPosition(current => {
+        const newPos: LatLngExpression = [event.latitude, event.longitude];
+        // In a real app, you'd interpolate for smooth animation, but this is a simple simulation.
+        // For react-leaflet, re-rendering the marker at the new position is the way.
+        return newPos as [number, number];
+    });
   }, [event.latitude, event.longitude]);
 
   return (
@@ -82,7 +83,7 @@ const AnimatedMarker = ({ event }: { event: Event }) => {
             <div><span className="font-semibold">Vessel ID:</span> {event.vesselId} ({event.vesselFlag})</div>
             <div><span className="font-semibold">Activity:</span> {event.activity}</div>
             <div><span className="font-semibold">Status:</span> <Badge variant={getBadgeVariant(event.alertStatus)}>{event.alertStatus}</Badge></div>
-            <Button size="sm" className="w-full" onClick={() => (window as any).handleAnalyze(event)}>Analyze with AI</Button>
+            <Button size="sm" className="w-full" onClick={() => handleAnalyze(event)}>Analyze with AI</Button>
         </div>
       </Popup>
     </Marker>
@@ -113,12 +114,6 @@ export function InteractiveMap({ events }: InteractiveMapProps) {
         }
     };
     
-    // Hack to make the function available globally for the popup button
-    React.useEffect(() => {
-        (window as any).handleAnalyze = handleAnalyze;
-        return () => { delete (window as any).handleAnalyze };
-    }, [])
-
     const handleCloseDialog = () => {
         setSelectedEvent(null);
         setAnalysisResult(null);
@@ -134,7 +129,7 @@ export function InteractiveMap({ events }: InteractiveMapProps) {
                 url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
             />
             {events.map((event) => (
-                <AnimatedMarker key={event.vesselId} event={event} />
+                <AnimatedMarker key={event.vesselId} event={event} handleAnalyze={handleAnalyze} />
             ))}
         </MapContainer>
 
