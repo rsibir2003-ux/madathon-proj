@@ -21,7 +21,6 @@ export const invasiveList = [
     "Lionfish",
     "Asian Green Mussel",
     "Australian Spotted Jellyfish",
-    "Zebra Mussel",
 ];
 
 export const initialMonitoringData = {

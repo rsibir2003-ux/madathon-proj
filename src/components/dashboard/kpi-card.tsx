@@ -16,7 +16,7 @@ export function KpiCard({ title, value, change, changeType }: KpiCardProps) {
         <CardTitle className="text-sm font-medium text-muted-foreground">{title}</CardTitle>
       </CardHeader>
       <CardContent>
-        <div className="text-2xl font-bold">{value}</div>
+        <div className="text-3xl font-bold">{value}</div>
         <div className="flex items-center text-xs">
           {changeType === 'increase' ? (
             <ArrowUp className="h-4 w-4 text-green-500" />
@@ -31,7 +31,7 @@ export function KpiCard({ title, value, change, changeType }: KpiCardProps) {
           >
             {change}
           </span>
-          <span className='text-muted-foreground ml-1'>vs last month</span>
+          <span className='text-muted-foreground ml-1'>in last hour</span>
         </div>
       </CardContent>
     </Card>
