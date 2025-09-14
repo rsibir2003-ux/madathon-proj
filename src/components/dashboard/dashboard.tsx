@@ -38,7 +38,7 @@ const CustomTooltip = ({ active, payload, label }: any) => {
     return (
       <div className="bg-background/80 backdrop-blur-sm p-3 rounded-lg border border-border/20 shadow-lg">
         <p className="font-bold text-lg">{label}</p>
-        <p className="text-sm" style={{ color: payload[0].color }}>{`${payload[0].value.toFixed(2)} ${payload[0].unit}`}</p>
+        <p className="text-sm" style={{ color: payload[0].stroke }}>{`${payload[0].value.toFixed(2)} ${payload[0].payload.unit}`}</p>
       </div>
     );
   }
@@ -46,14 +46,16 @@ const CustomTooltip = ({ active, payload, label }: any) => {
 };
 
 const SiteDataChart = ({ data, metric }: { data: SiteData; metric: Metric }) => {
-  const chartData: ChartData[] = useMemo(() => {
+  const { unit, chartColor } = metricDetails[metric];
+  
+  const chartData = useMemo(() => {
     return data.map(item => ({
       date: new Date(item.timestamp).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
       value: item[metric],
+      unit: unit,
     }));
-  }, [data, metric]);
+  }, [data, metric, unit]);
 
-  const { unit, chartColor } = metricDetails[metric];
   const gradientId = `color-${metric}`;
 
   const yDomain = useMemo(() => {
@@ -92,7 +94,7 @@ const SiteDataChart = ({ data, metric }: { data: SiteData; metric: Metric }) => 
           content={<CustomTooltip />}
           cursor={{ stroke: 'hsl(var(--foreground))', strokeWidth: 1, strokeDasharray: '3 3' }}
         />
-        <Area type="monotone" dataKey="value" stroke={chartColor} strokeWidth={2} fill={`url(#${gradientId})`} unit={unit} />
+        <Area type="monotone" dataKey="value" stroke={chartColor} strokeWidth={2} fill={`url(#${gradientId})`} />
       </AreaChart>
     </ResponsiveContainer>
   );
@@ -101,7 +103,7 @@ const SiteDataChart = ({ data, metric }: { data: SiteData; metric: Metric }) => 
 
 export function Dashboard() {
   const [selectedSiteId, setSelectedSiteId] = useState<keyof typeof oceanHealthDataBySite>('kochi');
-  const [activeMetric, setActiveMetric] = useState<Metric>('chlorophyll_ugL');
+  const [activeMetric, setActiveMetric] = useState<Metric>('temperature_c');
   const [lastUpdated, setLastUpdated] = useState(new Date());
   
   const currentYear = new Date().getFullYear();
@@ -164,7 +166,7 @@ export function Dashboard() {
         </CardHeader>
         <CardContent>
           <Tabs value={activeMetric} onValueChange={(value) => setActiveMetric(value as Metric)} className="w-full">
-            <TabsList className="grid w-full grid-cols-2 md:grid-cols-4 lg:grid-cols-4 h-auto flex-wrap gap-2 p-2 bg-card">
+            <TabsList className="grid w-full grid-cols-2 md:grid-cols-4 lg:grid-cols-8 h-auto flex-wrap gap-2 p-2 bg-card">
               {(Object.keys(metricDetails) as Metric[]).map((metric) => {
                 const { label, icon: Icon, color } = metricDetails[metric];
                 return (

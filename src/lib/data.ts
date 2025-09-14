@@ -31,14 +31,14 @@ const generateSiteData = (siteId: string, siteName: string, region: string, lat:
       latitude: lat,
       longitude: lon,
       date: date.toLocaleDateString('default', { month: 'short', day: 'numeric' }),
-      temperature_c: parseFloat((baseTemp + dayOfYearSin * 2 + (Math.random() - 0.5) * 0.5).toFixed(2)),
-      salinity_psu: parseFloat((baseSalinity + dayOfYearCos * 0.5 + (Math.random() - 0.5) * 0.2).toFixed(2)),
-      oxygen_mgL: parseFloat((baseOxygen - dayOfYearSin * 0.5 + (Math.random() - 0.5) * 0.1).toFixed(2)),
-      chlorophyll_ugL: parseFloat(Math.max(0, 1.5 + dayOfYearSin * 1 + Math.random() * 0.5).toFixed(2)),
-      turbidity_NTU: parseFloat(Math.max(0, 2.0 + dayOfYearCos * 0.5 + Math.random() * 0.3).toFixed(2)),
-      nitrate_uM: parseFloat(Math.max(0, 3.0 + dayOfYearSin * 1.5 + Math.random() * 0.5).toFixed(2)),
-      phosphate_uM: parseFloat(Math.max(0, 0.5 + dayOfYearCos * 0.2 + Math.random() * 0.1).toFixed(2)),
-      silicate_uM: parseFloat(Math.max(0, 6.0 + dayOfYearSin * 2 + Math.random() * 0.8).toFixed(2)),
+      temperature_c: parseFloat((baseTemp + dayOfYearSin * 1.5 + (Math.random() - 0.5) * 0.4).toFixed(2)),
+      salinity_psu: parseFloat((baseSalinity + dayOfYearCos * 0.3 + (Math.random() - 0.5) * 0.2).toFixed(2)),
+      oxygen_mgL: parseFloat((baseOxygen - dayOfYearSin * 0.4 + (Math.random() - 0.5) * 0.1).toFixed(2)),
+      chlorophyll_ugL: parseFloat(Math.max(0, 1.2 + dayOfYearSin * 0.8 + Math.random() * 0.4).toFixed(2)),
+      turbidity_NTU: parseFloat(Math.max(0, 1.8 + dayOfYearCos * 0.4 + Math.random() * 0.3).toFixed(2)),
+      nitrate_uM: parseFloat(Math.max(0, 2.5 + dayOfYearSin * 1.2 + Math.random() * 0.4).toFixed(2)),
+      phosphate_uM: parseFloat(Math.max(0, 0.4 + dayOfYearCos * 0.15 + Math.random() * 0.05).toFixed(2)),
+      silicate_uM: parseFloat(Math.max(0, 5.5 + dayOfYearSin * 1.8 + Math.random() * 0.6).toFixed(2)),
     });
   }
   return data;
@@ -46,11 +46,13 @@ const generateSiteData = (siteId: string, siteName: string, region: string, lat:
 
 
 export const oceanHealthDataBySite = {
-  kochi: generateSiteData('kochi', 'Kochi', 'Arabian Sea', 9.9312, 76.2673, 28, 34.5, 5.5),
-  mumbai: generateSiteData('mumbai', 'Mumbai', 'Arabian Sea', 19.0760, 72.8777, 27, 35.0, 5.2),
-  chennai: generateSiteData('chennai', 'Chennai', 'Bay of Bengal', 13.0827, 80.2707, 29, 33.8, 5.8),
-  visakhapatnam: generateSiteData('visakhapatnam', 'Visakhapatnam', 'Bay of Bengal', 17.6868, 83.2185, 28.5, 34.0, 5.6),
-  port_blair: generateSiteData('port_blair', 'Port Blair', 'Andaman Sea', 11.6234, 92.7265, 29.5, 33.5, 6.0),
+  thiruvananthapuram: generateSiteData('thiruvananthapuram', 'Thiruvananthapuram', 'Laccadive Sea', 8.5241, 76.9366, 28.5, 34.2, 5.6),
+  kollam: generateSiteData('kollam', 'Kollam', 'Laccadive Sea', 8.8932, 76.6141, 28.7, 34.1, 5.7),
+  alappuzha: generateSiteData('alappuzha', 'Alappuzha', 'Laccadive Sea', 9.4981, 76.3388, 28.8, 34.0, 5.8),
+  kochi: generateSiteData('kochi', 'Kochi', 'Laccadive Sea', 9.9312, 76.2673, 29.0, 33.9, 5.9),
+  kozhikode: generateSiteData('kozhikode', 'Kozhikode', 'Laccadive Sea', 11.2588, 75.7804, 29.1, 33.8, 6.0),
+  kannur: generateSiteData('kannur', 'Kannur', 'Laccadive Sea', 11.8745, 75.3704, 29.2, 33.7, 6.1),
+  kasaragod: generateSiteData('kasaragod', 'Kasaragod', 'Laccadive Sea', 12.5089, 74.9803, 29.3, 33.6, 6.2),
 };
 
 export const speciesSightingsData = [

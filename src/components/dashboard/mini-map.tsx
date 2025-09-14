@@ -1,6 +1,6 @@
 'use client'
-import React from "react";
-import { MapContainer, TileLayer, CircleMarker, Tooltip } from "react-leaflet";
+import React, { useEffect } from "react";
+import { MapContainer, TileLayer, CircleMarker, Tooltip, useMap } from "react-leaflet";
 import { LatLngExpression } from "leaflet";
 
 type Site = {
@@ -16,11 +16,28 @@ type MiniMapProps = {
     selectedSiteId: string;
 }
 
+const MapUpdater = ({ sites, selectedSiteId }: { sites: Site[], selectedSiteId: string }) => {
+    const map = useMap();
+    useEffect(() => {
+        const selectedSite = sites.find(s => s.id === selectedSiteId);
+        if (selectedSite) {
+            map.flyTo([selectedSite.latitude, selectedSite.longitude], 9, {
+                animate: true,
+                duration: 1.5,
+            });
+        } else if (sites.length > 0) {
+            const bounds = sites.map(s => [s.latitude, s.longitude] as LatLngExpression);
+            map.fitBounds(bounds, { padding: [50, 50] });
+        }
+    }, [selectedSiteId, sites, map]);
+    return null;
+}
+
 export default function MiniMap({ sites, onSiteSelect, selectedSiteId }: MiniMapProps) {
-  const center: [number, number] = sites.length > 0 ? [sites[0].latitude, sites[0].longitude] : [9.93, 76.26];
+  const center: [number, number] = sites.length > 0 ? [10.5, 76.5] : [9.93, 76.26];
   
   return (
-    <MapContainer center={center} zoom={5} style={{ height: "100%", width: "100%" }}>
+    <MapContainer center={center} zoom={7} style={{ height: "100%", width: "100%" }}>
       <TileLayer
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
@@ -50,6 +67,7 @@ export default function MiniMap({ sites, onSiteSelect, selectedSiteId }: MiniMap
             </CircleMarker>
         )
       })}
+      <MapUpdater sites={sites} selectedSiteId={selectedSiteId} />
     </MapContainer>
   );
 }
