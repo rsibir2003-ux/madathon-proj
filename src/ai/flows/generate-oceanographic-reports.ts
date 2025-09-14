@@ -21,6 +21,12 @@ const GenerateOceanographicReportInputSchema = z.object({
     .describe(
       'The time period for the report, e.g., weekly, monthly, or annually.'
     ),
+   region: z
+    .string()
+    .describe('The geographic region for the report, e.g., "Arabian Sea", "Bay of Bengal".'),
+  dataSourceFocus: z
+    .string()
+    .describe('The primary data source to focus on, e.g., "Fisheries Data", "eDNA Analysis", "Acoustic Sonar".'),
   additionalContext: z
     .string()
     .optional()
@@ -31,12 +37,12 @@ export type GenerateOceanographicReportInput = z.infer<
 >;
 
 const GenerateOceanographicReportOutputSchema = z.object({
-  reportTitle: z.string().describe('The title of the generated report.'),
-  reportSummary: z.string().describe('A summary of the key findings.'),
-  reportDetails: z.string().describe('Detailed information and analysis.'),
-  actionableInsights: z
-    .string()
-    .describe('Actionable insights and recommendations.'),
+  reportTitle: z.string().describe('A formal and descriptive title for the generated report.'),
+  executiveSummary: z.string().describe('A high-level, concise summary of the most critical information for decision-makers.'),
+  keyFindings: z.array(z.string()).describe('A bulleted list of the most important, data-driven findings.'),
+  dataAnalysis: z.string().describe('A detailed analysis of the underlying data, explaining the trends, anomalies, and statistical significance.'),
+  recommendations: z.array(z.string()).describe('A numbered list of clear, actionable recommendations based on the analysis.'),
+  referencedDatasets: z.array(z.string()).describe('A list of the primary dataset types the AI considered to generate this report.'),
 });
 export type GenerateOceanographicReportOutput = z.infer<
   typeof GenerateOceanographicReportOutputSchema
@@ -52,13 +58,23 @@ const generateOceanographicReportPrompt = ai.definePrompt({
   name: 'generateOceanographicReportPrompt',
   input: {schema: GenerateOceanographicReportInputSchema},
   output: {schema: GenerateOceanographicReportOutputSchema},
-  prompt: `You are an expert marine scientist tasked with generating a report.
+  prompt: `You are an expert marine scientist and data analyst at a global oceanographic institute, tasked with generating a formal report.
 
-  The report should cover: {{{reportType}}}
-  For the time period: {{{timePeriod}}}.
-  Here is some additional context: {{{additionalContext}}}
+  **Report Parameters:**
+  - **Report Type:** {{{reportType}}}
+  - **Time Period:** {{{timePeriod}}}
+  - **Geographic Region:** {{{region}}}
+  - **Primary Data Focus:** {{{dataSourceFocus}}}
+  - **Additional Context:** {{{additionalContext}}}
 
-  Generate a report with a title, summary, detailed information, and actionable insights.
+  **Your Task:**
+  Generate a comprehensive, structured report with the following distinct sections:
+  1.  **reportTitle**: Create a formal title for the report.
+  2.  **executiveSummary**: Write a brief, high-level summary for leadership.
+  3.  **keyFindings**: Provide a bulleted list of the most crucial, data-supported findings.
+  4.  **dataAnalysis**: Detail the analysis of the trends and anomalies in the data.
+  5.  **recommendations**: Formulate a numbered list of concrete, actionable recommendations.
+  6.  **referencedDatasets**: List the types of data you primarily based your analysis on (e.g., "Acoustic Backscatter Data", "eDNA Sequences", "Vessel Tracking Logs").
   `,
 });
 

@@ -25,6 +25,8 @@ export async function handleAnalysis(formData: unknown) {
 const reportSchema = z.object({
   reportType: z.string(),
   timePeriod: z.string(),
+  region: z.string(),
+  dataSourceFocus: z.string(),
   additionalContext: z.string().optional(),
 });
 
