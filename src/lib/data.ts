@@ -1,5 +1,6 @@
 
 
+
 export type OtolithSample = {
   id: string;
   species: string;
@@ -129,17 +130,23 @@ export const speciesSightingsData = [
 export const otolithData = generateOtolithData(40);
 
 export const ednaData = [
-  { id: 'EDNA001', sequenceId: 'KJ654321', collectionDate: '2023-09-10', location: 'Arabian Sea', speciesDetected: 'Thunnus albacares' },
-  { id: 'EDNA002', sequenceId: 'MN987654', collectionDate: '2023-09-11', location: 'Arabian Sea', speciesDetected: 'Sardinella longiceps' },
-  { id: 'EDNA003', sequenceId: 'AP012345', collectionDate: '2023-09-15', location: 'Bay of Bengal', speciesDetected: 'Rastrelliger kanagurta' },
-  { id: 'EDNA004', sequenceId: 'GU543210', collectionDate: '2023-09-18', location: 'Laccadive Sea', speciesDetected: 'Lethrinus nebulosus' },
-  { id: 'EDNA005', sequenceId: 'JX123456', collectionDate: '2023-10-02', location: 'Andaman Sea', speciesDetected: 'Pampus argenteus' },
-  { id: 'EDNA006', sequenceId: 'KY789012', collectionDate: '2023-10-05', location: 'Timor Sea', speciesDetected: 'Lates calcarifer' },
-  { id: 'EDNA007', sequenceId: 'MZ345678', collectionDate: '2023-10-12', location: 'Arafura Sea', speciesDetected: 'Epinephelus coioides' },
-  { id: 'EDNA008', sequenceId: 'NC901234', collectionDate: '2023-10-20', location: 'Banda Sea', speciesDetected: 'Katsuwonus pelamis' },
-  { id: 'EDNA009', sequenceId: 'OM456789', collectionDate: '2023-11-01', location: 'Celebes Sea', speciesDetected: 'Decapterus russelli' },
-  { id: 'EDNA010', sequenceId: 'PQ012345', collectionDate: '2023-11-10', location: 'Sulu Sea', speciesDetected: 'Stolephorus indicus' },
+  { id: 'EDNA001', sequenceId: 'MW134589.1', collectionDate: '2023-09-10', location: 'Arabian Sea', speciesDetected: 'Thunnus albacares', assayTarget: 'COI', ctValue: 22.5, confidence: 99.8 },
+  { id: 'EDNA002', sequenceId: 'MW134590.1', collectionDate: '2023-09-11', location: 'Arabian Sea', speciesDetected: 'Sardinella longiceps', assayTarget: '12S', ctValue: 25.1, confidence: 99.5 },
+  { id: 'EDNA003', sequenceId: 'AP012345.1', collectionDate: '2023-09-15', location: 'Bay of Bengal', speciesDetected: 'Rastrelliger kanagurta', assayTarget: 'COI', ctValue: 21.3, confidence: 99.9 },
+  { id: 'EDNA004', sequenceId: 'GU543210.1', collectionDate: '2023-09-18', location: 'Laccadive Sea', speciesDetected: 'Lethrinus nebulosus', assayTarget: '16S', ctValue: 28.9, confidence: 98.2 },
+  { id: 'EDNA005', sequenceId: 'JX123456.1', collectionDate: '2023-10-02', location: 'Andaman Sea', speciesDetected: 'Pampus argenteus', assayTarget: 'COI', ctValue: 24.6, confidence: 99.1 },
+  { id: 'EDNA006', sequenceId: 'KY789012.1', collectionDate: '2023-10-05', location: 'Timor Sea', speciesDetected: 'Lates calcarifer', assayTarget: '12S', ctValue: 29.1, confidence: 97.5 },
+  { id: 'EDNA007', sequenceId: 'MZ345678.1', collectionDate: '2023-10-12', location: 'Arafura Sea', speciesDetected: 'Epinephelus coioides', assayTarget: 'COI', ctValue: 26.3, confidence: 98.8 },
+  { id: 'EDNA008', sequenceId: 'NC901234.1', collectionDate: '2023-10-20', location: 'Banda Sea', speciesDetected: 'Katsuwonus pelamis', assayTarget: '12S', ctValue: 19.8, confidence: 99.9 },
+  { id: 'EDNA009', sequenceId: 'OM456789.1', collectionDate: '2023-11-01', location: 'Celebes Sea', speciesDetected: 'Decapterus russelli', assayTarget: 'COI', ctValue: 23.9, confidence: 99.6 },
+  { id: 'EDNA010', sequenceId: 'PQ012345.1', collectionDate: '2023-11-10', location: 'Sulu Sea', speciesDetected: 'Stolephorus indicus', assayTarget: '16S', ctValue: 20.5, confidence: 99.7 },
+  { id: 'EDNA011', sequenceId: 'OK548912.1', collectionDate: '2023-11-12', location: 'Arabian Sea', speciesDetected: 'Carcharhinus leucas', assayTarget: 'COI', ctValue: 31.2, confidence: 96.5 },
+  { id: 'EDNA012', sequenceId: 'OK548913.1', collectionDate: '2023-11-15', location: 'Bay of Bengal', speciesDetected: 'Unidentified Bacterium', assayTarget: '16S', ctValue: 18.4, confidence: 92.1 },
+  { id: 'EDNA013', sequenceId: 'OK548914.1', collectionDate: '2023-11-18', location: 'Laccadive Sea', speciesDetected: 'Pterois miles', assayTarget: 'COI', ctValue: 27.8, confidence: 99.4 },
+  { id: 'EDNA014', sequenceId: 'OK548915.1', collectionDate: '2023-11-20', location: 'Arabian Sea', speciesDetected: 'Sardinella gibbosa', assayTarget: '12S', ctValue: 24.1, confidence: 98.9 },
+  { id: 'EDNA015', sequenceId: 'OK548916.1', collectionDate: '2023-11-25', location: 'Bay of Bengal', speciesDetected: 'Acanthaster planci', assayTarget: 'COI', ctValue: 33.5, confidence: 95.0 },
 ];
+
 
 export const acousticData = [
   { transectId: 'TR001', date: '2023-11-01', area: 'Area 5', frequency: '38 kHz', svMean: -65.2, biomassEst: 1200.5 },
