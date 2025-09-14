@@ -1,5 +1,6 @@
 'use client';
 
+import { useState, useEffect } from 'react';
 import { DashboardShell } from "@/components/dashboard-shell";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { AreaChart, Area, ResponsiveContainer, XAxis, YAxis, Tooltip } from "recharts";
@@ -7,7 +8,7 @@ import { RadialGaugeChart } from "@/components/monitoring/radial-gauge-chart";
 import { SemiCircleGaugeChart } from "@/components/monitoring/semi-circle-gauge";
 import { ThermometerGauge } from "@/components/monitoring/thermometer";
 
-const kwhData = [
+const initialKwhData = [
   { time: '01:00', kwh: 1.0 }, { time: '02:00', kwh: 0.8 }, { time: '03:00', kwh: 0.6 },
   { time: '04:00', kwh: 0.5 }, { time: '05:00', kwh: 0.55 }, { time: '06:00', kwh: 0.6 },
   { time: '07:00', kwh: 0.7 }, { time: '08:00', kwh: 0.8 }, { time: '09:00', kwh: 0.85 },
@@ -15,7 +16,45 @@ const kwhData = [
   { time: '13:00', kwh: 1.2 }, { time: '14:00', kwh: 1.15 }
 ];
 
+const fluctuate = (value: number, factor: number) => {
+    return value + (Math.random() - 0.5) * factor;
+};
+
 export default function MonitoringPage() {
+    const [weather, setWeather] = useState({ tempF: 85.91, wind: 9.22, humidity: 62 });
+    const [monthlyKwh, setMonthlyKwh] = useState(54);
+    const [cost, setCost] = useState(539.0);
+    const [co2, setCo2] = useState(1433.7);
+    const [currentA, setCurrentA] = useState(2.76);
+    const [powerFactor, setPowerFactor] = useState(1);
+    const [todaysUsage, setTodaysUsage] = useState(8.2);
+    const [totalWatts, setTotalWatts] = useState(1737);
+    const [thermometerTemp, setThermometerTemp] = useState(20);
+    const [kwhData, setKwhData] = useState(initialKwhData);
+
+    useEffect(() => {
+        const interval = setInterval(() => {
+            setWeather({
+                tempF: fluctuate(85.91, 1),
+                wind: fluctuate(9.22, 2),
+                humidity: fluctuate(62, 5),
+            });
+            setMonthlyKwh(prev => fluctuate(prev, 0.5));
+            setCost(prev => fluctuate(prev, 10));
+            setCo2(prev => fluctuate(prev, 20));
+            setCurrentA(fluctuate(2.76, 0.5));
+            setPowerFactor(fluctuate(1, 0.1));
+            setTodaysUsage(prev => fluctuate(prev, 0.1));
+            setTotalWatts(fluctuate(1737, 50));
+            setThermometerTemp(fluctuate(20, 2));
+            setKwhData(prevData =>
+                prevData.map(d => ({ ...d, kwh: fluctuate(d.kwh, 0.05) }))
+            );
+        }, 2000); // Update every 2 seconds
+
+        return () => clearInterval(interval);
+    }, []);
+
     return (
         <DashboardShell>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -26,10 +65,10 @@ export default function MonitoringPage() {
                         <CardTitle className="text-muted-foreground text-sm font-medium">Chennai</CardTitle>
                     </CardHeader>
                     <CardContent>
-                        <div className="text-4xl font-bold">85.91° F</div>
+                        <div className="text-4xl font-bold">{weather.tempF.toFixed(2)}° F</div>
                         <div className="text-sm text-muted-foreground mt-2">
-                            <p>Wind 9.22 MPH</p>
-                            <p>Humidity 62 %</p>
+                            <p>Wind {weather.wind.toFixed(2)} MPH</p>
+                            <p>Humidity {Math.round(weather.humidity)} %</p>
                         </div>
                     </CardContent>
                 </Card>
@@ -40,7 +79,7 @@ export default function MonitoringPage() {
                         <CardTitle className="text-muted-foreground text-sm font-medium">Monthly kWh</CardTitle>
                     </CardHeader>
                     <CardContent className="flex items-center justify-center">
-                        <RadialGaugeChart value={54} maxValue={5000} unit="kWh" color="hsl(var(--chart-1))" />
+                        <RadialGaugeChart value={parseFloat(monthlyKwh.toFixed(1))} maxValue={5000} unit="kWh" color="hsl(var(--chart-1))" />
                     </CardContent>
                 </Card>
 
@@ -50,10 +89,10 @@ export default function MonitoringPage() {
                         <CardTitle className="text-muted-foreground text-sm font-medium">Cost this Month</CardTitle>
                     </CardHeader>
                     <CardContent>
-                        <p className="text-4xl font-bold text-[hsl(var(--chart-5))]">₹ 539.0</p>
+                        <p className="text-4xl font-bold text-[hsl(var(--chart-5))]">₹ {cost.toFixed(1)}</p>
                         <p className="text-xs text-green-500">↑ 3746.4</p>
                         <p className="text-muted-foreground text-sm font-medium mt-4">Co2 Emission</p>
-                        <p className="text-2xl font-bold">1433.7 PPM</p>
+                        <p className="text-2xl font-bold">{co2.toFixed(1)} PPM</p>
                     </CardContent>
                 </Card>
                 
@@ -63,7 +102,7 @@ export default function MonitoringPage() {
                         <CardTitle className="text-muted-foreground text-sm font-medium">Current (A)</CardTitle>
                     </CardHeader>
                      <CardContent className="flex items-center justify-center">
-                        <RadialGaugeChart value={2.76} maxValue={10} unit="A" color="hsl(var(--chart-4))" />
+                        <RadialGaugeChart value={parseFloat(currentA.toFixed(2))} maxValue={10} unit="A" color="hsl(var(--chart-4))" />
                     </CardContent>
                 </Card>
 
@@ -100,7 +139,7 @@ export default function MonitoringPage() {
                 <Card className="backdrop-blur-sm bg-card/60">
                     <CardHeader><CardTitle className="text-muted-foreground text-sm font-medium">PowerFactor</CardTitle></CardHeader>
                     <CardContent className="flex items-center justify-center">
-                        <SemiCircleGaugeChart value={1} maxValue={2} unit="PF" color="hsl(var(--chart-2))" />
+                        <SemiCircleGaugeChart value={parseFloat(powerFactor.toFixed(2))} maxValue={2} unit="PF" color="hsl(var(--chart-2))" />
                     </CardContent>
                 </Card>
 
@@ -108,10 +147,10 @@ export default function MonitoringPage() {
                 <Card className="backdrop-blur-sm bg-card/60">
                      <CardHeader><CardTitle className="text-muted-foreground text-sm font-medium">Today's Usage</CardTitle></CardHeader>
                     <CardContent>
-                        <p className="text-3xl font-bold text-blue-500">8.2 KWh</p>
+                        <p className="text-3xl font-bold text-blue-500">{todaysUsage.toFixed(1)} KWh</p>
                         <div className="mt-4">
                             <p className="text-muted-foreground text-sm font-medium">Monthly kWh</p>
-                            <p className="text-xl font-bold text-blue-400">54.0 KWh</p>
+                            <p className="text-xl font-bold text-blue-400">{monthlyKwh.toFixed(1)} KWh</p>
                         </div>
                     </CardContent>
                 </Card>
@@ -120,7 +159,7 @@ export default function MonitoringPage() {
                 <Card className="backdrop-blur-sm bg-card/60">
                     <CardHeader><CardTitle className="text-muted-foreground text-sm font-medium">Total Watts</CardTitle></CardHeader>
                     <CardContent className="flex items-center justify-center">
-                         <RadialGaugeChart value={1737} maxValue={10000} unit="W" color="hsl(var(--chart-3))" />
+                         <RadialGaugeChart value={Math.round(totalWatts)} maxValue={10000} unit="W" color="hsl(var(--chart-3))" />
                     </CardContent>
                 </Card>
 
@@ -128,7 +167,7 @@ export default function MonitoringPage() {
                 <Card className="backdrop-blur-sm bg-card/60">
                     <CardHeader><CardTitle className="text-muted-foreground text-sm font-medium">Temperature</CardTitle></CardHeader>
                     <CardContent className="flex items-center justify-center">
-                        <ThermometerGauge value={20} />
+                        <ThermometerGauge value={parseFloat(thermometerTemp.toFixed(1))} />
                     </CardContent>
                 </Card>
 
