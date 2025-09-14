@@ -1,6 +1,5 @@
 
 
-
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
 import { ArrowDown, ArrowUp, Minus } from 'lucide-react';
@@ -37,10 +36,9 @@ export function KpiCard({ title, value, change, changeType }: KpiCardProps) {
           >
             {change}
           </span>
-          <span className='text-muted-foreground ml-1'>in last hour</span>
+          <span className='text-muted-foreground ml-1'>in last 24h</span>
         </div>}
       </CardContent>
     </Card>
   );
 }
-

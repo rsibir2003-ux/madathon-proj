@@ -2,6 +2,7 @@
 
 
 
+
 export type OtolithSample = {
   id: string;
   species: string;
@@ -186,17 +187,16 @@ export const ednaData = [
 
 
 export const acousticData = [
-  { transectId: 'TR001', date: '2023-11-01', area: 'Area 5', frequency: '38 kHz', svMean: -65.2, biomassEst: 1200.5 },
-  { transectId: 'TR002', date: '2023-11-02', area: 'Area 5', frequency: '120 kHz', svMean: -71.8, biomassEst: 850.2 },
-  { transectId: 'TR003', date: '2023-11-03', area: 'Area 6', frequency: '38 kHz', svMean: -68.1, biomassEst: 950.0 },
-  { transectId: 'TR004', date: '2023-11-04', area: 'Area 6', frequency: '200 kHz', svMean: -75.0, biomassEst: 450.7 },
-  { transectId: 'TR005', date: '2023-11-05', area: 'Area 7', frequency: '120 kHz', svMean: -70.5, biomassEst: 1100.8 },
-  { transectId: 'TR006', date: '2023-11-06', area: 'Area 7', frequency: '38 kHz', svMean: -64.3, biomassEst: 1500.1 },
-  { transectId: 'TR007', date: '2023-11-07', area: 'Area 8', frequency: '200 kHz', svMean: -78.2, biomassEst: 300.4 },
-  { transectId: 'TR008', date: '2023-11-08', area: 'Area 8', frequency: '120 kHz', svMean: -72.1, biomassEst: 700.6 },
-  { transectId: 'TR009', date: '2023-11-09', area: 'Area 9', frequency: '38 kHz', svMean: -66.9, biomassEst: 1350.9 },
-  { transectId: 'TR010', date: '2023-11-10', area: 'Area 9', frequency: '120 kHz', svMean: -73.4, biomassEst: 650.3 },
+  { transectId: 'TR001', date: '2023-11-01T10:00:00Z', area: 'Area 5', frequency: '38 kHz', svMean: -65.2, biomassEst: 1200.5, targetSpecies: 'Sardine', depth: 50, nasc: 5000 },
+  { transectId: 'TR002', date: '2023-11-01T11:00:00Z', area: 'Area 5', frequency: '120 kHz', svMean: -71.8, biomassEst: 850.2, targetSpecies: 'Anchovy', depth: 45, nasc: 3200 },
+  { transectId: 'TR003', date: '2023-11-02T14:00:00Z', area: 'Area 6', frequency: '38 kHz', svMean: -68.1, biomassEst: 950.0, targetSpecies: 'Mackerel', depth: 70, nasc: 4100 },
+  { transectId: 'TR004', date: '2023-11-02T15:30:00Z', area: 'Area 6', frequency: '200 kHz', svMean: -75.0, biomassEst: 450.7, targetSpecies: 'Krill', depth: 120, nasc: 1500 },
+  { transectId: 'TR005', date: '2023-11-03T09:00:00Z', area: 'Area 7', frequency: '120 kHz', svMean: -70.5, biomassEst: 1100.8, targetSpecies: 'Sardine', depth: 60, nasc: 4800 },
+  { transectId: 'TR006', date: '2023-11-03T10:00:00Z', area: 'Area 7', frequency: '38 kHz', svMean: -64.3, biomassEst: 1500.1, targetSpecies: 'Tuna', depth: 90, nasc: 6000 },
+  { transectId: 'TR007', date: '2023-11-04T16:00:00Z', area: 'Area 8', frequency: '200 kHz', svMean: -78.2, biomassEst: 300.4, targetSpecies: 'Myctophids', depth: 250, nasc: 800 },
+  { transectId: 'TR008', date: '2023-11-04T17:00:00Z', area: 'Area 8', frequency: '120 kHz', svMean: -72.1, biomassEst: 700.6, targetSpecies: 'Squid', depth: 150, nasc: 2800 },
+  { transectId: 'TR009', date: '2023-11-05T11:00:00Z', area: 'Area 9', frequency: '38 kHz', svMean: -66.9, biomassEst: 1350.9, targetSpecies: 'Mackerel', depth: 80, nasc: 5500 },
+  { transectId: 'TR010', date: '2023-11-05T12:00:00Z', area: 'Area 9', frequency: '120 kHz', svMean: -73.4, biomassEst: 650.3, targetSpecies: 'Anchovy', depth: 55, nasc: 2500 },
 ];
 
 export const oceanHealthData = oceanHealthDataBySite.kochi;
-
