@@ -41,6 +41,7 @@ const biologyNavItems = [
   { href: '/otoliths', icon: FlaskConical, label: 'Otoliths' },
   { href: '/edna', icon: Dna, label: 'eDNA' },
   { href: '/acoustic', icon: Waves, label: 'Acoustic' },
+  { href: '/dna-analysis', icon: Dna, label: 'DNA Analysis' },
 ];
 
 export function AppSidebar() {
@@ -103,7 +104,7 @@ export function AppSidebar() {
               <SidebarMenuItem key={item.href}>
                 <SidebarMenuButton
                   asChild
-                  isActive={pathname === item.href}
+                  isActive={pathname.startsWith(item.href)}
                   tooltip={item.label}
                   as={Link}
                   href={item.href}

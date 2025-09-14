@@ -8,6 +8,7 @@ import { getChartExplanation } from '@/ai/flows/get-chart-explanation';
 import { simulateScenario } from '@/ai/flows/simulate-scenario';
 import { simulateMultiScenario } from '@/ai/flows/simulate-multi-scenario';
 import { getAnalysisSuggestion } from '@/ai/flows/get-analysis-suggestion';
+import { analyzeDnaSequence } from '@/ai/flows/analyze-dna-sequence';
 import { z } from 'zod';
 
 const analysisSchema = z.object({
@@ -96,4 +97,13 @@ const GetAnalysisSuggestionInputSchema = z.object({
 export async function handleSuggestion(formData: unknown) {
     const validatedData = GetAnalysisSuggestionInputSchema.parse(formData);
     return await getAnalysisSuggestion(validatedData);
+}
+
+const DnaSequenceAnalysisSchema = z.object({
+    sequence: z.string().min(50, 'DNA sequence must be at least 50 characters long.'),
+});
+
+export async function handleDnaAnalysis(formData: unknown) {
+    const validatedData = DnaSequenceAnalysisSchema.parse(formData);
+    return await analyzeDnaSequence(validatedData);
 }

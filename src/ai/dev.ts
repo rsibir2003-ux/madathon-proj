@@ -9,3 +9,4 @@ import '@/ai/flows/get-chart-explanation.ts';
 import '@/ai/flows/simulate-scenario.ts';
 import '@/ai/flows/simulate-multi-scenario.ts';
 import '@/ai/flows/get-analysis-suggestion.ts';
+import '@/ai/flows/analyze-dna-sequence.ts';
