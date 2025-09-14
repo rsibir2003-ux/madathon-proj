@@ -1,4 +1,3 @@
-'use client';
 export const oceanHealthConfig = {
   temperature_c: { label: 'Temperature (°C)', color: 'hsl(var(--chart-1))' },
   salinity_psu: { label: 'Salinity (PSU)', color: 'hsl(var(--chart-2))' },
