@@ -106,7 +106,7 @@ export const newSpeciesList = [
     { commonName: 'Giant Tiger Prawn', scientificName: 'Penaeus monodon' },
     { commonName: 'Flower Tail Prawn', scientificName: 'Metapenaeus dobsoni' },
     { commonName: 'Blue Swimming Crab', scientificName: 'Portunus pelagicus' },
-    { commonName 'Mud Crab', scientificName: 'Scylla serrata' },
+    { commonName: 'Mud Crab', scientificName: 'Scylla serrata' },
     { commonName: 'Spiny Lobster', scientificName: 'Panulirus homarus' },
 
     // Mollusks
