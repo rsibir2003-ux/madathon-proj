@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -119,7 +120,7 @@ export default function TaxonomyPage() {
                         <div className="flex items-center gap-4">
                              <div className="relative w-24 h-24 rounded-lg overflow-hidden border-2 border-primary/20">
                                 <Image 
-                                    src={`https://picsum.photos/seed/${selectedSpecies.scientificName.replace(/ /g, '')}/200/200`}
+                                    src={selectedSpecies.imageUrl || `https://picsum.photos/seed/${selectedSpecies.scientificName.replace(/ /g, '')}/200/200`}
                                     alt={selectedSpecies.commonName}
                                     width={200}
                                     height={200}

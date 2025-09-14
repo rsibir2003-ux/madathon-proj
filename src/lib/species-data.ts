@@ -1,4 +1,5 @@
 
+
 export type Species = {
   speciesId: string;
   commonName: string;
@@ -12,6 +13,7 @@ export type Species = {
   distributionArea: string;
   avgSizeKg: number;
   maxSizeKg: number;
+  imageUrl?: string;
 };
 
 const iucnStatuses = ['Least Concern', 'Near Threatened', 'Vulnerable', 'Endangered', 'Critically Endangered'];
@@ -270,7 +272,7 @@ export const generateSpeciesData = () => {
             size = getRandomSize(0.5, 10);
         }
 
-        return {
+        const speciesData: Species = {
             speciesId: `AQS-GL-${String(index + 1).padStart(4, '0')}`,
             commonName: species.commonName,
             scientificName: species.scientificName,
@@ -283,5 +285,11 @@ export const generateSpeciesData = () => {
             distributionArea: 'Global',
             ...size,
         };
+
+        if (species.scientificName === 'Gadus morhua') {
+            speciesData.imageUrl = 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/ee/Gadus_morhua_Cod-2b-Atlanterhavsparken-Norway.JPG/960px-Gadus_morhua_Cod-2b-Atlanterhavsparken-Norway.JPG';
+        }
+        
+        return speciesData;
     });
 }
