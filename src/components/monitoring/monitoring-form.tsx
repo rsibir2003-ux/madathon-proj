@@ -33,9 +33,9 @@ export function MonitoringForm() {
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      eventDescription: '',
-      oceanographicData: '',
-      fisheriesData: '',
+      eventDescription: 'Unusually large fishing fleet detected in protected zone. Possible illegal fishing activity.',
+      oceanographicData: 'Sea surface temperature is 28°C, currents are weak.',
+      fisheriesData: 'Vessel tracking shows 20 trawlers. No transponders active.',
     },
   });
 
