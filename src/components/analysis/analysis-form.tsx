@@ -16,8 +16,10 @@ import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { handleAnalysis } from '@/app/actions';
 import type { EnableCrossDisciplinaryAnalysisOutput } from '@/ai/flows/enable-cross-disciplinary-analysis';
-import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
-import { Loader2 } from 'lucide-react';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '../ui/card';
+import { Loader2, Zap, BrainCircuit, Droplets, CheckCircle, AlertTriangle } from 'lucide-react';
+import { Separator } from '../ui/separator';
+import { Progress } from '../ui/progress';
 
 const formSchema = z.object({
   oceanParameters: z.string().min(10, 'Please describe the ocean parameters.'),
@@ -65,7 +67,7 @@ export function AnalysisForm() {
                 <FormItem>
                   <FormLabel>Ocean Parameters</FormLabel>
                   <FormControl>
-                    <Textarea placeholder="e.g., Temperature increased by 2°C, salinity stable..." {...field} />
+                    <Textarea className='h-36' {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -78,7 +80,7 @@ export function AnalysisForm() {
                 <FormItem>
                   <FormLabel>Biodiversity Data</FormLabel>
                   <FormControl>
-                    <Textarea placeholder="e.g., 20% increase in phytoplankton blooms..." {...field} />
+                    <Textarea className='h-36' {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -91,7 +93,7 @@ export function AnalysisForm() {
                 <FormItem>
                   <FormLabel>Fish Distribution Data</FormLabel>
                   <FormControl>
-                    <Textarea placeholder="e.g., Mackerel populations shifted 50km north..." {...field} />
+                    <Textarea className='h-36' {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -104,27 +106,75 @@ export function AnalysisForm() {
                 <FormItem>
                   <FormLabel>Ecosystem Health Data</FormLabel>
                   <FormControl>
-                    <Textarea placeholder="e.g., Coral bleaching observed in 15% of reefs..." {...field} />
+                    <Textarea className='h-36' {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
             />
           </div>
-          <Button type="submit" disabled={isLoading}>
-            {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            Analyze Correlations
+          <Button type="submit" disabled={isLoading} size="lg">
+            {isLoading ? (
+                <>
+                    <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+                    Analyzing...
+                </>
+            ) : (
+                <>
+                    <BrainCircuit className="mr-2 h-5 w-5" />
+                    Run AI Correlation Analysis
+                </>
+            )}
           </Button>
         </form>
       </Form>
 
+      {isLoading && (
+        <div className="text-center p-8">
+            <Loader2 className="h-12 w-12 animate-spin text-primary mx-auto" />
+            <p className="mt-4 text-muted-foreground">AI is processing complex correlations...</p>
+        </div>
+      )}
+
       {result && (
-        <Card className="mt-6 bg-secondary">
+        <Card className="mt-6">
           <CardHeader>
-            <CardTitle>Analysis Summary</CardTitle>
+            <CardTitle>AI Analysis Report</CardTitle>
+            <CardDescription>Generated based on the provided datasets.</CardDescription>
           </CardHeader>
-          <CardContent>
-            <p className="text-sm text-muted-foreground whitespace-pre-wrap">{result.analysisSummary}</p>
+          <CardContent className="space-y-6">
+            <div className="grid md:grid-cols-3 gap-4">
+                <div className="md:col-span-2 space-y-4">
+                    <div className="p-4 rounded-lg bg-secondary/50">
+                        <h3 className="font-semibold flex items-center gap-2 mb-2"><Zap className="text-yellow-400 w-5 h-5"/>Key Correlations Found</h3>
+                        <p className="text-sm text-muted-foreground whitespace-pre-wrap">{result.keyCorrelations}</p>
+                    </div>
+                     <div className="p-4 rounded-lg bg-secondary/50">
+                        <h3 className="font-semibold flex items-center gap-2 mb-2"><Droplets className="text-blue-400 w-5 h-5"/>Potential Drivers</h3>
+                        <p className="text-sm text-muted-foreground whitespace-pre-wrap">{result.potentialDrivers}</p>
+                    </div>
+                </div>
+                <div className='space-y-4'>
+                    <div className="p-4 rounded-lg bg-secondary/50">
+                        <h3 className="font-semibold flex items-center gap-2 mb-3">Confidence Score</h3>
+                        <div className="flex items-center gap-3">
+                            <Progress value={result.confidenceScore} className="w-full" indicatorClassName={result.confidenceScore > 70 ? 'bg-green-500' : 'bg-yellow-500'}/>
+                            <span className="font-bold text-lg">{result.confidenceScore}%</span>
+                        </div>
+                    </div>
+                     <div className="p-4 rounded-lg bg-secondary/50">
+                        <h3 className="font-semibold flex items-center gap-2 mb-2">
+                            { result.projectedImpact.toLowerCase().includes('negative') || result.projectedImpact.toLowerCase().includes('threat') ? 
+                                <AlertTriangle className="text-red-500 w-5 h-5"/> : 
+                                <CheckCircle className="text-green-500 w-5 h-5"/>
+                            }
+                            Projected Ecosystem Impact
+                        </h3>
+                        <p className="text-sm text-muted-foreground whitespace-pre-wrap">{result.projectedImpact}</p>
+                    </div>
+                </div>
+            </div>
+            
           </CardContent>
         </Card>
       )}
