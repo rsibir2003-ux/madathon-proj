@@ -124,7 +124,7 @@ export default function TaxonomyPage() {
                                     width={200}
                                     height={200}
                                     className="object-cover w-full h-full"
-                                    data-ai-hint={`${selectedSpecies.commonName.toLowerCase()}`}
+                                    data-ai-hint={`${selectedSpecies.commonName.toLowerCase()} fish`}
                                 />
                             </div>
                             <div>
