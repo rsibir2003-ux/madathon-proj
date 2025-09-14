@@ -67,11 +67,11 @@ export const vesselData = {
 };
 
 export const iotData = [
-    { id: "TAG-001A", type: "Bio-logger (Shark)", status: "Operational" },
-    { id: "TAG-002B", type: "Bio-logger (Tuna)", status: "Battery Low" },
-    { id: "SONDE-CBE-01", type: "Water Quality Sonde", status: "Operational" },
-    { id: "WMS-TRV-04", type: "Weather Mast", status: "Operational" },
-    { id: "SAT-TAG-08", type: "Satellite Tag (Turtle)", status: "Signal Lost" },
+    { id: "TAG-001A", type: "Bio-logger (Shark)", status: "Operational" as 'Operational' | 'Battery Low' | 'Signal Lost' | 'Maintenance' },
+    { id: "TAG-002B", type: "Bio-logger (Tuna)", status: "Battery Low" as 'Operational' | 'Battery Low' | 'Signal Lost' | 'Maintenance' },
+    { id: "SONDE-CBE-01", type: "Water Quality Sonde", status: "Operational" as 'Operational' | 'Battery Low' | 'Signal Lost' | 'Maintenance' },
+    { id: "WMS-TRV-04", type: "Weather Mast", status: "Operational" as 'Operational' | 'Battery Low' | 'Signal Lost' | 'Maintenance' },
+    { id: "SAT-TAG-08", type: "Satellite Tag (Turtle)", status: "Signal Lost" as 'Operational' | 'Battery Low' | 'Signal Lost' | 'Maintenance' },
 ];
 
 export const ecosystemSignals = [

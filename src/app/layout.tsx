@@ -3,9 +3,10 @@ import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
 import { ThemeProvider } from '@/components/theme-provider';
 import 'leaflet/dist/leaflet.css';
+import { MotionConfig } from "framer-motion"
 
 export const metadata: Metadata = {
-  title: 'AquaInsight',
+  title: 'KETOS',
   description: 'AI-driven Unified Data Platform for Oceanographic, Fisheries, and Molecular Biodiversity Insights',
 };
 
@@ -27,12 +28,14 @@ export default function RootLayout({
       <body className="font-body antialiased">
         <ThemeProvider
           attribute="class"
-          defaultTheme="light"
+          defaultTheme="dark"
           enableSystem
           disableTransitionOnChange
         >
-          {children}
-          <Toaster />
+          <MotionConfig reducedMotion="user">
+            {children}
+            <Toaster />
+          </MotionConfig>
         </ThemeProvider>
       </body>
     </html>

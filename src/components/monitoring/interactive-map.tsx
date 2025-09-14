@@ -1,5 +1,5 @@
 'use client'
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { MapContainer, TileLayer, Marker, Popup, useMap } from "react-leaflet";
 import { divIcon, LatLngExpression } from 'leaflet';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -11,6 +11,7 @@ import { Loader2, Lightbulb } from "lucide-react";
 import type { SupportRealTimeDecisionsOutput } from "@/ai/flows/support-real-time-decisions";
 import { Separator } from "../ui/separator";
 import 'leaflet/dist/leaflet.css';
+import { motion } from "framer-motion";
 
 type Event = {
     vesselId: string;
@@ -22,7 +23,7 @@ type Event = {
     activity: string;
     speciesCaught: string | null;
     catchWeightKg: number;
-    alertStatus: string;
+    alertStatus: 'Clear' | 'Warning' | 'Violation';
     alertReason?: string;
 };
 
@@ -37,38 +38,57 @@ const getMarkerIcon = (status: string) => {
     if (status === 'Clear') bgColor = 'bg-green-600';
 
     const iconMarkup = renderToStaticMarkup(
-        <div className={`relative flex items-center justify-center w-6 h-6 rounded-full ${bgColor} border-2 border-white shadow-md animate-pulse`}>
+        <motion.div 
+            className={`relative flex items-center justify-center w-6 h-6 rounded-full ${bgColor} border-2 border-white shadow-md`}
+            animate={{ scale: [1, 1.2, 1] }}
+            transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
+        >
          <div className="w-2 h-2 bg-white rounded-full"></div>
-        </div>
+        </motion.div>
       );
       
       return divIcon({
         html: iconMarkup,
         className: 'bg-transparent border-0',
         iconSize: [24, 24],
-        iconAnchor: [12, 12],
+        iconAnchor: [12, 24],
       });
 };
 
-const getBadgeVariant = (status: string): "destructive" | "secondary" | "outline" | "warning" | "success" | null | undefined => {
+const getBadgeVariant = (status: string): "destructive" | "warning" | "success" | "default" | "secondary" | "outline" | null | undefined => {
     if (status === 'Violation') return 'destructive';
     if (status === 'Warning') return 'warning';
     if (status === 'Clear') return 'success';
     return 'default';
 };
 
-const MapUpdater = ({ events }: { events: Event[] }) => {
-    const map = useMap();
-    useEffect(() => {
-        if (events.length > 0) {
-            const bounds = events.map(e => [e.latitude, e.longitude] as LatLngExpression);
-            if (bounds.length > 0) {
-                map.fitBounds(bounds, { padding: [50, 50] });
-            }
-        }
-    }, [events, map]);
-    return null;
-}
+const AnimatedMarker = ({ event }: { event: Event }) => {
+  const map = useMap();
+  const [currentPosition, setCurrentPosition] = useState<[number, number]>([event.latitude, event.longitude]);
+
+  React.useEffect(() => {
+    // This effect is a bit of a hack to make the marker "move" smoothly on the map
+    // In a real app, you'd likely use a more sophisticated library for this.
+    const newPos: LatLngExpression = [event.latitude, event.longitude];
+    // A proper implementation would use requestAnimationFrame to smoothly interpolate
+    setCurrentPosition(newPos);
+  }, [event.latitude, event.longitude]);
+
+  return (
+    <Marker key={event.vesselId} position={currentPosition} icon={getMarkerIcon(event.alertStatus)}>
+      <Popup>
+        <div className="space-y-2 text-sm">
+            <div className="font-bold text-base">{event.vesselName}</div>
+            <div><span className="font-semibold">Vessel ID:</span> {event.vesselId} ({event.vesselFlag})</div>
+            <div><span className="font-semibold">Activity:</span> {event.activity}</div>
+            <div><span className="font-semibold">Status:</span> <Badge variant={getBadgeVariant(event.alertStatus)}>{event.alertStatus}</Badge></div>
+            <Button size="sm" className="w-full" onClick={() => (window as any).handleAnalyze(event)}>Analyze with AI</Button>
+        </div>
+      </Popup>
+    </Marker>
+  );
+};
+
 
 export function InteractiveMap({ events }: InteractiveMapProps) {
     const [selectedEvent, setSelectedEvent] = useState<Event | null>(null);
@@ -92,35 +112,30 @@ export function InteractiveMap({ events }: InteractiveMapProps) {
             setIsAnalysisLoading(false);
         }
     };
+    
+    // Hack to make the function available globally for the popup button
+    React.useEffect(() => {
+        (window as any).handleAnalyze = handleAnalyze;
+        return () => { delete (window as any).handleAnalyze };
+    }, [])
 
     const handleCloseDialog = () => {
         setSelectedEvent(null);
         setAnalysisResult(null);
     }
     
-    const center: [number, number] = events.length > 0 ? [events[0].latitude, events[0].longitude] : [9.93, 76.26];
+    const center: [number, number] = events.length > 0 ? [9.93, 76.26] : [9.93, 76.26];
     
     return (
         <>
-        <MapContainer center={center} zoom={8} style={{ height: "100%", width: "100%" }}>
+        <MapContainer center={center} zoom={9} style={{ height: "100%", width: "100%" }} scrollWheelZoom={false}>
             <TileLayer
-            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-            url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+                attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
+                url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
             />
             {events.map((event) => (
-            <Marker key={event.vesselId} position={[event.latitude, event.longitude]} icon={getMarkerIcon(event.alertStatus)}>
-                <Popup>
-                    <div className="space-y-2 text-sm">
-                        <div className="font-bold text-base">{event.vesselName}</div>
-                        <div><span className="font-semibold">Vessel ID:</span> {event.vesselId} ({event.vesselFlag})</div>
-                        <div><span className="font-semibold">Activity:</span> {event.activity}</div>
-                        <div><span className="font-semibold">Status:</span> <Badge variant={getBadgeVariant(event.alertStatus)}>{event.alertStatus}</Badge></div>
-                        <Button size="sm" className="w-full" onClick={() => handleAnalyze(event)}>Analyze with AI</Button>
-                    </div>
-                </Popup>
-            </Marker>
+                <AnimatedMarker key={event.vesselId} event={event} />
             ))}
-            <MapUpdater events={events} />
         </MapContainer>
 
         <Dialog open={!!selectedEvent} onOpenChange={(isOpen) => !isOpen && handleCloseDialog()}>

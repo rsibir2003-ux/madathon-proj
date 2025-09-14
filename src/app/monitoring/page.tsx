@@ -5,16 +5,84 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { environmentData, vesselData, iotData, ecosystemSignals, Event } from "@/lib/monitoring-data";
-import { Thermometer, Waves, Wind, Droplets, Gauge, Anchor, Fish, Tag, BarChart, Dna, Signal, Bot } from 'lucide-react';
+import { Thermometer, Waves, Wind, Droplets, Anchor, Dna, Signal, Bot } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import { Skeleton } from "@/components/ui/skeleton";
+import { useState, useEffect } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 
 const InteractiveMap = dynamic(() => import('@/components/monitoring/interactive-map').then(mod => mod.InteractiveMap), { 
     ssr: false,
     loading: () => <Skeleton className="h-full w-full" />
 });
 
+type EnvironmentData = typeof environmentData;
+type IotData = typeof iotData;
+type EcosystemSignal = typeof ecosystemSignals[0];
+
 export default function MonitoringPage() {
+    const [env, setEnv] = useState<EnvironmentData>(environmentData);
+    const [vessels, setVessels] = useState<Event[]>(vesselData.events);
+    const [iot, setIot] = useState<IotData>(iotData);
+    const [signals, setSignals] = useState<EcosystemSignal[]>(ecosystemSignals);
+
+    useEffect(() => {
+        const interval = setInterval(() => {
+            // Flu-ctuate environment data
+            setEnv(prevEnv => ({
+                ...prevEnv,
+                waterTemp: parseFloat((prevEnv.waterTemp + (Math.random() - 0.5) * 0.2).toFixed(1)),
+                salinity: parseFloat((prevEnv.salinity + (Math.random() - 0.5) * 0.1).toFixed(1)),
+                windSpeed: Math.max(0, prevEnv.windSpeed + (Math.random() - 0.5) * 2),
+                waveHeight: Math.max(0.1, parseFloat((prevEnv.waveHeight + (Math.random() - 0.5) * 0.1).toFixed(1)))
+            }));
+
+            // Fluctuate vessel positions
+            setVessels(prevVessels => prevVessels.map(v => ({
+                ...v,
+                latitude: v.latitude + (Math.random() - 0.5) * 0.001,
+                longitude: v.longitude + (Math.random() - 0.5) * 0.001,
+            })));
+
+            // Fluctuate IoT sensor status
+            setIot(prevIot => {
+                const newIot = [...prevIot];
+                if (Math.random() > 0.8) {
+                    const randomIndex = Math.floor(Math.random() * newIot.length);
+                    const statuses: typeof iotData[0]['status'][] = ["Operational", "Battery Low", "Signal Lost", "Maintenance"];
+                    newIot[randomIndex].status = statuses[Math.floor(Math.random() * statuses.length)];
+                }
+                return newIot;
+            });
+            
+            // Fluctuate ecosystem signals
+            setSignals(prevSignals => {
+                 const newSignals = prevSignals.map(s => ({
+                    ...s,
+                    confidence: Math.min(100, Math.max(70, s.confidence + Math.floor((Math.random() - 0.4) * 5)))
+                }));
+                // Occasionally add a new signal
+                if (Math.random() > 0.9) {
+                    const newId = `SIG${Math.floor(Math.random() * 900) + 100}`;
+                    if (!newSignals.some(s => s.id === newId)) {
+                        newSignals.unshift({
+                             id: newId,
+                             source: 'Acoustic',
+                             signal: 'New anomalous sound pattern detected',
+                             confidence: Math.floor(Math.random() * 30) + 70,
+                             timestamp: new Date().toISOString()
+                        });
+                    }
+                }
+                return newSignals.slice(0, 5); // Keep list from growing too long
+            });
+
+
+        }, 3000);
+
+        return () => clearInterval(interval);
+    }, []);
+
     return (
         <DashboardShell>
             <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-4 gap-6">
@@ -34,28 +102,28 @@ export default function MonitoringPage() {
                                 <Thermometer className="h-5 w-5 text-red-400" />
                                 <span className="font-medium">Water Temp</span>
                             </div>
-                            <span className="font-bold">{environmentData.waterTemp}°C</span>
+                            <span className="font-bold">{env.waterTemp.toFixed(1)}°C</span>
                         </div>
                         <div className="flex items-center justify-between p-2 rounded-lg bg-secondary/50">
                             <div className="flex items-center gap-3">
                                 <Droplets className="h-5 w-5 text-cyan-400" />
                                 <span className="font-medium">Salinity</span>
                             </div>
-                            <span className="font-bold">{environmentData.salinity} PSU</span>
+                            <span className="font-bold">{env.salinity.toFixed(1)} PSU</span>
                         </div>
                          <div className="flex items-center justify-between p-2 rounded-lg bg-secondary/50">
                             <div className="flex items-center gap-3">
                                 <Wind className="h-5 w-5 text-gray-400" />
                                 <span className="font-medium">Wind</span>
                             </div>
-                            <span className="font-bold">{environmentData.windSpeed} km/h</span>
+                            <span className="font-bold">{env.windSpeed.toFixed(0)} km/h</span>
                         </div>
                          <div className="flex items-center justify-between p-2 rounded-lg bg-secondary/50">
                             <div className="flex items-center gap-3">
                                 <Waves className="h-5 w-5 text-blue-300" />
                                 <span className="font-medium">Wave Height</span>
                             </div>
-                            <span className="font-bold">{environmentData.waveHeight} m</span>
+                            <span className="font-bold">{env.waveHeight.toFixed(1)} m</span>
                         </div>
                     </CardContent>
                 </Card>
@@ -71,7 +139,7 @@ export default function MonitoringPage() {
                     </CardHeader>
                     <CardContent className="space-y-4">
                        <div className="h-64 w-full rounded-md overflow-hidden border">
-                          <InteractiveMap events={vesselData.events} />
+                          <InteractiveMap events={vessels} />
                        </div>
                     </CardContent>
                 </Card>
@@ -94,11 +162,14 @@ export default function MonitoringPage() {
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
-                                {iotData.map(sensor => (
+                                {iot.map(sensor => (
                                     <TableRow key={sensor.id}>
-                                        <TableCell className="font-medium flex items-center gap-2"><Tag className="h-4 w-4 text-muted-foreground" /> {sensor.id}</TableCell>
+                                        <TableCell className="font-medium flex items-center gap-2">
+                                            <div className="w-2 h-2 rounded-full bg-green-400 animate-pulse"></div>
+                                            {sensor.id}
+                                        </TableCell>
                                         <TableCell>
-                                            <Badge variant={sensor.status === 'Operational' ? 'success' : 'warning'}>{sensor.status}</Badge>
+                                            <Badge variant={sensor.status === 'Operational' ? 'success' : (sensor.status === 'Battery Low' ? 'warning' : 'destructive')}>{sensor.status}</Badge>
                                         </TableCell>
                                     </TableRow>
                                 ))}
@@ -127,8 +198,17 @@ export default function MonitoringPage() {
                                 </TableRow>
                             </TableHeader>
                              <TableBody>
-                                {ecosystemSignals.map(signal => (
-                                    <TableRow key={signal.id}>
+                                <AnimatePresence initial={false}>
+                                {signals.map(signal => (
+                                    <motion.tr
+                                        key={signal.id}
+                                        layout
+                                        initial={{ opacity: 0, y: -20 }}
+                                        animate={{ opacity: 1, y: 0 }}
+                                        exit={{ opacity: 0, x: -20 }}
+                                        transition={{ duration: 0.3 }}
+                                        className="border-b"
+                                    >
                                         <TableCell className="font-medium flex items-center gap-2">
                                             {signal.source === 'eDNA' && <Dna className="h-4 w-4 text-pink-400" />}
                                             {signal.source === 'Acoustic' && <Signal className="h-4 w-4 text-yellow-400" />}
@@ -143,8 +223,9 @@ export default function MonitoringPage() {
                                             </div>
                                         </TableCell>
                                         <TableCell className="text-muted-foreground">{new Date(signal.timestamp).toLocaleTimeString()}</TableCell>
-                                    </TableRow>
+                                    </motion.tr>
                                 ))}
+                                </AnimatePresence>
                             </TableBody>
                         </Table>
                     </CardContent>
