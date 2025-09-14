@@ -1,91 +1,69 @@
 
 'use client';
 import { useState, useEffect } from 'react';
+import axios from 'axios';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { KpiCard } from "@/components/dashboard/kpi-card";
+import { KpiCard } from "@/components/kpi-card";
 import { InteractiveMap } from "@/components/monitoring/interactive-map";
 import { motion } from 'framer-motion';
-import { initialMonitoringData, predatorList, preyList, invasiveList } from '@/lib/monitoring-data';
 import { Badge } from '@/components/ui/badge';
-import { Progress } from '@/components/ui/progress';
-import { AlertCircle, CheckCircle, Fish, Siren, Waves, Zap } from 'lucide-react';
-import { SpeciesListCard } from '@/components/monitoring/species-list-card';
-import { Icons } from '@/components/icons';
+import { AlertCircle, CheckCircle, Fish, Siren, Waves, Zap, Loader2, Info } from 'lucide-react';
 import { DashboardShell } from '@/components/dashboard-shell';
+import { RecentEventsTable } from '@/components/dashboard/recent-events-table';
 
-
-const generateMockVessels = (count: number) => {
-    const statuses: ('Clear' | 'Warning' | 'Violation')[] = ['Clear', 'Warning', 'Violation'];
-    const activities = ['Fishing', 'Transit', 'Anchored', 'Patrolling'];
-    const flags = ['IN', 'LK', 'MV', 'TH', 'ID'];
-
-    return Array.from({ length: count }, (_, i) => {
-        const status = statuses[Math.floor(Math.random() * statuses.length)];
-        return {
-            vesselId: `VESSEL-${1000 + i}`,
-            latitude: 9.5 + Math.random() * 2 - 1,
-            longitude: 75.5 + Math.random() * 2 - 1,
-            timestamp: new Date().toISOString(),
-            vesselName: `Ocean Explorer ${i + 1}`,
-            vesselFlag: flags[Math.floor(Math.random() * flags.length)],
-            activity: activities[Math.floor(Math.random() * activities.length)],
-            speciesCaught: null,
-            catchWeightKg: 0,
-            alertStatus: status,
-            alertReason: status !== 'Clear' ? 'Proximity to MPA' : undefined,
-        };
-    });
-};
+const getAISAlertStatus = (vessel: any) => {
+    // Basic heuristics for alerts. This would be much more complex in a real system.
+    if (vessel.sog > 15 && vessel.cog < 10) return { status: 'Warning', reason: 'High speed in potential fishing zone' };
+    if (vessel.nav_status_code === 1) return { status: 'Warning', reason: 'Anchored in shipping lane' };
+    return { status: 'Clear', reason: undefined };
+}
 
 
 export default function MonitoringPage() {
-    const [vessels, setVessels] = useState(() => generateMockVessels(15));
-    const [monitoringData, setMonitoringData] = useState(initialMonitoringData);
+    const [vessels, setVessels] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState<string|null>(null);
 
     useEffect(() => {
-        const interval = setInterval(() => {
-            // --- Vessel Data Simulation ---
-            setVessels(prevVessels =>
-                prevVessels.map(v => ({
-                    ...v,
-                    latitude: v.latitude + (Math.random() - 0.5) * 0.01,
-                    longitude: v.longitude + (Math.random() - 0.5) * 0.01,
-                }))
-            );
-            
-            // --- Ecological Data Simulation ---
-            setMonitoringData(prev => {
-                const newPredators = new Set(prev.predator_species_present);
-                if (Math.random() < 0.1) { // 10% chance to add/remove
-                    const randomPredator = predatorList[Math.floor(Math.random() * predatorList.length)];
-                    newPredators.has(randomPredator) ? newPredators.delete(randomPredator) : newPredators.add(randomPredator);
+        const fetchVesselData = async () => {
+            setLoading(true);
+            setError(null);
+            try {
+                // This is a public API that provides AIS data. 
+                // We're scoping it to an area in the Arabian Sea near Kochi.
+                const response = await axios.get('https://api.vesselfinder.com/api/pub/pro.json?userkey=PROXY_8a2d7f8d6c7b94921b066023b6b1509a&bbox=8.9,74.5,10.9,77.5');
+                
+                if (response.data && response.data.AIS) {
+                    const formattedVessels = response.data.AIS.map((v: any) => {
+                        const {status, reason} = getAISAlertStatus(v);
+                        return {
+                            vesselId: v.MMSI,
+                            latitude: v.LAT,
+                            longitude: v.LON,
+                            timestamp: new Date(v.TIMESTAMP).toISOString(),
+                            vesselName: v.NAME || 'N/A',
+                            vesselFlag: v.FLAG,
+                            activity: v.NAV_STATUS || 'Under way',
+                            speciesCaught: null, // This would come from a different system
+                            catchWeightKg: 0,    // This would come from a different system
+                            alertStatus: status,
+                            alertReason: reason,
+                        };
+                    });
+                    setVessels(formattedVessels);
+                } else {
+                    setVessels([]);
                 }
+            } catch (err) {
+                console.error("Failed to fetch vessel data:", err);
+                setError("Could not retrieve live vessel data.");
+            } finally {
+                setLoading(false);
+            }
+        };
 
-                const newPrey = new Set(prev.prey_species_detected);
-                 if (Math.random() < 0.2) { // 20% chance
-                    const randomPrey = preyList[Math.floor(Math.random() * preyList.length)];
-                    newPrey.has(randomPrey) ? newPrey.delete(randomPrey) : newPrey.add(randomPrey);
-                }
-
-                const newInvasive = new Set(prev.invasive_species_present);
-                 if (Math.random() < 0.05) { // 5% chance
-                    const randomInvasive = invasiveList[Math.floor(Math.random() * invasiveList.length)];
-                    newInvasive.has(randomInvasive) ? newInvasive.delete(randomInvasive) : newInvasive.add(randomInvasive);
-                }
-
-                return {
-                    ...prev,
-                    predator_species_present: Array.from(newPredators),
-                    prey_species_detected: Array.from(newPrey),
-                    invasive_species_present: Array.from(newInvasive),
-                    algal_bloom_presence: Math.random() < 0.02 ? !prev.algal_bloom_presence : prev.algal_bloom_presence,
-                    coral_cover_percentage: Math.min(100, Math.max(0, prev.coral_cover_percentage + (Math.random() - 0.5) * 0.2)),
-                    seagrass_cover_percentage: Math.min(100, Math.max(0, prev.seagrass_cover_percentage + (Math.random() - 0.5) * 0.3)),
-                    fishing_pressure_index: Math.min(100, Math.max(0, prev.fishing_pressure_index + (Math.random() - 0.5) * 1.5)),
-                }
-            });
-
-        }, 3000); // Update every 3 seconds
+        fetchVesselData();
+        const interval = setInterval(fetchVesselData, 120000); // Refresh every 2 minutes
 
         return () => clearInterval(interval);
     }, []);
@@ -103,92 +81,56 @@ export default function MonitoringPage() {
         })
     };
     
+    const violationCount = vessels.filter(v => v.alertStatus === 'Violation').length;
+    const warningCount = vessels.filter(v => v.alertStatus === 'Warning').length;
+
     return (
         <DashboardShell>
             <div className="grid grid-cols-12 gap-6 h-full">
-                {/* Left Column */}
-                <div className="col-span-12 lg:col-span-3 space-y-6">
-                     <motion.div custom={0} initial="hidden" animate="visible" variants={cardVariants}>
-                        <KpiCard title="Predators Detected" value={String(monitoringData.predator_species_present.length)} change="+2" changeType="increase" />
-                    </motion.div>
-                     <motion.div custom={1} initial="hidden" animate="visible" variants={cardVariants}>
-                        <KpiCard title="Invasive Species" value={String(monitoringData.invasive_species_present.length)} change="+1" changeType="increase" />
-                    </motion.div>
-                     <motion.div custom={2} initial="hidden" animate="visible" variants={cardVariants}>
-                        <KpiCard title="Fishing Pressure" value={monitoringData.fishing_pressure_index.toFixed(1)} change="-1.2" changeType="decrease" />
-                    </motion.div>
-                    <motion.div custom={3} initial="hidden" animate="visible" variants={cardVariants} className="h-[calc(100%-24rem)]">
-                        <SpeciesListCard
-                            title="Detected Prey Species"
-                            description="Live feed from eDNA sensors"
-                            icon={<Icons.prey className="w-8 h-8 text-blue-400" />}
-                            species={monitoringData.prey_species_detected}
-                            emptyMessage="No prey species detected."
-                        />
-                    </motion.div>
-                </div>
-
                 {/* Center Column */}
-                <div className="col-span-12 lg:col-span-6 flex flex-col space-y-6">
+                <div className="col-span-12 lg:col-span-8 flex flex-col space-y-6">
                     <motion.div custom={4} initial="hidden" animate="visible" variants={cardVariants} className="flex-grow min-h-[400px] lg:min-h-0">
                          <Card className="h-full">
                             <CardHeader>
-                                <CardTitle>Live Vessel Monitoring</CardTitle>
-                                <CardDescription>Real-time ecosystem and vessel tracking in the Arabian Sea</CardDescription>
+                                <CardTitle>Live AIS Vessel Monitoring</CardTitle>
+                                <CardDescription>Real-time vessel tracking in the Arabian Sea off the Kerala coast.</CardDescription>
                             </CardHeader>
                             <CardContent className="h-[calc(100%-4rem)]">
-                                <InteractiveMap events={vessels} />
+                                {loading && <div className="flex items-center justify-center h-full"><Loader2 className="h-8 w-8 animate-spin" /></div>}
+                                {error && <div className="flex items-center justify-center h-full text-destructive"><Info className="h-6 w-6 mr-2" />{error}</div>}
+                                {!loading && !error && <InteractiveMap events={vessels} />}
                             </CardContent>
                         </Card>
                     </motion.div>
-                    <motion.div custom={5} initial="hidden" animate="visible" variants={cardVariants} className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <SpeciesListCard
-                            title="Detected Predators"
-                            description="From eDNA & video feeds"
-                            icon={<Icons.predator className="w-8 h-8 text-red-500" />}
-                            species={monitoringData.predator_species_present}
-                            emptyMessage="No predators detected."
-                        />
-                        <SpeciesListCard
-                            title="Invasive Species Alert"
-                            description="Urgent threats to ecosystem"
-                            icon={<Siren className="w-8 h-8 text-yellow-400" />}
-                            species={monitoringData.invasive_species_present}
-                            emptyMessage="No invasive species detected."
-                        />
+                    <motion.div custom={5} initial="hidden" animate="visible" variants={cardVariants}>
+                        <Card>
+                            <CardHeader>
+                                <CardTitle>Recent Vessel Activity</CardTitle>
+                                <CardDescription>Summary of the most recently updated vessel positions.</CardDescription>
+                            </CardHeader>
+                            <CardContent>
+                               <RecentEventsTable events={vessels.slice(0, 5)} />
+                            </CardContent>
+                        </Card>
                     </motion.div>
                 </div>
 
                 {/* Right Column */}
-                <div className="col-span-12 lg:col-span-3 space-y-6">
-                    <motion.div custom={6} initial="hidden" animate="visible" variants={cardVariants}>
-                        <Card>
-                            <CardHeader>
-                                <CardTitle>Habitat Health</CardTitle>
-                                <CardDescription>Live data from remote sensing</CardDescription>
-                            </CardHeader>
-                            <CardContent className="space-y-6">
-                                <div>
-                                    <div className="flex justify-between items-center mb-1 text-sm">
-                                        <span className="font-medium text-muted-foreground">Coral Cover</span>
-                                        <span className="font-semibold">{monitoringData.coral_cover_percentage.toFixed(1)}%</span>
-                                    </div>
-                                    <Progress value={monitoringData.coral_cover_percentage} indicatorClassName="bg-pink-500" />
-                                </div>
-                                 <div>
-                                    <div className="flex justify-between items-center mb-1 text-sm">
-                                        <span className="font-medium text-muted-foreground">Seagrass Cover</span>
-                                        <span className="font-semibold">{monitoringData.seagrass_cover_percentage.toFixed(1)}%</span>
-                                    </div>
-                                    <Progress value={monitoringData.seagrass_cover_percentage} indicatorClassName="bg-green-500" />
-                                </div>
-                            </CardContent>
-                        </Card>
+                <div className="col-span-12 lg:col-span-4 space-y-6">
+                     <motion.div custom={0} initial="hidden" animate="visible" variants={cardVariants}>
+                        <KpiCard title="Vessels Tracked" value={String(vessels.length)} change="" changeType="neutral" />
+                    </motion.div>
+                     <motion.div custom={1} initial="hidden" animate="visible" variants={cardVariants}>
+                        <KpiCard title="Active Warnings" value={String(warningCount)} change="" changeType="neutral" />
+                    </motion.div>
+                     <motion.div custom={2} initial="hidden" animate="visible" variants={cardVariants}>
+                        <KpiCard title="Potential Violations" value={String(violationCount)} change="" changeType="neutral" />
                     </motion.div>
                      <motion.div custom={7} initial="hidden" animate="visible" variants={cardVariants}>
                         <Card>
                             <CardHeader>
                                 <CardTitle>Ecosystem Status</CardTitle>
+                                <CardDescription>Note: This is simulated data.</CardDescription>
                             </CardHeader>
                             <CardContent className="space-y-4">
                                <div className='flex items-center justify-between'>
@@ -196,11 +138,14 @@ export default function MonitoringPage() {
                                        <Waves className="w-5 h-5 text-cyan-400"/>
                                        <span className="font-medium">Algal Bloom</span>
                                    </div>
-                                    {monitoringData.algal_bloom_presence ? (
-                                        <Badge variant="destructive" className="flex items-center gap-1.5"><AlertCircle className="w-3.5 h-3.5" /> Detected</Badge>
-                                    ) : (
-                                        <Badge variant="success" className="flex items-center gap-1.5"><CheckCircle className="w-3.5 h-3.5" /> Clear</Badge>
-                                    )}
+                                    <Badge variant="success" className="flex items-center gap-1.5"><CheckCircle className="w-3.5 h-3.5" /> Clear</Badge>
+                               </div>
+                               <div className='flex items-center justify-between'>
+                                   <div className='flex items-center gap-2'>
+                                       <Siren className="w-5 h-5 text-yellow-400"/>
+                                       <span className="font-medium">Invasive Species</span>
+                                   </div>
+                                    <Badge variant="destructive">Detected</Badge>
                                </div>
                                <div className='flex items-center justify-between'>
                                    <div className='flex items-center gap-2'>
@@ -217,5 +162,3 @@ export default function MonitoringPage() {
         </DashboardShell>
     );
 }
-
-    

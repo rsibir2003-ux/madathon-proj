@@ -1,3 +1,4 @@
+
 'use client';
 import {
     Table,
@@ -41,8 +42,8 @@ export function RecentEventsTable({ events }: RecentEventsTableProps) {
                 <TableRow>
                     <TableHead>Vessel</TableHead>
                     <TableHead>Activity</TableHead>
-                    <TableHead>Species Caught</TableHead>
-                    <TableHead className="text-right">Weight (kg)</TableHead>
+                    <TableHead>Flag</TableHead>
+                    <TableHead>Last Update</TableHead>
                     <TableHead className="text-center">Status</TableHead>
                 </TableRow>
             </TableHeader>
@@ -51,16 +52,23 @@ export function RecentEventsTable({ events }: RecentEventsTableProps) {
                     <TableRow key={event.vesselId + event.timestamp}>
                         <TableCell>
                             <div className="font-medium">{event.vesselName}</div>
-                            <div className="text-xs text-muted-foreground">{event.vesselId} ({event.vesselFlag})</div>
+                            <div className="text-xs text-muted-foreground">{event.vesselId}</div>
                         </TableCell>
                         <TableCell>{event.activity}</TableCell>
-                        <TableCell>{event.speciesCaught || 'N/A'}</TableCell>
-                        <TableCell className="text-right">{event.catchWeightKg}</TableCell>
+                        <TableCell>{event.vesselFlag}</TableCell>
+                        <TableCell>{new Date(event.timestamp).toLocaleTimeString()}</TableCell>
                         <TableCell className="text-center">
                             <Badge variant={getBadgeVariant(event.alertStatus)}>{event.alertStatus}</Badge>
                         </TableCell>
                     </TableRow>
                 ))}
+                 {events.length === 0 && (
+                    <TableRow>
+                        <TableCell colSpan={5} className="h-24 text-center">
+                            No vessel activity detected.
+                        </TableCell>
+                    </TableRow>
+                )}
             </TableBody>
         </Table>
     );

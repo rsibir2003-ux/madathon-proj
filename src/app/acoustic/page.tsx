@@ -13,6 +13,7 @@ import { motion } from 'framer-motion';
 export default function AcousticPage() {
     const [acousticData, setAcousticData] = useState(initialAcousticData);
 
+    // This data is simulated.
     useEffect(() => {
         const interval = setInterval(() => {
             setAcousticData(prevData =>
@@ -71,10 +72,10 @@ export default function AcousticPage() {
       <div className="grid gap-6">
         <div className="grid md:grid-cols-3 gap-6">
              <motion.div custom={0} initial="hidden" animate="visible" variants={cardVariants}>
-                <KpiCard title="Total Biomass Estimate" value={`${(totalBiomass / 1000).toFixed(2)} kT`} change="+3.4%" changeType="increase"/>
+                <KpiCard title="Total Biomass Estimate (Simulated)" value={`${(totalBiomass / 1000).toFixed(2)} kT`} change="+3.4%" changeType="increase"/>
             </motion.div>
             <motion.div custom={1} initial="hidden" animate="visible" variants={cardVariants}>
-                <KpiCard title="Detected Fish Schools" value={String(schoolCount)} change="-5" changeType="decrease"/>
+                <KpiCard title="Detected Fish Schools (Simulated)" value={String(schoolCount)} change="-5" changeType="decrease"/>
             </motion.div>
              <motion.div custom={2} initial="hidden" animate="visible" variants={cardVariants}>
                 <KpiCard title="Dominant Frequency" value={dominantFrequency} change="" changeType="neutral"/>
@@ -83,9 +84,9 @@ export default function AcousticPage() {
         <motion.div custom={3} initial="hidden" animate="visible" variants={cardVariants}>
             <Card>
             <CardHeader>
-                <CardTitle>Live Sonar Echogram</CardTitle>
+                <CardTitle>Simulated Sonar Echogram</CardTitle>
                 <CardDescription>
-                Acoustic backscatter visualization. Bubble size corresponds to school density (NASC).
+                Acoustic backscatter visualization. Bubble size corresponds to school density (NASC). Note: This is simulated data for demonstration.
                 </CardDescription>
             </CardHeader>
             <CardContent>
@@ -128,7 +129,8 @@ export default function AcousticPage() {
         <motion.div custom={4} initial="hidden" animate="visible" variants={cardVariants}>
             <Card>
                 <CardHeader>
-                    <CardTitle>Detailed Acoustic Transect Data</CardTitle>
+                    <CardTitle>Acoustic Transect Log</CardTitle>
+                    <CardDescription>Records from past acoustic surveys (Simulated Data).</CardDescription>
                 </CardHeader>
                 <CardContent>
                 <Table>
@@ -148,7 +150,7 @@ export default function AcousticPage() {
                     {acousticData.map((item) => (
                         <TableRow key={item.transectId}>
                             <TableCell className="font-medium">{item.transectId}</TableCell>
-                            <TableCell>{item.date}</TableCell>
+                            <TableCell>{new Date(item.date).toLocaleString()}</TableCell>
                             <TableCell>{item.targetSpecies}</TableCell>
                             <TableCell>{item.depth}m</TableCell>
                             <TableCell>{item.frequency}</TableCell>

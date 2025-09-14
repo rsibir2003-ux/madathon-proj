@@ -50,8 +50,8 @@ export default function OtolithsPage() {
         <div className="lg:col-span-5 xl:col-span-4">
             <Card className="h-full flex flex-col">
                 <CardHeader>
-                    <CardTitle>Otolith Samples</CardTitle>
-                    <CardDescription>Select a sample to view detailed analysis.</CardDescription>
+                    <CardTitle>Otolith Sample Archive</CardTitle>
+                    <CardDescription>Select a sample to view its analysis dossier.</CardDescription>
                      <div className="relative pt-2">
                         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                         <Input 
@@ -166,4 +166,3 @@ export default function OtolithsPage() {
     </DashboardShell>
   );
 }
-

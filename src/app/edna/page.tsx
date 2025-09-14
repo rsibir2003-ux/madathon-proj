@@ -1,3 +1,4 @@
+
 'use client';
 import { useState } from 'react';
 import { DashboardShell } from '@/components/dashboard-shell';
@@ -32,9 +33,9 @@ export default function EdnaPage() {
         <CardHeader>
           <div className="flex flex-col md:flex-row md:items-center md:justify-between">
             <div>
-              <CardTitle>eDNA Sequence Analysis</CardTitle>
+              <CardTitle>eDNA Sample Analysis Results</CardTitle>
               <CardDescription>
-                Manage and analyze environmental DNA (eDNA) sequences for species detection.
+                Browse historical eDNA analysis results from lab-processed water samples.
               </CardDescription>
             </div>
             <div className="relative mt-4 md:mt-0 w-full md:w-64">
