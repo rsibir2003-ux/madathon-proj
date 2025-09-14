@@ -1,3 +1,4 @@
+
 'use client';
 import { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -84,7 +85,7 @@ export default function MonitoringPage() {
                 }
             });
 
-        }, 1500); // Update every 1.5 seconds
+        }, 3000); // Update every 3 seconds
 
         return () => clearInterval(interval);
     }, []);
@@ -216,3 +217,5 @@ export default function MonitoringPage() {
         </DashboardShell>
     );
 }
+
+    
