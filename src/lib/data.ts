@@ -7,6 +7,7 @@
 
 
 
+
 export type OtolithSample = {
   id: string;
   species: string;
@@ -111,15 +112,30 @@ const generateSiteData = (siteId: string, siteName: string, region: string, lat:
 
 
 export const oceanHealthDataBySite = {
+  // Kerala Coast
   thiruvananthapuram: generateSiteData('thiruvananthapuram', 'Thiruvananthapuram', 'Laccadive Sea', 8.5241, 76.9366, 28.5, 34.2, 5.6),
   kollam: generateSiteData('kollam', 'Kollam', 'Laccadive Sea', 8.8932, 76.6141, 28.7, 34.1, 5.7),
   alappuzha: generateSiteData('alappuzha', 'Alappuzha', 'Laccadive Sea', 9.4981, 76.3388, 28.8, 34.0, 5.8),
   kochi: generateSiteData('kochi', 'Kochi (Ernakulam)', 'Laccadive Sea', 9.9312, 76.2673, 29.0, 33.9, 5.9),
-  thrissur: generateSiteData('thrissur', 'Thrissur', 'Arabian Sea', 10.33, 75.95, 29.1, 33.85, 5.95),
-  malappuram: generateSiteData('malappuram', 'Malappuram', 'Arabian Sea', 10.9, 75.8, 29.15, 33.8, 6.0),
   kozhikode: generateSiteData('kozhikode', 'Kozhikode', 'Laccadive Sea', 11.2588, 75.7804, 29.2, 33.8, 6.0),
   kannur: generateSiteData('kannur', 'Kannur', 'Laccadive Sea', 11.8745, 75.3704, 29.3, 33.7, 6.1),
   kasaragod: generateSiteData('kasaragod', 'Kasaragod', 'Laccadive Sea', 12.5089, 74.9803, 29.4, 33.6, 6.2),
+
+  // West Coast
+  mumbai: generateSiteData('mumbai', 'Mumbai', 'Arabian Sea', 19.0760, 72.8777, 28.2, 35.1, 5.4),
+  goa: generateSiteData('goa', 'Goa', 'Arabian Sea', 15.2993, 74.1240, 28.9, 34.8, 5.8),
+  mangalore: generateSiteData('mangalore', 'Mangalore', 'Arabian Sea', 12.9141, 74.8560, 29.3, 34.5, 6.0),
+  surat: generateSiteData('surat', 'Surat', 'Gulf of Khambhat', 21.1702, 72.8311, 27.9, 35.5, 5.3),
+
+  // East Coast
+  chennai: generateSiteData('chennai', 'Chennai', 'Bay of Bengal', 13.0827, 80.2707, 29.5, 33.5, 5.9),
+  visakhapatnam: generateSiteData('visakhapatnam', 'Visakhapatnam', 'Bay of Bengal', 17.6868, 83.2185, 29.8, 33.2, 6.1),
+  paradip: generateSiteData('paradip', 'Paradip', 'Bay of Bengal', 20.2664, 86.6763, 29.6, 33.0, 6.2),
+  haldia: generateSiteData('haldia', 'Haldia', 'Bay of Bengal', 22.0253, 88.0585, 29.1, 32.5, 6.0),
+
+  // Island Territories
+  port_blair: generateSiteData('port_blair', 'Port Blair', 'Andaman Sea', 11.6234, 92.7265, 29.1, 33.0, 6.3),
+  kavaratti: generateSiteData('kavaratti', 'Kavaratti', 'Laccadive Sea', 10.5669, 72.6417, 29.5, 34.0, 6.5),
 };
 
 export const speciesSightingsData = [
