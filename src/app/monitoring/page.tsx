@@ -18,52 +18,10 @@ const getAISAlertStatus = (vessel: any) => {
     return { status: 'Clear', reason: undefined };
 }
 
-const seaCoordinates = [
-    [9.98, 76.05], [10.2, 75.9], [9.8, 76.1], [11.2, 75.5],
-    [10.5, 75.8], [9.5, 76.2], [11.5, 75.3], [9.2, 76.3],
-    [10.8, 75.7], [8.9, 76.5], [12.0, 75.1], [8.5, 76.8],
-    [11.8, 75.2], [9.0, 76.4], [10.1, 76.0], [11.3, 75.4],
-    [9.7, 76.15], [10.6, 75.75], [9.4, 76.25], [11.7, 75.25]
-];
-
-const generateSimulatedVesselData = (count = 20) => {
-    const vessels = [];
-    const activities = ['Under way using engine', 'Fishing', 'At anchor', 'Moored'];
-    const vesselNames = ['Sagar Kanya', 'Matsya Drishti', 'Varuna', 'Sagar Sampada', 'Oceanic Explorer'];
-    const flags = ['IN', 'MV', 'LK', 'AE', 'SG'];
-
-    for(let i=0; i < count; i++) {
-        const [baseLat, baseLon] = seaCoordinates[i % seaCoordinates.length];
-        const lat = baseLat + (Math.random() - 0.5) * 0.1;
-        const lon = baseLon + (Math.random() - 0.5) * 0.1;
-        const status = Math.random() > 0.9 ? 'Warning' : 'Clear';
-        vessels.push({
-            vesselId: `SIM-${Math.floor(100000 + Math.random() * 900000)}`,
-            latitude: lat,
-            longitude: lon,
-            timestamp: new Date().toISOString(),
-            vesselName: vesselNames[i % vesselNames.length],
-            vesselFlag: flags[i % flags.length],
-            activity: activities[i % activities.length],
-            speciesCaught: null,
-            catchWeightKg: 0,
-            alertStatus: status,
-            alertReason: status === 'Warning' ? 'Simulated unusual activity' : undefined,
-        });
-    }
-    return vessels;
-};
-
-
 export default function MonitoringPage() {
     const [vessels, setVessels] = useState<any[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string|null>(null);
-
-    const loadFallbackData = () => {
-        setVessels(generateSimulatedVesselData());
-        setError("Live vessel feed unavailable. Displaying simulated data.");
-    };
 
     useEffect(() => {
         const fetchVesselData = async () => {
@@ -93,11 +51,13 @@ export default function MonitoringPage() {
                     });
                     setVessels(formattedVessels);
                 } else {
-                    throw new Error("No vessels found in the live feed.");
+                    setVessels([]);
+                    throw new Error("No vessels found in the live feed for the specified area.");
                 }
             } catch (err) {
                 console.error("Failed to fetch vessel data:", err);
-                loadFallbackData();
+                setError("Live vessel feed is currently unavailable.");
+                setVessels([]);
             } finally {
                 setLoading(false);
             }
@@ -140,8 +100,8 @@ export default function MonitoringPage() {
                                 </CardDescription>
                             </CardHeader>
                             <CardContent className="h-[calc(100%-4rem)]">
-                                {loading && vessels.length === 0 && <div className="flex items-center justify-center h-full"><Loader2 className="h-8 w-8 animate-spin" /><span className="ml-2">Connecting to live feed...</span></div>}
-                                {!loading && vessels.length === 0 && <div className="flex items-center justify-center h-full text-destructive"><Info className="h-6 w-6 mr-2" />No vessels detected.</div>}
+                                {loading && <div className="flex items-center justify-center h-full"><Loader2 className="h-8 w-8 animate-spin" /><span className="ml-2">Connecting to live feed...</span></div>}
+                                {!loading && vessels.length === 0 && <div className="flex items-center justify-center h-full text-muted-foreground"><Info className="h-6 w-6 mr-2" />No vessels detected in the specified area.</div>}
                                 {vessels.length > 0 && <InteractiveMap events={vessels} />}
                             </CardContent>
                         </Card>
