@@ -13,7 +13,7 @@ import { RecentEventsTable } from '@/components/dashboard/recent-events-table';
 
 const getAISAlertStatus = (vessel: any) => {
     // Basic heuristics for alerts. This would be much more complex in a real system.
-    if (vessel.sog > 15 && vessel.cog < 10) return { status: 'Warning', reason: 'High speed in potential fishing zone' };
+    if (vessel.sog > 15) return { status: 'Warning', reason: 'High speed in potential fishing zone' };
     if (vessel.nav_status_code === 1) return { status: 'Warning', reason: 'Anchored in shipping lane' };
     return { status: 'Clear', reason: undefined };
 }
