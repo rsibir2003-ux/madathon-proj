@@ -18,15 +18,24 @@ const getAISAlertStatus = (vessel: any) => {
     return { status: 'Clear', reason: undefined };
 }
 
-const generateSimulatedVesselData = (count = 20, bbox = [8.9, 74.5, 10.9, 77.5]) => {
+const seaCoordinates = [
+    [9.98, 76.05], [10.2, 75.9], [9.8, 76.1], [11.2, 75.5],
+    [10.5, 75.8], [9.5, 76.2], [11.5, 75.3], [9.2, 76.3],
+    [10.8, 75.7], [8.9, 76.5], [12.0, 75.1], [8.5, 76.8],
+    [11.8, 75.2], [9.0, 76.4], [10.1, 76.0], [11.3, 75.4],
+    [9.7, 76.15], [10.6, 75.75], [9.4, 76.25], [11.7, 75.25]
+];
+
+const generateSimulatedVesselData = (count = 20) => {
     const vessels = [];
     const activities = ['Under way using engine', 'Fishing', 'At anchor', 'Moored'];
     const vesselNames = ['Sagar Kanya', 'Matsya Drishti', 'Varuna', 'Sagar Sampada', 'Oceanic Explorer'];
     const flags = ['IN', 'MV', 'LK', 'AE', 'SG'];
 
     for(let i=0; i < count; i++) {
-        const lat = bbox[0] + Math.random() * (bbox[2] - bbox[0]);
-        const lon = bbox[1] + Math.random() * (bbox[3] - bbox[1]);
+        const [baseLat, baseLon] = seaCoordinates[i % seaCoordinates.length];
+        const lat = baseLat + (Math.random() - 0.5) * 0.1;
+        const lon = baseLon + (Math.random() - 0.5) * 0.1;
         const status = Math.random() > 0.9 ? 'Warning' : 'Clear';
         vessels.push({
             vesselId: `SIM-${Math.floor(100000 + Math.random() * 900000)}`,
