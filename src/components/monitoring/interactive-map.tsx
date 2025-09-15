@@ -63,14 +63,11 @@ const getBadgeVariant = (status: string): "destructive" | "warning" | "success" 
 };
 
 const AnimatedMarker = ({ event, handleAnalyze }: { event: Event; handleAnalyze: (event: Event) => void }) => {
-  const map = useMap();
   const [currentPosition, setCurrentPosition] = useState<[number, number]>([event.latitude, event.longitude]);
 
   React.useEffect(() => {
     setCurrentPosition(current => {
         const newPos: LatLngExpression = [event.latitude, event.longitude];
-        // In a real app, you'd interpolate for smooth animation, but this is a simple simulation.
-        // For react-leaflet, re-rendering the marker at the new position is the way.
         return newPos as [number, number];
     });
   }, [event.latitude, event.longitude]);
@@ -91,7 +88,7 @@ const AnimatedMarker = ({ event, handleAnalyze }: { event: Event; handleAnalyze:
 };
 
 
-export function InteractiveMap({ events }: InteractiveMapProps) {
+function InteractiveMap({ events }: InteractiveMapProps) {
     const [selectedEvent, setSelectedEvent] = useState<Event | null>(null);
     const [isAnalysisLoading, setIsAnalysisLoading] = useState(false);
     const [analysisResult, setAnalysisResult] = useState<SupportRealTimeDecisionsOutput | null>(null);
