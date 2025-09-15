@@ -165,29 +165,19 @@ function Dashboard() {
                         );
                     })}
                     </TabsList>
-                    <div className="relative pt-6 min-h-[320px]">
-                      <AnimatePresence mode="wait">
-                        <motion.div
-                          key={activeMetric}
-                          initial={{ opacity: 0 }}
-                          animate={{ opacity: 1 }}
-                          exit={{ opacity: 0 }}
-                          transition={{ duration: 0.3 }}
-                        >
-                            <div className="flex flex-col md:flex-row gap-4 md:items-center justify-between p-4 rounded-lg bg-secondary/30 mb-4">
-                                <div>
-                                    <h3 className="font-semibold text-lg">{metricDetails[activeMetric].label} Analysis</h3>
-                                    <p className="text-sm text-muted-foreground">{metricDetails[activeMetric].description}</p>
-                                </div>
-                                <div className="text-sm text-right">
-                                    <p className="font-semibold">Measurement Method:</p>
-                                    <p className="text-muted-foreground">{metricDetails[activeMetric].sensor}</p>
-                                </div>
+                    <TabsContent value={activeMetric} className="relative pt-6 min-h-[320px]">
+                        <div className="flex flex-col md:flex-row gap-4 md:items-center justify-between p-4 rounded-lg bg-secondary/30 mb-4">
+                            <div>
+                                <h3 className="font-semibold text-lg">{metricDetails[activeMetric].label} Analysis</h3>
+                                <p className="text-sm text-muted-foreground">{metricDetails[activeMetric].description}</p>
                             </div>
-                            <SiteDataChart data={selectedSiteData} metric={activeMetric} />
-                        </motion.div>
-                      </AnimatePresence>
-                    </div>
+                            <div className="text-sm text-right">
+                                <p className="font-semibold">Measurement Method:</p>
+                                <p className="text-muted-foreground">{metricDetails[activeMetric].sensor}</p>
+                            </div>
+                        </div>
+                        <SiteDataChart data={selectedSiteData} metric={activeMetric} />
+                    </TabsContent>
                 </Tabs>
                 </CardContent>
             </Card>
