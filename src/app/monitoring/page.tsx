@@ -47,8 +47,7 @@ export default function MonitoringPage() {
         const fetchVesselData = async () => {
             setLoading(true);
             try {
-                // Expanded bounding box for higher chance of catching live traffic
-                const response = await axios.get('https://api.vesselfinder.com/api/pub/pro.json?userkey=PROXY_8a2d7f8d6c7b94921b066023b6b1509a&bbox=8,70,14,78');
+                const response = await axios.get('/api/vessels');
                 
                 if (response.data && response.data.AIS && Array.isArray(response.data.AIS) && response.data.AIS.length > 0) {
                     setVessels(formatVesselData(response.data.AIS));
