@@ -11,6 +11,7 @@ import { oceanHealthDataBySite } from '@/lib/data';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import axios from 'axios';
 import { DashboardShell } from '@/components/dashboard-shell';
+import { motion, AnimatePresence } from 'framer-motion';
 
 const MiniMap = dynamic(() => import('@/components/dashboard/mini-map'), {
   ssr: false,
@@ -116,10 +117,6 @@ function Dashboard() {
   useEffect(() => {
     const timer = setInterval(() => setLastUpdated(new Date()), 60000); // Update every minute
     
-    setLoading(true);
-    // In a real app, you might fetch initial data here, but for this demo, we'll use the local data.
-    // This could be an API call to a server that consolidates data from multiple sources.
-    setSiteData(oceanHealthDataBySite);
     setLoading(false);
 
     return () => clearInterval(timer);
@@ -168,21 +165,29 @@ function Dashboard() {
                         );
                     })}
                     </TabsList>
-                    {(Object.keys(metricDetails) as Metric[]).map(metric => (
-                        <TabsContent key={metric} value={metric} className="pt-6">
+                    <div className="relative pt-6 min-h-[320px]">
+                      <AnimatePresence mode="wait">
+                        <motion.div
+                          key={activeMetric}
+                          initial={{ opacity: 0 }}
+                          animate={{ opacity: 1 }}
+                          exit={{ opacity: 0 }}
+                          transition={{ duration: 0.3 }}
+                        >
                             <div className="flex flex-col md:flex-row gap-4 md:items-center justify-between p-4 rounded-lg bg-secondary/30 mb-4">
                                 <div>
-                                    <h3 className="font-semibold text-lg">{metricDetails[metric].label} Analysis</h3>
-                                    <p className="text-sm text-muted-foreground">{metricDetails[metric].description}</p>
+                                    <h3 className="font-semibold text-lg">{metricDetails[activeMetric].label} Analysis</h3>
+                                    <p className="text-sm text-muted-foreground">{metricDetails[activeMetric].description}</p>
                                 </div>
                                 <div className="text-sm text-right">
                                     <p className="font-semibold">Measurement Method:</p>
-                                    <p className="text-muted-foreground">{metricDetails[metric].sensor}</p>
+                                    <p className="text-muted-foreground">{metricDetails[activeMetric].sensor}</p>
                                 </div>
                             </div>
-                            <SiteDataChart data={selectedSiteData} metric={metric} />
-                        </TabsContent>
-                    ))}
+                            <SiteDataChart data={selectedSiteData} metric={activeMetric} />
+                        </motion.div>
+                      </AnimatePresence>
+                    </div>
                 </Tabs>
                 </CardContent>
             </Card>
