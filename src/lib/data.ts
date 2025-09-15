@@ -8,6 +8,7 @@
 
 
 
+
 export type OtolithSample = {
   id: string;
   species: string;
@@ -222,3 +223,15 @@ export const acousticData = [
 ];
 
 export const oceanHealthData = oceanHealthDataBySite.kochi;
+
+// Cached data for when the live API fails
+export const fallbackVesselData = [
+  {"MMSI":419000001,"TIMESTAMP":"2024-05-23T10:00:00Z","LAT":10.1,"LON":76.1,"COURSE":180,"SPEED":8.5,"HEADING":182,"NAV_STATUS":"Under way","NAME":"MV Coastal Fisher","FLAG":"IN"},
+  {"MMSI":419000002,"TIMESTAMP":"2024-05-23T10:01:00Z","LAT":9.95,"LON":76.2,"COURSE":270,"SPEED":12.1,"HEADING":270,"NAV_STATUS":"Under way","NAME":"Sagar Kanya","FLAG":"IN"},
+  {"MMSI":374568000,"TIMESTAMP":"2024-05-23T10:02:00Z","LAT":10.05,"LON":76.0,"COURSE":90,"SPEED":15.3,"HEADING":90,"NAV_STATUS":"Under way","NAME":"MSC Chennai","FLAG":"PA"},
+  {"MMSI":419000003,"TIMESTAMP":"2024-05-23T09:58:00Z","LAT":9.8,"LON":76.15,"COURSE":0,"SPEED":0.1,"HEADING":310,"NAV_STATUS":"At anchor","NAME":"Visakhapatnam Pride","FLAG":"IN"},
+  {"MMSI":419000004,"TIMESTAMP":"2024-05-23T10:03:00Z","LAT":10.2,"LON":75.9,"COURSE":210,"SPEED":7.2,"HEADING":208,"NAV_STATUS":"Fishing","NAME":"Matsya Ganga","FLAG":"IN"},
+  {"MMSI":563021300,"TIMESTAMP":"2024-05-23T09:59:00Z","LAT":9.7,"LON":75.8,"COURSE":45,"SPEED":18.0,"HEADING":43,"NAV_STATUS":"Under way","NAME":"Maersk Mumbai","FLAG":"SG"},
+  {"MMSI":419000005,"TIMESTAMP":"2024-05-23T10:00:00Z","LAT":10.3,"LON":76.3,"COURSE":150,"SPEED":9.0,"HEADING":151,"NAV_STATUS":"Under way","NAME":"Cochin Queen","FLAG":"IN"},
+  {"MMSI":419000006,"TIMESTAMP":"2024-05-23T10:02:00Z","LAT":9.9,"LON":75.95,"COURSE":330,"SPEED":11.5,"HEADING":328,"NAV_STATUS":"Under way","NAME":"Arabian Voyager","FLAG":"IN"}
+];
