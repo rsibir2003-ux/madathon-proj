@@ -12,7 +12,7 @@ type Site = {
 
 type MiniMapProps = {
     sites: Site[];
-    onSiteSelect: (siteId: string) => void;
+    onSiteSelect: (siteId: any) => void;
     selectedSiteId: string;
 }
 
@@ -21,7 +21,7 @@ const MapUpdater = ({ sites, selectedSiteId }: { sites: Site[], selectedSiteId: 
     useEffect(() => {
         const selectedSite = sites.find(s => s.id === selectedSiteId);
         if (selectedSite) {
-            map.flyTo([selectedSite.latitude, selectedSite.longitude], 7, {
+            map.flyTo([selectedSite.latitude, selectedSite.longitude], 9, {
                 animate: true,
                 duration: 1.5,
             });
@@ -38,13 +38,13 @@ const MapUpdater = ({ sites, selectedSiteId }: { sites: Site[], selectedSiteId: 
 }
 
 export default function MiniMap({ sites, onSiteSelect, selectedSiteId }: MiniMapProps) {
-  const center: [number, number] = sites.length > 0 ? [sites[0].latitude, sites[0].longitude] : [25, -90];
+  const center: [number, number] = sites.length > 0 ? [10.5, 76] : [25, -90];
   
   return (
-    <MapContainer center={center} zoom={5} style={{ height: "100%", width: "100%" }}>
+    <MapContainer center={center} zoom={7} style={{ height: "100%", width: "100%" }}>
       <TileLayer
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-        url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+        url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
       />
       {sites.map((site) => {
         const isSelected = site.id === selectedSiteId;

@@ -6,6 +6,7 @@
 
 
 
+
 export type OtolithSample = {
   id: string;
   species: string;
@@ -113,10 +114,12 @@ export const oceanHealthDataBySite = {
   thiruvananthapuram: generateSiteData('thiruvananthapuram', 'Thiruvananthapuram', 'Laccadive Sea', 8.5241, 76.9366, 28.5, 34.2, 5.6),
   kollam: generateSiteData('kollam', 'Kollam', 'Laccadive Sea', 8.8932, 76.6141, 28.7, 34.1, 5.7),
   alappuzha: generateSiteData('alappuzha', 'Alappuzha', 'Laccadive Sea', 9.4981, 76.3388, 28.8, 34.0, 5.8),
-  kochi: generateSiteData('kochi', 'Kochi', 'Laccadive Sea', 9.9312, 76.2673, 29.0, 33.9, 5.9),
-  kozhikode: generateSiteData('kozhikode', 'Kozhikode', 'Laccadive Sea', 11.2588, 75.7804, 29.1, 33.8, 6.0),
-  kannur: generateSiteData('kannur', 'Kannur', 'Laccadive Sea', 11.8745, 75.3704, 29.2, 33.7, 6.1),
-  kasaragod: generateSiteData('kasaragod', 'Kasaragod', 'Laccadive Sea', 12.5089, 74.9803, 29.3, 33.6, 6.2),
+  kochi: generateSiteData('kochi', 'Kochi (Ernakulam)', 'Laccadive Sea', 9.9312, 76.2673, 29.0, 33.9, 5.9),
+  thrissur: generateSiteData('thrissur', 'Thrissur', 'Arabian Sea', 10.33, 75.95, 29.1, 33.85, 5.95),
+  malappuram: generateSiteData('malappuram', 'Malappuram', 'Arabian Sea', 10.9, 75.8, 29.15, 33.8, 6.0),
+  kozhikode: generateSiteData('kozhikode', 'Kozhikode', 'Laccadive Sea', 11.2588, 75.7804, 29.2, 33.8, 6.0),
+  kannur: generateSiteData('kannur', 'Kannur', 'Laccadive Sea', 11.8745, 75.3704, 29.3, 33.7, 6.1),
+  kasaragod: generateSiteData('kasaragod', 'Kasaragod', 'Laccadive Sea', 12.5089, 74.9803, 29.4, 33.6, 6.2),
 };
 
 export const speciesSightingsData = [
