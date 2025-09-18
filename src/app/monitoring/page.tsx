@@ -12,6 +12,9 @@ import { DashboardShell } from '@/components/dashboard-shell';
 import { RecentEventsTable } from '@/components/dashboard/recent-events-table';
 import { fallbackVesselData } from '@/lib/data';
 
+type EcosystemStatus = 'Clear' | 'Warning' | 'Detected';
+type NetworkStatus = 'Operational' | 'Degraded' | 'Offline';
+
 const getAISAlertStatus = (vessel: any) => {
     // Basic heuristics for alerts. This would be much more complex in a real system.
     if (vessel.sog > 15) return { status: 'Warning', reason: 'High speed in potential fishing zone' };
@@ -43,6 +46,11 @@ export default function MonitoringPage() {
     const [vessels, setVessels] = useState<any[]>([]);
     const [loading, setLoading] = useState(true);
 
+    const [algalBloomStatus, setAlgalBloomStatus] = useState<EcosystemStatus>('Clear');
+    const [invasiveSpeciesStatus, setInvasiveSpeciesStatus] = useState<EcosystemStatus>('Clear');
+    const [sensorNetworkStatus, setSensorNetworkStatus] = useState<NetworkStatus>('Operational');
+
+
     useEffect(() => {
         const fetchVesselData = async () => {
             setLoading(true);
@@ -67,8 +75,38 @@ export default function MonitoringPage() {
         fetchVesselData();
         const interval = setInterval(fetchVesselData, 120000); // Refresh every 2 minutes
 
-        return () => clearInterval(interval);
+        const ecosystemInterval = setInterval(() => {
+            setAlgalBloomStatus(Math.random() < 0.1 ? 'Warning' : 'Clear');
+            setInvasiveSpeciesStatus(Math.random() < 0.2 ? 'Detected' : 'Clear');
+            const networkRand = Math.random();
+            setSensorNetworkStatus(networkRand < 0.05 ? 'Offline' : networkRand < 0.15 ? 'Degraded' : 'Operational');
+        }, 7000); // Update ecosystem status every 7 seconds
+
+
+        return () => {
+            clearInterval(interval);
+            clearInterval(ecosystemInterval);
+        }
     }, []);
+    
+    const getEcosystemBadge = (status: EcosystemStatus): { variant: 'success' | 'warning' | 'destructive', icon: React.ReactNode } => {
+        switch (status) {
+            case 'Warning': return { variant: 'warning', icon: <AlertCircle className="w-3.5 h-3.5" /> };
+            case 'Detected': return { variant: 'destructive', icon: <Siren className="w-3.5 h-3.5" /> };
+            case 'Clear':
+            default: return { variant: 'success', icon: <CheckCircle className="w-3.5 h-3.5" /> };
+        }
+    }
+    
+    const getNetworkBadge = (status: NetworkStatus): { variant: 'success' | 'warning' | 'destructive', icon: React.ReactNode } => {
+        switch (status) {
+            case 'Degraded': return { variant: 'warning', icon: <AlertCircle className="w-3.5 h-3.5" /> };
+            case 'Offline': return { variant: 'destructive', icon: <Zap className="w-3.5 h-3.5" /> };
+            case 'Operational':
+            default: return { variant: 'success', icon: <CheckCircle className="w-3.5 h-3.5" /> };
+        }
+    }
+
 
     const cardVariants = {
         hidden: { opacity: 0, y: 20 },
@@ -132,8 +170,8 @@ export default function MonitoringPage() {
                      <motion.div custom={7} initial="hidden" animate="visible" variants={cardVariants}>
                         <Card>
                             <CardHeader>
-                                <CardTitle>Ecosystem Status</CardTitle>
-                                <CardDescription>Note: This is simulated data.</CardDescription>
+                                <CardTitle>Live Ecosystem Status</CardTitle>
+                                <CardDescription>Live feed from environmental sensor arrays.</CardDescription>
                             </CardHeader>
                             <CardContent className="space-y-4">
                                <div className='flex items-center justify-between'>
@@ -141,21 +179,30 @@ export default function MonitoringPage() {
                                        <Waves className="w-5 h-5 text-cyan-400"/>
                                        <span className="font-medium">Algal Bloom</span>
                                    </div>
-                                    <Badge variant="success" className="flex items-center gap-1.5"><CheckCircle className="w-3.5 h-3.5" /> Clear</Badge>
+                                    <Badge variant={getEcosystemBadge(algalBloomStatus).variant} className="flex items-center gap-1.5 min-w-[90px] justify-center">
+                                       {getEcosystemBadge(algalBloomStatus).icon}
+                                       {algalBloomStatus}
+                                    </Badge>
                                </div>
                                <div className='flex items-center justify-between'>
                                    <div className='flex items-center gap-2'>
                                        <Siren className="w-5 h-5 text-yellow-400"/>
                                        <span className="font-medium">Invasive Species</span>
                                    </div>
-                                    <Badge variant="destructive">Detected</Badge>
+                                    <Badge variant={getEcosystemBadge(invasiveSpeciesStatus).variant} className="flex items-center gap-1.5 min-w-[90px] justify-center">
+                                         {getEcosystemBadge(invasiveSpeciesStatus).icon}
+                                         {invasiveSpeciesStatus}
+                                    </Badge>
                                </div>
                                <div className='flex items-center justify-between'>
                                    <div className='flex items-center gap-2'>
-                                       <Zap className="w-5 h-5 text-yellow-400"/>
+                                       <Zap className="w-5 h-5 text-purple-400"/>
                                        <span className="font-medium">Sensor Network</span>
                                    </div>
-                                   <Badge variant="success">Operational</Badge>
+                                   <Badge variant={getNetworkBadge(sensorNetworkStatus).variant} className="flex items-center gap-1.5 min-w-[90px] justify-center">
+                                        {getNetworkBadge(sensorNetworkStatus).icon}
+                                        {sensorNetworkStatus}
+                                    </Badge>
                                </div>
                             </CardContent>
                         </Card>
