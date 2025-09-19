@@ -13,6 +13,8 @@ import type { SupportRealTimeDecisionsOutput } from "@/ai/flows/support-real-tim
 import { Separator } from "../ui/separator";
 import 'leaflet/dist/leaflet.css';
 
+type AlertStatus = 'Clear' | 'Warning' | 'Violation';
+
 type Event = {
     vesselId: string;
     latitude: number;
@@ -23,7 +25,7 @@ type Event = {
     activity: string;
     speciesCaught: string | null;
     catchWeightKg: number;
-    alertStatus: 'Clear' | 'Warning' | 'Violation';
+    alertStatus: AlertStatus;
     alertReason?: string;
 };
 
@@ -31,7 +33,7 @@ type InteractiveMapProps = {
     events: Event[];
 };
 
-const getMarkerIcon = (status: string) => {
+const getMarkerIcon = (status: AlertStatus) => {
     let bgColor = 'bg-gray-500';
     if (status === 'Violation') bgColor = 'bg-red-600';
     if (status === 'Warning') bgColor = 'bg-yellow-500';
@@ -51,7 +53,7 @@ const getMarkerIcon = (status: string) => {
       });
 };
 
-const getBadgeVariant = (status: 'Clear' | 'Warning' | 'Violation'): "destructive" | "warning" | "success" => {
+const getBadgeVariant = (status: AlertStatus): "destructive" | "warning" | "success" => {
     if (status === 'Violation') return 'destructive';
     if (status === 'Warning') return 'warning';
     return 'success';
