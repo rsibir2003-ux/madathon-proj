@@ -1,12 +1,11 @@
 
-
 'use client';
 
 import { useState, useEffect } from 'react';
 import { DashboardShell } from '@/components/dashboard-shell';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { newSpeciesList, generateSpeciesData, Species } from '@/lib/species-data';
+import { type Species } from '@/lib/species-data';
 import { Input } from '@/components/ui/input';
 import { Search, Loader2 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
@@ -14,6 +13,7 @@ import Image from 'next/image';
 import { KpiCard } from '@/components/kpi-card';
 import { ToleranceBar } from '@/components/taxonomy/tolerance-bar';
 import { DnaViewer } from '@/components/taxonomy/dna-viewer';
+import { useToast } from '@/hooks/use-toast';
 
 const getIucnStatusVariant = (status: string) => {
   switch (status.toLowerCase()) {
@@ -30,19 +30,39 @@ const getIucnStatusVariant = (status: string) => {
   }
 };
 
-
 export default function TaxonomyPage() {
   const [speciesData, setSpeciesData] = useState<Species[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedSpecies, setSelectedSpecies] = useState<Species | null>(null);
   const [loading, setLoading] = useState(true);
+  const { toast } = useToast();
 
   useEffect(() => {
-    const data = generateSpeciesData();
-    setSpeciesData(data);
-    setSelectedSpecies(data[0]);
-    setLoading(false);
-  }, []);
+    async function fetchTaxonomyData() {
+      try {
+        const response = await fetch('/data/taxonomy.json');
+        if (!response.ok) {
+          throw new Error('Network response was not ok');
+        }
+        const data = await response.json();
+        setSpeciesData(data);
+        if (data.length > 0) {
+          setSelectedSpecies(data[0]);
+        }
+      } catch (error) {
+        console.error("Failed to fetch taxonomy data:", error);
+        toast({
+            title: "Failed to load data",
+            description: "Could not load taxonomy data. Please try again later.",
+            variant: "destructive"
+        });
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    fetchTaxonomyData();
+  }, [toast]);
 
 
   const filteredSpecies = speciesData.filter(s => 
@@ -55,7 +75,7 @@ export default function TaxonomyPage() {
         <DashboardShell>
             <div className="flex items-center justify-center h-full">
                 <Loader2 className="h-12 w-12 animate-spin text-primary" />
-                <p className="ml-4 text-lg text-muted-foreground">Loading Species Database...</p>
+                <p className="ml-4 text-lg text-muted-foreground">Connecting to Taxonomic Database...</p>
             </div>
         </DashboardShell>
       )
