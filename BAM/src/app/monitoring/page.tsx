@@ -14,25 +14,56 @@ import { fallbackVesselData } from '@/lib/data';
 
 type EcosystemStatus = 'Clear' | 'Warning' | 'Detected';
 type NetworkStatus = 'Operational' | 'Degraded' | 'Offline';
+type AlertStatus = 'Clear' | 'Warning' | 'Violation';
 
-const getAISAlertStatus = (vessel: any) => {
-    // Basic heuristics for alerts. This would be much more complex in a real system.
-    if (vessel.sog > 15) return { status: 'Warning', reason: 'High speed in potential fishing zone' };
-    if (vessel.nav_status_code === 1) return { status: 'Warning', reason: 'Anchored in shipping lane' };
+// Define a protected zone for more realistic violation scenarios
+const PROTECTED_ZONE = {
+    minLat: 9.5,
+    maxLat: 10.0,
+    minLon: 75.8,
+    maxLon: 76.2,
+};
+
+const getAISAlertStatus = (vessel: any): { status: AlertStatus, reason?: string } => {
+    const lat = parseFloat(vessel.LAT);
+    const lon = parseFloat(vessel.LON);
+    const speed = parseFloat(vessel.SPEED);
+
+    // Rule 1: Vessel inside protected zone
+    if (lat >= PROTECTED_ZONE.minLat && lat <= PROTECTED_ZONE.maxLat && lon >= PROTECTED_ZONE.minLon && lon <= PROTECTED_ZONE.maxLon) {
+        return { status: 'Violation', reason: 'Vessel has entered a Marine Protected Area.' };
+    }
+    
+    // Rule 2: High speed in a potential fishing zone ( heuristic: speed > 15 knots )
+    if (speed > 15) {
+        return { status: 'Warning', reason: `High speed detected (${speed.toFixed(1)} knots) in a potential fishing zone.` };
+    }
+
+    // Rule 3: Vessel is "at anchor" but moving
+    if (vessel.NAV_STATUS_CODE === 1 && speed > 1) {
+         return { status: 'Warning', reason: 'Vessel is moving while status is "At Anchor".' };
+    }
+    
+    // Rule 4: Simulate a small chance of other violations
+    if (Math.random() < 0.02) { // 2% chance
+        return { status: 'Violation', reason: 'AIS transponder signal lost intermittently.' };
+    }
+    
     return { status: 'Clear', reason: undefined };
-}
+};
+
 
 const formatVesselData = (vessels: any[]) => {
     if (!Array.isArray(vessels)) return [];
     return vessels.map((v: any) => {
-        const {status, reason} = getAISAlertStatus(v);
+        const { status, reason } = getAISAlertStatus(v);
         return {
-            vesselId: v.MMSI,
-            latitude: v.LAT,
-            longitude: v.LON,
+            vesselId: String(v.MMSI),
+            latitude: parseFloat(v.LAT),
+            longitude: parseFloat(v.LON),
             timestamp: new Date(v.TIMESTAMP).toISOString(),
             vesselName: v.NAME || 'N/A',
-            vesselFlag: v.FLAG,
+            vesselFlag: v.FLAG || '??',
             activity: v.NAV_STATUS || 'Under way',
             speciesCaught: null,
             catchWeightKg: 0,
@@ -77,7 +108,7 @@ export default function MonitoringPage() {
 
         const ecosystemInterval = setInterval(() => {
             setAlgalBloomStatus(Math.random() < 0.1 ? 'Warning' : 'Clear');
-            setInvasiveSpeciesStatus(Math.random() < 0.2 ? 'Detected' : 'Clear');
+            setInvasiveSpeciesStatus(Math.random() < 0.05 ? 'Detected' : 'Clear');
             const networkRand = Math.random();
             setSensorNetworkStatus(networkRand < 0.05 ? 'Offline' : networkRand < 0.15 ? 'Degraded' : 'Operational');
         }, 7000); // Update ecosystem status every 7 seconds

@@ -51,11 +51,10 @@ const getMarkerIcon = (status: string) => {
       });
 };
 
-const getBadgeVariant = (status: string): "destructive" | "warning" | "success" | "default" | "secondary" | "outline" | null | undefined => {
+const getBadgeVariant = (status: 'Clear' | 'Warning' | 'Violation'): "destructive" | "warning" | "success" => {
     if (status === 'Violation') return 'destructive';
     if (status === 'Warning') return 'warning';
-    if (status === 'Clear') return 'success';
-    return 'default';
+    return 'success';
 };
 
 const MapUpdater = ({ events }: { events: Event[] }) => {
@@ -82,8 +81,8 @@ const InteractiveMapContent = ({ events }: InteractiveMapProps) => {
         setSelectedEvent(event);
         try {
             const result = await handleRealTimeDecision({
-                eventDescription: `Vessel ${event.vesselName} (${event.vesselId}) reported ${event.activity} activity.`,
-                oceanographicData: `Location: ${event.latitude}, ${event.longitude}. Status: ${event.alertStatus}.`,
+                eventDescription: `Vessel ${event.vesselName} (${event.vesselId}) reported ${event.activity} activity with status: ${event.alertStatus}. Reason: ${event.alertReason || 'None'}`,
+                oceanographicData: `Location: ${event.latitude}, ${event.longitude}.`,
                 fisheriesData: `Species: ${event.speciesCaught || 'N/A'}, Weight: ${event.catchWeightKg} kg.`
             });
             setAnalysisResult(result);
@@ -109,6 +108,7 @@ const InteractiveMapContent = ({ events }: InteractiveMapProps) => {
                         <div><span className="font-semibold">Vessel ID:</span> {event.vesselId} ({event.vesselFlag})</div>
                         <div><span className="font-semibold">Activity:</span> {event.activity}</div>
                         <div><span className="font-semibold">Status:</span> <Badge variant={getBadgeVariant(event.alertStatus)}>{event.alertStatus}</Badge></div>
+                        {event.alertReason && <div className="text-xs text-destructive">{event.alertReason}</div>}
                         <Button size="sm" className="w-full" onClick={() => handleAnalyze(event)}>Analyze with AI</Button>
                     </div>
                 </Popup>
@@ -151,7 +151,7 @@ export function InteractiveMap(props: InteractiveMapProps) {
     return (
         <MapContainer center={center} zoom={8} style={{ height: "100%", width: "100%" }}>
             <TileLayer
-                attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+                attribution='&copy; <a href="https://carto.com/attributions">CARTO</a>'
                 url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
             />
             <InteractiveMapContent {...props} />
