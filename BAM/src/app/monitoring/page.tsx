@@ -2,15 +2,21 @@
 'use client';
 import { useState, useEffect } from 'react';
 import axios from 'axios';
+import dynamic from 'next/dynamic';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { KpiCard } from "@/components/kpi-card";
-import { InteractiveMap } from "@/components/monitoring/interactive-map";
 import { motion } from 'framer-motion';
 import { Badge } from '@/components/ui/badge';
 import { AlertCircle, CheckCircle, Fish, Siren, Waves, Zap, Loader2, Info } from 'lucide-react';
 import { DashboardShell } from '@/components/dashboard-shell';
 import { RecentEventsTable } from '@/components/dashboard/recent-events-table';
 import { fallbackVesselData } from '@/lib/data';
+
+const InteractiveMap = dynamic(() => import('@/components/monitoring/interactive-map').then(mod => mod.InteractiveMap), {
+    ssr: false,
+    loading: () => <div className="h-full w-full flex items-center justify-center"><Loader2 className="h-8 w-8 animate-spin" /><span className="ml-2">Loading Map...</span></div>
+});
+
 
 type EcosystemStatus = 'Clear' | 'Warning' | 'Detected';
 type NetworkStatus = 'Operational' | 'Degraded' | 'Offline';
