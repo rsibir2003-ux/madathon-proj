@@ -1,14 +1,7 @@
 
 'use client'
-import React, { useState, useEffect } from "react";
-import { LatLngExpression } from 'leaflet';
-import { Badge } from "@/components/ui/badge";
-import { Button } from "../ui/button";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "../ui/dialog";
-import { handleRealTimeDecision } from "@/app/actions";
-import { Loader2, Lightbulb, X } from "lucide-react";
-import type { SupportRealTimeDecisionsOutput } from "@/ai/flows/support-real-time-decisions";
-import { Separator } from "../ui/separator";
+import React from "react";
+import { Loader2 } from "lucide-react";
 import 'leaflet/dist/leaflet.css';
 import dynamic from "next/dynamic";
 
