@@ -2,61 +2,82 @@
 
 This is a [Next.js](https://nextjs.org/) project bootstrapped for [Firebase Studio](https://firebase.google.com/studio). It provides a comprehensive platform for ingesting, visualizing, and analyzing diverse oceanographic, fisheries, and molecular biodiversity data using AI.
 
-## Getting Started
+## Getting Started: Running the App Locally
 
-To run this project locally, you will need to set up your environment and run the development servers for both the frontend application and the AI services.
+To run this project on your local device, you will need to set up your environment and run two separate development servers: one for the frontend application and one for the AI services. Follow these steps.
 
 ### 1. Prerequisites
 
-*   Node.js (v18 or later recommended)
-*   npm or yarn
+First, ensure you have the following software installed on your machine:
+- **Node.js**: Version 18 or later is recommended.
+- **npm**: This comes included with Node.js.
 
-### 2. Environment Setup
+### 2. Set Up Environment Variables
 
-The application requires several environment variables to connect to external services. Create a file named `.env` in the root directory of this project (`BAM/.env`) and add the following keys:
+The application requires API keys to connect to its external services. You'll need to create a special file to store them.
+
+**A. Create the Environment File**
+
+In your terminal, navigate to the project's root directory (`BAM/`) and run the following command to create the environment file:
+
+```bash
+touch .env
+```
+
+**B. Add API Keys**
+
+Open the newly created `.env` file in your code editor and paste the following content. You will need to replace the placeholder values with your actual keys.
 
 ```
-# Required for Google AI (Genkit)
-# Get your key from Google AI Studio: https://aistudio.google.com/app/apikey
+# Required for Google AI features (Genkit)
+# Get your free key from Google AI Studio: https://aistudio.google.com/app/apikey
 GEMINI_API_KEY="YOUR_GEMINI_API_KEY"
 
 # Required for the Live Vessel Monitoring page
-# This is a proxy key for a public VesselFinder feed. You can use the one below.
+# This is a proxy key for a public VesselFinder feed. You can use the one below for demonstration.
 VESSEL_FINDER_API_KEY="PROXY_8a2d7f8d6c7b94921b066023b6b1509a"
 
-# Required for the Data Ingestion feature
-# Get your connection string from MongoDB Atlas: https://www.mongodb.com/cloud/atlas
+# Required for the Data Ingestion feature on the Data Management page
+# Get your free connection string from MongoDB Atlas: https://www.mongodb.com/cloud/atlas
 MONGODB_URI="YOUR_MONGODB_CONNECTION_STRING"
 ```
 
-**Note:** If you do not provide the `MONGODB_URI` or `VESSEL_FINDER_API_KEY`, the corresponding pages will gracefully fall back to using simulated data, but for the full experience, these keys are recommended. The `GEMINI_API_KEY` is required for all AI features.
+**Note:**
+- The `GEMINI_API_KEY` is **required** for all AI features to work.
+- If you do not provide `VESSEL_FINDER_API_KEY` or `MONGODB_URI`, the corresponding pages will gracefully use simulated data, but for the full experience, these keys are recommended.
 
-### 3. Install Dependencies
+### 3. Install Required Modules
 
-Open your terminal in the project root (`BAM/`) and run the following command to install the necessary packages:
+Once your environment variables are set, you need to install all the necessary Node.js modules.
+
+In your terminal (while in the `BAM/` directory), run this command:
 
 ```bash
 npm install
 ```
 
-### 4. Running the Development Servers
+This will download and install all the dependencies listed in the `package.json` file.
 
-This project requires two separate terminal sessions to run concurrently: one for the Next.js frontend and one for the Genkit AI services.
+### 4. Run the Development Servers
 
-**Terminal 1: Start the Next.js Frontend**
+This project requires **two separate terminal windows** to run concurrently.
 
-This command starts the main application on `http://localhost:9002`.
+**Terminal Window 1: Start the Next.js Frontend**
+
+This command starts the main application. It will be accessible at `http://localhost:9002`.
 
 ```bash
 npm run dev
 ```
 
-**Terminal 2: Start the Genkit AI Services**
+**Terminal Window 2: Start the Genkit AI Services**
 
-This command starts the Genkit development server, which makes all the AI flows available to the application.
+This command starts the Genkit server, which manages all the AI flows and makes them available to the application.
 
 ```bash
 npm run genkit:watch
 ```
 
-Once both servers are running, you can access the application by navigating to **[http://localhost:9002](http://localhost:9002)** in your web browser.
+---
+
+Once both servers are running without errors, you can open your web browser and navigate to **[http://localhost:9002](http://localhost:9002)** to see the application live.
