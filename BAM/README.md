@@ -1,6 +1,30 @@
 # AquaInsight: AI-Powered Oceanographic Data Platform
 
-This is a [Next.js](https://nextjs.org/) project bootstrapped for [Firebase Studio](https://firebase.google.com/studio). It provides a comprehensive platform for ingesting, visualizing, and analyzing diverse oceanographic, fisheries, and molecular biodiversity data using AI.
+## About CMLRE & The AquaInsight Mission
+
+**Background:** India, with its vast coastline and rich marine biodiversity, relies heavily on the health of its ocean ecosystems for food security, climate regulation, and economic development. The Centre for Marine Living Resources and Ecology (CMLRE), under the Ministry of Earth Sciences, plays a pivotal role in collecting, managing, and analysing a broad spectrum of marine data to support sustainable ocean resource management.
+
+**The Challenge:** CMLRE's datasets are diverse, complex, and multidisciplinary, including physical, chemical, and biological oceanography; fisheries data; taxonomy and otolith morphology; and molecular biology data (e.g., eDNA). Historically, these datasets have existed in siloed systems and varied formats, making cross-domain integration, real-time visualization, and advanced analytics nearly impossible.
+
+**The Solution: AquaInsight:** CMLRE seeks an AI-enabled, intelligent digital platform to address this challenge. AquaInsight is the prototype of this vision—a unified system that integrates these heterogeneous datasets. It supports automated data ingestion, enables powerful cross-disciplinary correlation analysis, and incorporates interactive modules for visualization and species identification. This platform serves as a national marine data backbone, empowering India's scientific community with a next-generation tool for holistic marine ecosystem assessment.
+
+## Core Platform Features
+
+This prototype successfully demonstrates the core functionalities envisioned for the AquaInsight platform:
+
+- **Unified Dashboard (`/dashboard`):** A centralized view of oceanographic conditions from various monitoring sites.
+- **Real-Time Monitoring (`/monitoring`):** A live command center displaying vessel traffic from AIS feeds, with integrated AI decision support.
+- **Automated Data Ingestion (`/data-management`):** A pipeline for uploading raw data (CSV) and storing it in a centralized database.
+- **AI-Powered Correlation Analysis (`/analysis`):** A powerful tool to find hidden relationships between ocean parameters, biodiversity, and ecosystem health.
+- **AI Report Generation (`/reports`):** An AI assistant to generate comprehensive reports on oceanographic trends, ecosystem health, and species distribution.
+- **Biological Data Modules:**
+    - **Taxonomy (`/taxonomy`):** A searchable database of marine species with detailed information.
+    - **Otoliths (`/otoliths`):** A module for visualizing and analyzing otolith morphometrics and chemical data.
+    - **eDNA (`/edna`):** A tool for browsing and managing environmental DNA sample results.
+    - **Acoustic Data (`/acoustic`):** A visualization dashboard for acoustic backscatter data to analyze fish schools.
+    - **DNA Analysis (`/dna-analysis`):** An AI-powered tool to interpret raw DNA sequences for bioinformatic insights.
+
+---
 
 ## Getting Started: Running the App Locally
 
