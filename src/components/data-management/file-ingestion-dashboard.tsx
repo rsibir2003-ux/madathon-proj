@@ -36,7 +36,7 @@ const FileIngestionDashboard: React.FC = () => {
   const [ingestions, setIngestions] = useState<FileIngestion[]>([]);
   const [filesToProcess, setFilesToProcess] = useState<File[]>([]);
   const { toast } = useToast();
-  
+
   const handleNewData = useCallback((newData: DataRow[]) => {
     if (newData.length === 0) return;
 
@@ -51,7 +51,7 @@ const FileIngestionDashboard: React.FC = () => {
         }
         return newRow;
       };
-
+      
       const updatedOldRows = currentState.rows.map(standardizeRow);
       const standardizedNewRows = newData.map(standardizeRow);
       
@@ -61,21 +61,6 @@ const FileIngestionDashboard: React.FC = () => {
       };
     });
   }, []);
-
-  const onDrop = useCallback((acceptedFiles: File[]) => {
-    setFilesToProcess(currentQueue => [...currentQueue, ...acceptedFiles]);
-  }, []);
-
-  const { getRootProps, getInputProps, isDragActive, open: openFileDialog } = useDropzone({
-    onDrop,
-    noClick: true,
-    noKeyboard: true,
-    accept: {
-      'text/csv': ['.csv'],
-      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ['.xlsx'],
-      'application/vnd.ms-excel': ['.xls'],
-    }
-  });
 
   const parseAndProcessFile = useCallback(async (file: File) => {
     const ingestionId = Date.now();
@@ -152,6 +137,10 @@ const FileIngestionDashboard: React.FC = () => {
     }
   }, [handleNewData, toast]);
 
+  const onDrop = useCallback((acceptedFiles: File[]) => {
+    setFilesToProcess(currentQueue => [...currentQueue, ...acceptedFiles]);
+  }, []);
+
   useEffect(() => {
     if (filesToProcess.length > 0) {
       const isProcessing = ingestions.some(ing => ing.status === 'Processing');
@@ -160,6 +149,17 @@ const FileIngestionDashboard: React.FC = () => {
       }
     }
   }, [filesToProcess, ingestions, parseAndProcessFile]);
+  
+  const { getRootProps, getInputProps, isDragActive, open: openFileDialog } = useDropzone({
+    onDrop,
+    noClick: true,
+    noKeyboard: true,
+    accept: {
+      'text/csv': ['.csv'],
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ['.xlsx'],
+      'application/vnd.ms-excel': ['.xls'],
+    }
+  });
 
 
   const downloadData = () => {
@@ -176,7 +176,7 @@ const FileIngestionDashboard: React.FC = () => {
     const link = document.createElement('a');
     const url = URL.createObjectURL(blob);
     link.setAttribute('href', url);
-    link.setAttribute('download', 'merged_data.csv');
+    link.setAttribute('download', 'master_data.csv');
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -297,5 +297,3 @@ const FileIngestionDashboard: React.FC = () => {
 };
 
 export default FileIngestionDashboard;
-
-    
