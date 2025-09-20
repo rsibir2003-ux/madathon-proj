@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { useDropzone } from 'react-dropzone';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -11,6 +11,7 @@ import { Progress } from '@/components/ui/progress';
 import { useToast } from '@/hooks/use-toast';
 import { ScrollArea } from '../ui/scroll-area';
 import { Download } from 'lucide-react';
+import React from 'react';
 
 type IngestionStatus = 'Processing' | 'Completed' | 'Failed';
 type FileIngestion = {
@@ -28,13 +29,11 @@ type DataRow = Record<string, any>;
 function parseCSV(csv: string): DataRow[] {
   const lines = csv.trim().split('\n');
   if (lines.length < 2) return [];
-  // Handle potential carriage returns in headers
   const headers = lines[0].split(',').map(h => h.trim().replace(/\r$/, ''));
   const records = lines.slice(1).map(line => {
     const values = line.split(',').map(v => v.trim().replace(/\r$/, ''));
     return headers.reduce((obj, header, index) => {
       const value = values[index];
-      // Try to convert to number if it's a valid number string
       (obj as any)[header] = !isNaN(Number(value)) && value !== '' ? Number(value) : value;
       return obj;
     }, {} as DataRow);
@@ -48,7 +47,7 @@ export function FileIngestionDashboard() {
   const [masterHeaders, setMasterHeaders] = useState<string[]>([]);
   const { toast } = useToast();
 
-  const handleNewData = (newData: DataRow[], fileName: string) => {
+  const handleNewData = useCallback((newData: DataRow[], fileName: string) => {
     setMasterData(currentMasterData => {
         const currentHeaders = masterHeaders;
         const newHeaders = newData.length > 0 ? Object.keys(newData[0]) : [];
@@ -83,7 +82,7 @@ export function FileIngestionDashboard() {
 
         return mergedData;
     });
-  };
+  }, [masterHeaders, toast]);
 
   const onDrop = useCallback((acceptedFiles: File[]) => {
     acceptedFiles.forEach((file) => {
@@ -143,7 +142,9 @@ export function FileIngestionDashboard() {
       };
       reader.readAsText(file);
     });
-  }, [toast, masterHeaders]); 
+  }, [toast, handleNewData]); 
+
+  const { getRootProps, getInputProps, isDragActive } = useDropzone({ onDrop, noClick: true });
 
   const getStatusIcon = (status: IngestionStatus) => {
     switch (status) {
@@ -167,9 +168,8 @@ export function FileIngestionDashboard() {
           if (value === null || value === undefined) {
               value = '';
           }
-          // Handle values that might contain commas
           if (typeof value === 'string' && value.includes(',')) {
-            return `"${value.replace(/"/g, '""')}"`; // Escape double quotes
+            return `"${value.replace(/"/g, '""')}"`;
           }
           return value;
         }).join(',')
