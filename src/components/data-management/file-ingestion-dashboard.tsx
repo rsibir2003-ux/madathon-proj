@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback, useEffect, Fragment } from 'react';
 import { useDropzone } from 'react-dropzone';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -11,7 +11,6 @@ import { Progress } from '@/components/ui/progress';
 import { useToast } from '@/hooks/use-toast';
 import { ScrollArea } from '../ui/scroll-area';
 import { Download } from 'lucide-react';
-import React from 'react';
 
 type IngestionStatus = 'Pending' | 'Processing' | 'Completed' | 'Failed';
 type FileIngestion = {
@@ -25,19 +24,63 @@ type FileIngestion = {
 };
 type DataRow = Record<string, any>;
 
+
 function parseCSV(csv: string): DataRow[] {
   const lines = csv.trim().split('\n');
   if (lines.length < 2) return [];
+
+  // Robust header parsing, handling potential trailing carriage returns
   const headers = lines[0].split(',').map(h => h.trim().replace(/\r$/, ''));
-  return lines.slice(1).map(line => {
-    const values = line.split(',').map(v => v.trim().replace(/\r$/, ''));
-    return headers.reduce((obj, header, index) => {
-      const value = values[index];
-      (obj as any)[header] = !isNaN(Number(value)) && value !== '' ? Number(value) : value;
-      return obj;
-    }, {} as DataRow);
-  });
+  const records: DataRow[] = [];
+
+  for (let i = 1; i < lines.length; i++) {
+    const line = lines[i].trim();
+    if (line === '') continue;
+
+    const values = [];
+    let currentPos = 0;
+    let inQuotes = false;
+    let value = '';
+
+    while (currentPos < line.length) {
+      const char = line[currentPos];
+      const nextChar = line[currentPos + 1];
+
+      if (!inQuotes && char === ',') {
+        values.push(value);
+        value = '';
+      } else if (char === '"') {
+        if (inQuotes && nextChar === '"') {
+          // It's an escaped quote
+          value += '"';
+          currentPos++;
+        } else {
+          inQuotes = !inQuotes;
+        }
+      } else {
+        value += char;
+      }
+      currentPos++;
+    }
+    values.push(value);
+    
+    if (values.length === headers.length) {
+        const record = headers.reduce((obj, header, index) => {
+            const rawValue = values[index];
+            // Try to convert to number if it's a valid number string
+            const numValue = Number(rawValue);
+            (obj as any)[header] = !isNaN(numValue) && rawValue.trim() !== '' ? numValue : rawValue;
+            return obj;
+        }, {} as DataRow);
+        records.push(record);
+    } else {
+      console.warn(`Skipping malformed CSV line ${i+1}: expected ${headers.length} values but found ${values.length}`);
+    }
+  }
+
+  return records;
 }
+
 
 export function FileIngestionDashboard() {
   const [ingestions, setIngestions] = useState<FileIngestion[]>([]);
@@ -45,6 +88,41 @@ export function FileIngestionDashboard() {
   const [masterHeaders, setMasterHeaders] = useState<string[]>([]);
   const [filesToProcess, setFilesToProcess] = useState<File[]>([]);
   const { toast } = useToast();
+
+  const handleNewData = useCallback((newData: DataRow[]) => {
+    if (newData.length === 0) return;
+
+    setMasterData(currentMasterData => {
+      // 1. Get headers for the new data
+      const newHeaders = Object.keys(newData[0]);
+      
+      // 2. Combine old and new headers, ensuring no duplicates
+      const allHeaders = Array.from(new Set([...masterHeaders, ...newHeaders]));
+      setMasterHeaders(allHeaders);
+
+      // 3. Standardize existing data to conform to the new full set of headers
+      const standardizedOldData = currentMasterData.map(row => {
+        const newRow: DataRow = {};
+        allHeaders.forEach(header => {
+          newRow[header] = row[header] ?? ''; // Use empty string for missing values
+        });
+        return newRow;
+      });
+
+      // 4. Standardize the new data as well
+      const standardizedNewData = newData.map(row => {
+        const newRow: DataRow = {};
+        allHeaders.forEach(header => {
+          newRow[header] = row[header] ?? ''; // Use empty string for missing values
+        });
+        return newRow;
+      });
+
+      // 5. Combine the standardized datasets
+      return [...standardizedOldData, ...standardizedNewData];
+    });
+
+  }, [masterHeaders]);
 
   const onDrop = useCallback((acceptedFiles: File[]) => {
     setFilesToProcess(prev => [...prev, ...acceptedFiles]);
@@ -90,29 +168,7 @@ export function FileIngestionDashboard() {
         
         updateProgress(75);
 
-        setMasterData(currentMasterData => {
-          const newHeaders = newData.length > 0 ? Object.keys(newData[0]) : [];
-          const allHeaders = Array.from(new Set([...masterHeaders, ...newHeaders]));
-          setMasterHeaders(allHeaders);
-
-          const standardizedOldData = currentMasterData.map(row => {
-              const newRow: DataRow = {};
-              allHeaders.forEach(header => {
-                  newRow[header] = row[header] ?? '';
-              });
-              return newRow;
-          });
-
-          const standardizedNewData = newData.map(row => {
-              const newRow: DataRow = {};
-              allHeaders.forEach(header => {
-                  newRow[header] = row[header] ?? '';
-              });
-              return newRow;
-          });
-          
-          return [...standardizedOldData, ...standardizedNewData];
-        });
+        handleNewData(newData);
 
         toast({
           title: "File Merged Successfully",
@@ -146,7 +202,7 @@ export function FileIngestionDashboard() {
     };
 
     reader.readAsText(fileToProcess);
-  }, [filesToProcess, ingestions, masterHeaders, toast]);
+  }, [filesToProcess, ingestions, handleNewData, toast]);
 
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({ onDrop, noClick: true });
@@ -171,10 +227,13 @@ export function FileIngestionDashboard() {
           if (value === null || value === undefined) {
               value = '';
           }
-          if (typeof value === 'string' && value.includes(',')) {
-            return `"${value.replace(/"/g, '""')}"`;
+          let valueStr = String(value);
+          // If the value contains a comma, double quotes, or newline, wrap it in double quotes.
+          if (valueStr.includes(',') || valueStr.includes('"') || valueStr.includes('\n')) {
+            // Escape existing double quotes by doubling them up.
+            valueStr = `"${valueStr.replace(/"/g, '""')}"`;
           }
-          return value;
+          return valueStr;
         }).join(',')
       )
     ];
@@ -230,7 +289,7 @@ export function FileIngestionDashboard() {
                      <TableBody>
                         <AnimatePresence>
                         {ingestions.slice(0,5).map((ing) => (
-                            <React.Fragment key={ing.id}>
+                            <Fragment key={ing.id}>
                              <motion.tr layout initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
                                 <TableCell>{getStatusIcon(ing.status)}</TableCell>
                                 <TableCell className="font-medium">{ing.name}</TableCell>
@@ -244,7 +303,7 @@ export function FileIngestionDashboard() {
                                     </TableCell>
                                 </motion.tr>
                             )}
-                            </React.Fragment>
+                            </Fragment>
                         ))}
                          </AnimatePresence>
                     </TableBody>
