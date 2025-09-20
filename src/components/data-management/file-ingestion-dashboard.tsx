@@ -26,48 +26,35 @@ type DataRow = Record<string, any>;
 
 
 function parseCSV(csv: string): DataRow[] {
-  const lines = csv.trim().split('\n');
+  // This regex handles quoted fields, including commas and newlines inside them.
+  const regex = /(?:^|,)(\"(?:[^\"]+|\"\")*\"|[^\",]*)/g;
+  
+  let lines = csv.trim().split(/\r\n|\n/);
   if (lines.length < 2) return [];
 
-  // Robust header parsing, handling potential trailing carriage returns
-  const headers = lines[0].split(',').map(h => h.trim().replace(/\r$/, ''));
+  const headers = lines[0].split(',').map(h => h.trim());
   const records: DataRow[] = [];
 
   for (let i = 1; i < lines.length; i++) {
-    const line = lines[i].trim();
-    if (line === '') continue;
+    const line = lines[i];
+    if (line.trim() === '') continue;
 
-    const values = [];
-    let currentPos = 0;
-    let inQuotes = false;
-    let value = '';
-
-    while (currentPos < line.length) {
-      const char = line[currentPos];
-      const nextChar = line[currentPos + 1];
-
-      if (!inQuotes && char === ',') {
-        values.push(value);
-        value = '';
-      } else if (char === '"') {
-        if (inQuotes && nextChar === '"') {
-          // It's an escaped quote
-          value += '"';
-          currentPos++;
-        } else {
-          inQuotes = !inQuotes;
+    let values = [];
+    let match;
+    // Reset regex from last exec
+    regex.lastIndex = 0;
+    while (match = regex.exec(line)) {
+        let value = match[1];
+        // If the value is quoted, remove the surrounding quotes and un-escape double quotes.
+        if (value.startsWith('"') && value.endsWith('"')) {
+            value = value.slice(1, -1).replace(/""/g, '"');
         }
-      } else {
-        value += char;
-      }
-      currentPos++;
+        values.push(value);
     }
-    values.push(value);
     
     if (values.length === headers.length) {
         const record = headers.reduce((obj, header, index) => {
             const rawValue = values[index];
-            // Try to convert to number if it's a valid number string
             const numValue = Number(rawValue);
             (obj as any)[header] = !isNaN(numValue) && rawValue.trim() !== '' ? numValue : rawValue;
             return obj;
@@ -81,6 +68,34 @@ function parseCSV(csv: string): DataRow[] {
   return records;
 }
 
+const mergeData = (currentData: DataRow[], newData: DataRow[], currentHeaders: string[]) => {
+    if (newData.length === 0) return { mergedData: currentData, newHeaders: currentHeaders };
+
+    const newFileHeaders = Object.keys(newData[0]);
+    const combinedHeaders = Array.from(new Set([...currentHeaders, ...newFileHeaders]));
+
+    const standardizedOldData = currentData.map(row => {
+        const newRow: DataRow = {};
+        combinedHeaders.forEach(header => {
+            newRow[header] = row[header] ?? '';
+        });
+        return newRow;
+    });
+
+    const standardizedNewData = newData.map(row => {
+        const newRow: DataRow = {};
+        combinedHeaders.forEach(header => {
+            newRow[header] = row[header] ?? '';
+        });
+        return newRow;
+    });
+
+    return {
+        mergedData: [...standardizedOldData, ...standardizedNewData],
+        newHeaders: combinedHeaders,
+    };
+};
+
 
 export function FileIngestionDashboard() {
   const [ingestions, setIngestions] = useState<FileIngestion[]>([]);
@@ -93,49 +108,11 @@ export function FileIngestionDashboard() {
     if (newData.length === 0) return;
 
     setMasterData(currentMasterData => {
-      // 1. Get headers for the new data
-      const newHeaders = Object.keys(newData[0]);
-      
-      // 2. Combine old and new headers, ensuring no duplicates
-      const allHeaders = Array.from(new Set([...masterHeaders, ...newHeaders]));
-      setMasterHeaders(allHeaders);
-
-      // 3. Standardize existing data to conform to the new full set of headers
-      const standardizedOldData = currentMasterData.map(row => {
-        const newRow: DataRow = {};
-        allHeaders.forEach(header => {
-          newRow[header] = row[header] ?? ''; // Use empty string for missing values
-        });
-        return newRow;
-      });
-
-      // 4. Standardize the new data as well
-      const standardizedNewData = newData.map(row => {
-        const newRow: DataRow = {};
-        allHeaders.forEach(header => {
-          newRow[header] = row[header] ?? ''; // Use empty string for missing values
-        });
-        return newRow;
-      });
-
-      // 5. Combine the standardized datasets
-      return [...standardizedOldData, ...standardizedNewData];
+        const { mergedData, newHeaders } = mergeData(currentMasterData, newData, masterHeaders);
+        setMasterHeaders(newHeaders);
+        return mergedData;
     });
-
   }, [masterHeaders]);
-
-  const onDrop = useCallback((acceptedFiles: File[]) => {
-    setFilesToProcess(prev => [...prev, ...acceptedFiles]);
-    const newIngestions: FileIngestion[] = acceptedFiles.map(file => ({
-      id: Date.now() + Math.random(),
-      name: file.name,
-      size: `${(file.size / 1024 / 1024).toFixed(2)} MB`,
-      status: 'Pending',
-      timestamp: new Date(),
-      progress: 0,
-    }));
-    setIngestions(prev => [...newIngestions, ...prev]);
-  }, []);
 
   useEffect(() => {
     if (filesToProcess.length === 0) return;
@@ -168,6 +145,7 @@ export function FileIngestionDashboard() {
         
         updateProgress(75);
 
+        // handleNewData uses functional updates, so it's safe here
         handleNewData(newData);
 
         toast({
@@ -205,6 +183,19 @@ export function FileIngestionDashboard() {
   }, [filesToProcess, ingestions, handleNewData, toast]);
 
 
+  const onDrop = useCallback((acceptedFiles: File[]) => {
+    setFilesToProcess(prev => [...prev, ...acceptedFiles]);
+    const newIngestions: FileIngestion[] = acceptedFiles.map(file => ({
+      id: Date.now() + Math.random(),
+      name: file.name,
+      size: `${(file.size / 1024 / 1024).toFixed(2)} MB`,
+      status: 'Pending',
+      timestamp: new Date(),
+      progress: 0,
+    }));
+    setIngestions(prev => [...newIngestions, ...prev]);
+  }, []);
+
   const { getRootProps, getInputProps, isDragActive } = useDropzone({ onDrop, noClick: true });
 
   const getStatusIcon = (status: IngestionStatus) => {
@@ -228,9 +219,7 @@ export function FileIngestionDashboard() {
               value = '';
           }
           let valueStr = String(value);
-          // If the value contains a comma, double quotes, or newline, wrap it in double quotes.
           if (valueStr.includes(',') || valueStr.includes('"') || valueStr.includes('\n')) {
-            // Escape existing double quotes by doubling them up.
             valueStr = `"${valueStr.replace(/"/g, '""')}"`;
           }
           return valueStr;
