@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useEffect } from 'react';
 import { useDropzone } from 'react-dropzone';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -40,14 +40,30 @@ function parseCSV(csv: string): DataRow[] {
   return records;
 }
 
+const mergeData = (currentData: DataRow[], newData: DataRow[], currentHeaders: string[]) => {
+    const allHeaders = Array.from(new Set([...currentHeaders, ...Object.keys(newData[0] || {})]));
+    
+    const combinedData = [...currentData, ...newData];
+
+    const mergedData = combinedData.map(row => {
+        const newRow: DataRow = {};
+        for (const header of allHeaders) {
+            newRow[header] = row[header] ?? ''; // Fill missing values with blank
+        }
+        return newRow;
+    });
+
+    return { mergedData, mergedHeaders: allHeaders };
+};
+
+
 export function FileIngestionDashboard() {
   const [ingestions, setIngestions] = useState<FileIngestion[]>([]);
   const [masterData, setMasterData] = useState<DataRow[]>([]);
   const [masterHeaders, setMasterHeaders] = useState<string[]>([]);
   const { toast } = useToast();
 
-  const onDrop = useCallback((acceptedFiles: File[]) => {
-    acceptedFiles.forEach((file) => {
+  const handleFile = useCallback((file: File) => {
       const reader = new FileReader();
       const ingestionId = Date.now();
       const newIngestion: FileIngestion = {
@@ -60,11 +76,16 @@ export function FileIngestionDashboard() {
       };
 
       setIngestions(prev => [newIngestion, ...prev]);
-      setIngestions(prev => prev.map(ing => ing.id === ingestionId ? { ...ing, progress: 25 } : ing));
+      
+      const updateProgress = (progress: number) => {
+          setIngestions(prev => prev.map(ing => ing.id === ingestionId ? { ...ing, progress } : ing));
+      };
+      
+      updateProgress(25);
 
-      reader.onload = async (event) => {
+      reader.onload = (event) => {
         const fileContent = event.target?.result as string;
-        setIngestions(prev => prev.map(ing => ing.id === ingestionId ? { ...ing, progress: 50 } : ing));
+        updateProgress(50);
         
         try {
           const newData = parseCSV(fileContent);
@@ -72,29 +93,18 @@ export function FileIngestionDashboard() {
             throw new Error('No data found in the file.');
           }
 
-          setIngestions(prev => prev.map(ing => ing.id === ingestionId ? { ...ing, progress: 75 } : ing));
+          updateProgress(75);
           
           setMasterData(currentMasterData => {
-            const allHeaders = new Set([...masterHeaders, ...Object.keys(newData[0] || {})]);
-            const newHeaders = Array.from(allHeaders);
-            setMasterHeaders(newHeaders);
-
-            const combinedData = [...currentMasterData, ...newData];
-
-            const mergedData = combinedData.map(row => {
-                const newRow: DataRow = {};
-                for (const header of newHeaders) {
-                    newRow[header] = row[header] ?? ''; // Fill missing values with blank
-                }
-                return newRow;
-            });
+            const { mergedData, mergedHeaders } = mergeData(currentMasterData, newData, masterHeaders);
+            setMasterHeaders(mergedHeaders);
             
             setIngestions(prev => prev.map(ing => ing.id === ingestionId ? { ...ing, status: 'Completed', progress: 100, message: `Merged ${newData.length} new records.` } : ing));
             toast({
               title: "File Merged Successfully",
               description: `Added ${newData.length} records from ${file.name}. Total records are now ${mergedData.length}.`,
             });
-            
+
             return mergedData;
           });
 
@@ -120,8 +130,11 @@ export function FileIngestionDashboard() {
       };
 
       reader.readAsText(file);
-    });
-  }, [toast, masterHeaders]); 
+  }, [toast, masterHeaders]);
+
+  const onDrop = useCallback((acceptedFiles: File[]) => {
+    acceptedFiles.forEach(handleFile);
+  }, [handleFile]); 
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({ onDrop, accept: { 'text/csv': ['.csv'] }, noClick: true });
 
