@@ -28,9 +28,10 @@ type DataRow = Record<string, any>;
 function parseCSV(csv: string): DataRow[] {
   const lines = csv.trim().split('\n');
   if (lines.length < 2) return [];
-  const headers = lines[0].split(',').map(h => h.trim());
+  // Handle potential carriage returns in headers
+  const headers = lines[0].split(',').map(h => h.trim().replace(/\r$/, ''));
   const records = lines.slice(1).map(line => {
-    const values = line.split(',').map(v => v.trim());
+    const values = line.split(',').map(v => v.trim().replace(/\r$/, ''));
     return headers.reduce((obj, header, index) => {
       const value = values[index];
       // Try to convert to number if it's a valid number string
@@ -49,20 +50,32 @@ export function FileIngestionDashboard() {
 
   const handleNewData = (newData: DataRow[], fileName: string) => {
     setMasterData(currentMasterData => {
-        const currentHeaders = currentMasterData.length > 0 ? Object.keys(currentMasterData[0]) : [];
+        const currentHeaders = masterHeaders;
         const newHeaders = newData.length > 0 ? Object.keys(newData[0]) : [];
         const allHeaders = Array.from(new Set([...currentHeaders, ...newHeaders]));
 
-        const mergedData = [...currentMasterData, ...newData].map(row => {
+        setMasterHeaders(allHeaders);
+
+        // Standardize existing data against all headers
+        const standardizedOldData = currentMasterData.map(row => {
             const newRow: DataRow = {};
-            for (const header of allHeaders) {
-                newRow[header] = row[header] ?? ''; // Fill missing values with blank
-            }
+            allHeaders.forEach(header => {
+                newRow[header] = row[header] ?? '';
+            });
             return newRow;
         });
 
-        setMasterHeaders(allHeaders);
+        // Standardize new data against all headers
+        const standardizedNewData = newData.map(row => {
+            const newRow: DataRow = {};
+            allHeaders.forEach(header => {
+                newRow[header] = row[header] ?? '';
+            });
+            return newRow;
+        });
         
+        const mergedData = [...standardizedOldData, ...standardizedNewData];
+
         toast({
           title: "File Merged Successfully",
           description: `Added ${newData.length} records from ${fileName}. Total records are now ${mergedData.length}.`,
@@ -130,9 +143,7 @@ export function FileIngestionDashboard() {
       };
       reader.readAsText(file);
     });
-  }, [toast]); 
-
-  const { getRootProps, getInputProps, isDragActive } = useDropzone({ onDrop, accept: { 'text/csv': ['.csv'] }, noClick: true });
+  }, [toast, masterHeaders]); 
 
   const getStatusIcon = (status: IngestionStatus) => {
     switch (status) {
@@ -152,10 +163,13 @@ export function FileIngestionDashboard() {
       masterHeaders.join(','), // header row
       ...masterData.map(row => 
         masterHeaders.map(header => {
-          const value = row[header];
+          let value = row[header];
+          if (value === null || value === undefined) {
+              value = '';
+          }
           // Handle values that might contain commas
           if (typeof value === 'string' && value.includes(',')) {
-            return `"${value}"`;
+            return `"${value.replace(/"/g, '""')}"`; // Escape double quotes
           }
           return value;
         }).join(',')
