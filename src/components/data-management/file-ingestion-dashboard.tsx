@@ -33,6 +33,7 @@ function parseCSV(csv: string): DataRow[] {
     const values = line.split(',').map(v => v.trim());
     return headers.reduce((obj, header, index) => {
       const value = values[index];
+      // Try to convert to number if it's a valid number string
       (obj as any)[header] = !isNaN(Number(value)) && value !== '' ? Number(value) : value;
       return obj;
     }, {} as DataRow);
@@ -40,31 +41,39 @@ function parseCSV(csv: string): DataRow[] {
   return records;
 }
 
-const mergeData = (currentData: DataRow[], newData: DataRow[], currentHeaders: string[]) => {
-    const allHeaders = Array.from(new Set([...currentHeaders, ...Object.keys(newData[0] || {})]));
-    
-    const combinedData = [...currentData, ...newData];
-
-    const mergedData = combinedData.map(row => {
-        const newRow: DataRow = {};
-        for (const header of allHeaders) {
-            newRow[header] = row[header] ?? ''; // Fill missing values with blank
-        }
-        return newRow;
-    });
-
-    return { mergedData, mergedHeaders: allHeaders };
-};
-
-
 export function FileIngestionDashboard() {
   const [ingestions, setIngestions] = useState<FileIngestion[]>([]);
   const [masterData, setMasterData] = useState<DataRow[]>([]);
   const [masterHeaders, setMasterHeaders] = useState<string[]>([]);
   const { toast } = useToast();
 
-  const handleFile = useCallback((file: File) => {
-      const reader = new FileReader();
+  const handleNewData = (newData: DataRow[], fileName: string) => {
+    setMasterData(currentMasterData => {
+        const currentHeaders = currentMasterData.length > 0 ? Object.keys(currentMasterData[0]) : [];
+        const newHeaders = newData.length > 0 ? Object.keys(newData[0]) : [];
+        const allHeaders = Array.from(new Set([...currentHeaders, ...newHeaders]));
+
+        const mergedData = [...currentMasterData, ...newData].map(row => {
+            const newRow: DataRow = {};
+            for (const header of allHeaders) {
+                newRow[header] = row[header] ?? ''; // Fill missing values with blank
+            }
+            return newRow;
+        });
+
+        setMasterHeaders(allHeaders);
+        
+        toast({
+          title: "File Merged Successfully",
+          description: `Added ${newData.length} records from ${fileName}. Total records are now ${mergedData.length}.`,
+        });
+
+        return mergedData;
+    });
+  };
+
+  const onDrop = useCallback((acceptedFiles: File[]) => {
+    acceptedFiles.forEach((file) => {
       const ingestionId = Date.now();
       const newIngestion: FileIngestion = {
         id: ingestionId,
@@ -74,15 +83,19 @@ export function FileIngestionDashboard() {
         timestamp: new Date(),
         progress: 0,
       };
-
       setIngestions(prev => [newIngestion, ...prev]);
-      
-      const updateProgress = (progress: number) => {
-          setIngestions(prev => prev.map(ing => ing.id === ingestionId ? { ...ing, progress } : ing));
+
+      const updateProgress = (progress: number, status?: IngestionStatus, message?: string) => {
+          setIngestions(prev => prev.map(ing => 
+              ing.id === ingestionId 
+              ? { ...ing, progress, ...(status && {status}), ...(message && {message}) } 
+              : ing
+          ));
       };
       
       updateProgress(25);
 
+      const reader = new FileReader();
       reader.onload = (event) => {
         const fileContent = event.target?.result as string;
         updateProgress(50);
@@ -90,27 +103,14 @@ export function FileIngestionDashboard() {
         try {
           const newData = parseCSV(fileContent);
           if (newData.length === 0) {
-            throw new Error('No data found in the file.');
+            throw new Error('No valid data records found in the file.');
           }
-
           updateProgress(75);
-          
-          setMasterData(currentMasterData => {
-            const { mergedData, mergedHeaders } = mergeData(currentMasterData, newData, masterHeaders);
-            setMasterHeaders(mergedHeaders);
-            
-            setIngestions(prev => prev.map(ing => ing.id === ingestionId ? { ...ing, status: 'Completed', progress: 100, message: `Merged ${newData.length} new records.` } : ing));
-            toast({
-              title: "File Merged Successfully",
-              description: `Added ${newData.length} records from ${file.name}. Total records are now ${mergedData.length}.`,
-            });
-
-            return mergedData;
-          });
-
+          handleNewData(newData, file.name);
+          updateProgress(100, 'Completed', `Merged ${newData.length} new records.`);
         } catch (error: any) {
           const errorMessage = error.message || 'File processing failed.';
-          setIngestions(prev => prev.map(ing => ing.id === ingestionId ? { ...ing, status: 'Failed', progress: 100, message: errorMessage } : ing));
+          updateProgress(100, 'Failed', errorMessage);
           toast({
             title: "Processing Failed",
             description: errorMessage,
@@ -118,23 +118,19 @@ export function FileIngestionDashboard() {
           });
         }
       };
-      
+
       reader.onerror = () => {
-          const errorMessage = "Failed to read the file.";
-          setIngestions(prev => prev.map(ing => ing.id === ingestionId ? { ...ing, status: 'Failed', message: errorMessage } : ing));
-           toast({
-            title: "Read Error",
-            description: errorMessage,
-            variant: 'destructive',
-          });
+        const errorMessage = "Failed to read the file.";
+        updateProgress(100, 'Failed', errorMessage);
+        toast({
+          title: "Read Error",
+          description: errorMessage,
+          variant: 'destructive',
+        });
       };
-
       reader.readAsText(file);
-  }, [toast, masterHeaders]);
-
-  const onDrop = useCallback((acceptedFiles: File[]) => {
-    acceptedFiles.forEach(handleFile);
-  }, [handleFile]); 
+    });
+  }, [toast]); 
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({ onDrop, accept: { 'text/csv': ['.csv'] }, noClick: true });
 
@@ -225,7 +221,7 @@ export function FileIngestionDashboard() {
                                 <TableCell className="text-muted-foreground">{ing.timestamp.toLocaleTimeString()}</TableCell>
                             </motion.tr>
                              {ing.status === 'Processing' && (
-                                <motion.tr layout initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+                                <motion.tr layout>
                                     <TableCell colSpan={4} className="p-0">
                                         <Progress value={ing.progress} className="h-0.5" indicatorClassName="bg-blue-400"/>
                                     </TableCell>
@@ -269,7 +265,7 @@ export function FileIngestionDashboard() {
                              <motion.tr key={index} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }}>
                                 {masterHeaders.map(header => (
                                     <TableCell key={header} className="text-xs whitespace-nowrap">
-                                        {row[header]}
+                                        {String(row[header])}
                                     </TableCell>
                                 ))}
                             </motion.tr>
