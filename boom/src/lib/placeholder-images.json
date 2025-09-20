@@ -3,62 +3,62 @@
     {
       "id": "otolith1",
       "description": "Otolith from a Gadus morhua fish",
-      "imageUrl": "https://picsum.photos/seed/otolith1/400/300",
-      "imageHint": "fish bone"
+      "imageUrl": "https://picsum.photos/seed/otolith_sample_1/400/300",
+      "imageHint": "otolith"
     },
     {
       "id": "otolith2",
       "description": "Otolith from a Salmo salar fish",
       "imageUrl": "https://picsum.photos/seed/otolith2/400/300",
-      "imageHint": "fish bone"
+      "imageHint": "otolith"
     },
     {
       "id": "otolith3",
       "description": "Otolith from a Pleuronectes platessa fish",
       "imageUrl": "https://picsum.photos/seed/otolith3/400/300",
-      "imageHint": "fish bone"
+      "imageHint": "otolith"
     },
     {
       "id": "otolith4",
       "description": "Otolith from a Merluccius merluccius fish",
       "imageUrl": "https://picsum.photos/seed/otolith4/400/300",
-      "imageHint": "fish bone"
+      "imageHint": "otolith"
     },
     {
       "id": "otolith5",
       "description": "Otolith from a Scomber scombrus fish",
       "imageUrl": "https://picsum.photos/seed/otolith5/400/300",
-      "imageHint": "fish bone"
+      "imageHint": "otolith"
     },
     {
       "id": "otolith6",
       "description": "Otolith from a Thunnus thynnus fish",
       "imageUrl": "https://picsum.photos/seed/otolith6/400/300",
-      "imageHint": "fish bone"
+      "imageHint": "otolith"
     },
     {
       "id": "otolith7",
       "description": "Otolith from a Engraulis encrasicolus fish",
       "imageUrl": "https://picsum.photos/seed/otolith7/400/300",
-      "imageHint": "fish bone"
+      "imageHint": "otolith"
     },
     {
       "id": "otolith8",
       "description": "Otolith from a Sardina pilchardus fish",
       "imageUrl": "https://picsum.photos/seed/otolith8/400/300",
-      "imageHint": "fish bone"
+      "imageHint": "otolith"
     },
     {
       "id": "otolith9",
       "description": "Otolith from a Lophius piscatorius fish",
       "imageUrl": "https://picsum.photos/seed/otolith9/400/300",
-      "imageHint": "fish bone"
+      "imageHint": "otolith"
     },
     {
       "id": "otolith10",
       "description": "Otolith from a Dicentrarchus labrax fish",
       "imageUrl": "https://picsum.photos/seed/otolith10/400/300",
-      "imageHint": "fish bone"
+      "imageHint": "otolith"
     }
   ]
 }

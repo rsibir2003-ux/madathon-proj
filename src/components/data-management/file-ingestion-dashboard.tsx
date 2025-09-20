@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback } from 'react';
 import { useDropzone } from 'react-dropzone';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -9,6 +9,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Icons } from '@/components/icons';
 import { Progress } from '@/components/ui/progress';
 import { useToast } from '@/hooks/use-toast';
+import { ScrollArea } from '../ui/scroll-area';
 
 type IngestionStatus = 'Processing' | 'Completed' | 'Failed';
 type FileIngestion = {
@@ -20,68 +21,90 @@ type FileIngestion = {
   progress: number;
   message?: string;
 };
+type DataRow = Record<string, any>;
+
+// A basic client-side CSV parser
+function parseCSV(csv: string): DataRow[] {
+  const lines = csv.trim().split('\n');
+  if (lines.length < 2) return [];
+  const headers = lines[0].split(',').map(h => h.trim());
+  const records = lines.slice(1).map(line => {
+    const values = line.split(',').map(v => v.trim());
+    return headers.reduce((obj, header, index) => {
+      const value = values[index];
+      (obj as any)[header] = !isNaN(Number(value)) && value !== '' ? Number(value) : value;
+      return obj;
+    }, {} as DataRow);
+  });
+  return records;
+}
 
 export function FileIngestionDashboard() {
   const [ingestions, setIngestions] = useState<FileIngestion[]>([]);
-  const [liveData, setLiveData] = useState<any[]>([]);
+  const [masterData, setMasterData] = useState<DataRow[]>([]);
+  const [masterHeaders, setMasterHeaders] = useState<string[]>([]);
   const { toast } = useToast();
 
-  const handleIngestion = (file: File) => {
+  const mergeData = (existingData: DataRow[], newData: DataRow[]): { mergedData: DataRow[], newHeaders: string[] } => {
+    const allHeaders = new Set([...masterHeaders, ...Object.keys(newData[0] || {})]);
+    const newHeaders = Array.from(allHeaders);
+
+    const combinedData = [...existingData, ...newData];
+
+    const mergedData = combinedData.map(row => {
+        const newRow: DataRow = {};
+        for (const header of newHeaders) {
+            newRow[header] = row[header] ?? ''; // Fill missing values with blank
+        }
+        return newRow;
+    });
+
+    return { mergedData, newHeaders };
+  }
+
+  const handleFile = (file: File) => {
     const reader = new FileReader();
     const ingestionId = Date.now();
     const newIngestion: FileIngestion = {
       id: ingestionId,
       name: file.name,
-      size: `${(file.size / 1024).toFixed(1)} KB`,
+      size: `${(file.size / 1024 / 1024).toFixed(2)} MB`,
       status: 'Processing',
       timestamp: new Date(),
       progress: 0,
     };
     
     setIngestions(prev => [newIngestion, ...prev]);
-
-    // Simulate initial progress
-    setTimeout(() => {
-        setIngestions(prev => prev.map(ing => ing.id === ingestionId ? { ...ing, progress: 25 } : ing));
-    }, 200);
+    setIngestions(prev => prev.map(ing => ing.id === ingestionId ? { ...ing, progress: 25 } : ing));
 
     reader.onload = async (event) => {
       const fileContent = event.target?.result as string;
-
       setIngestions(prev => prev.map(ing => ing.id === ingestionId ? { ...ing, progress: 50 } : ing));
-
+      
       try {
-        const response = await fetch('/api/ingest', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ fileContent }),
-        });
+        const newData = parseCSV(fileContent);
+        if (newData.length === 0) {
+          throw new Error('No data found in the file.');
+        }
 
         setIngestions(prev => prev.map(ing => ing.id === ingestionId ? { ...ing, progress: 75 } : ing));
-
-        const result = await response.json();
-
-        if (!response.ok) {
-          throw new Error(result.message || 'An unknown error occurred.');
-        }
-
-        setIngestions(prev => prev.map(ing => ing.id === ingestionId ? { ...ing, status: 'Completed', progress: 100, message: result.message } : ing));
-        toast({
-          title: "Ingestion Successful",
-          description: result.message,
-          variant: 'default',
-        });
         
-        // Add new live data records
-        if (result.records && Array.isArray(result.records)) {
-             setLiveData(prev => [...result.records.reverse(), ...prev].slice(0, 5));
-        }
+        const { mergedData, newHeaders } = mergeData(masterData, newData);
+
+        setMasterData(mergedData);
+        setMasterHeaders(newHeaders);
+
+        setIngestions(prev => prev.map(ing => ing.id === ingestionId ? { ...ing, status: 'Completed', progress: 100, message: `Merged ${newData.length} new records.` } : ing));
+        toast({
+          title: "File Merged Successfully",
+          description: `Added ${newData.length} records from ${file.name}. Total records are now ${mergedData.length}.`,
+        });
 
       } catch (error: any) {
-        const errorMessage = error.message || 'File ingestion failed.';
+        const errorMessage = error.message || 'File processing failed.';
         setIngestions(prev => prev.map(ing => ing.id === ingestionId ? { ...ing, status: 'Failed', progress: 100, message: errorMessage } : ing));
         toast({
-          title: "Ingestion Failed",
+          title: "Processing Failed",
           description: errorMessage,
           variant: 'destructive',
         });
@@ -102,10 +125,10 @@ export function FileIngestionDashboard() {
   };
 
   const onDrop = useCallback((acceptedFiles: File[]) => {
-    acceptedFiles.forEach(handleIngestion);
-  }, []);
+    acceptedFiles.forEach(handleFile);
+  }, [masterData]); // Dependency on masterData to ensure mergeData has the latest state
 
-  const { getRootProps, getInputProps, isDragActive } = useDropzone({ onDrop, noClick: true });
+  const { getRootProps, getInputProps, isDragActive } = useDropzone({ onDrop, accept: { 'text/csv': ['.csv'] }, noClick: true });
 
   const getStatusIcon = (status: IngestionStatus) => {
     switch (status) {
@@ -124,12 +147,12 @@ export function FileIngestionDashboard() {
         <CardContent className="p-6 text-center flex flex-col items-center justify-center min-h-[200px]">
           <input {...getInputProps()} />
           <Icons.uploadCloud className="w-12 h-12 text-muted-foreground mb-4" />
-          <h3 className="text-lg font-semibold">Drag & drop files here</h3>
+          <h3 className="text-lg font-semibold">Drag & drop CSV files here</h3>
           <p className="text-muted-foreground text-sm">or</p>
           <Button variant="outline" className="mt-4" onClick={(e) => { e.stopPropagation(); (document.querySelector('input[type="file"]') as HTMLInputElement)?.click() }}>
             Browse Files
           </Button>
-          <p className="text-xs text-muted-foreground mt-2">Supported formats: CSV</p>
+          <p className="text-xs text-muted-foreground mt-2">Files will be merged locally. Supported formats: CSV</p>
         </CardContent>
       </Card>
       
@@ -167,7 +190,7 @@ export function FileIngestionDashboard() {
                 </Table>
                  {ingestions.length === 0 && (
                     <div className="text-center py-10 text-muted-foreground text-sm">
-                        Upload a file to begin ingestion.
+                        Upload a file to begin the merge process.
                     </div>
                  )}
             </CardContent>
@@ -175,35 +198,35 @@ export function FileIngestionDashboard() {
         
         <Card>
             <CardHeader>
-                <CardTitle>Live Data Feed</CardTitle>
-                <CardDescription>A real-time stream of records being added to the database.</CardDescription>
+                <CardTitle>Master Data Preview</CardTitle>
+                <CardDescription>A live preview of the merged master dataset.</CardDescription>
             </CardHeader>
             <CardContent>
+              <ScrollArea className="h-72">
                 <Table>
                     <TableHeader>
                         <TableRow>
-                            <TableHead>Species</TableHead>
-                            <TableHead>Location</TableHead>
-                            <TableHead>Temp (°C)</TableHead>
-                            <TableHead>Salinity</TableHead>
+                            {masterHeaders.map(header => <TableHead key={header}>{header}</TableHead>)}
                         </TableRow>
                     </TableHeader>
                     <TableBody>
                         <AnimatePresence>
-                        {liveData.map((row, index) => (
-                             <motion.tr key={`${row.id}-${index}`} initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }}>
-                                <TableCell className="font-medium">{row.species || row.scientificName || 'N/A'}</TableCell>
-                                <TableCell>{row.location || 'N/A'}</TableCell>
-                                <TableCell>{row.temperature_c ?? 'N/A'}</TableCell>
-                                <TableCell>{row.salinity_psu ?? 'N/A'}</TableCell>
+                        {masterData.slice(0, 100).map((row, index) => (
+                             <motion.tr key={index} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }}>
+                                {masterHeaders.map(header => (
+                                    <TableCell key={header} className="text-xs whitespace-nowrap">
+                                        {row[header]}
+                                    </TableCell>
+                                ))}
                             </motion.tr>
                         ))}
                         </AnimatePresence>
                     </TableBody>
                 </Table>
-                 {liveData.length === 0 && (
+              </ScrollArea>
+                 {masterData.length === 0 && (
                     <div className="text-center py-10 text-muted-foreground text-sm">
-                        Awaiting data from completed file ingestion...
+                        Awaiting data...
                     </div>
                  )}
             </CardContent>

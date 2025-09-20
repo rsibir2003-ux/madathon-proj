@@ -289,9 +289,6 @@ export const generateSpeciesData = () => {
         if (species.scientificName === 'Gadus morhua') {
             speciesData.imageUrl = 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/ee/Gadus_morhua_Cod-2b-Atlanterhavsparken-Norway.JPG/960px-Gadus_morhua_Cod-2b-Atlanterhavsparken-Norway.JPG';
         }
-         if (species.scientificName === 'Thunnus albacares') {
-            speciesData.imageUrl = 'https://upload.wikimedia.org/wikipedia/commons/a/a2/Thunnus_albacares.png';
-        }
         
         return speciesData;
     });

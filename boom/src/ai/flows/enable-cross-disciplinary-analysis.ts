@@ -31,10 +31,27 @@ export type EnableCrossDisciplinaryAnalysisInput = z.infer<
 >;
 
 const EnableCrossDisciplinaryAnalysisOutputSchema = z.object({
-  analysisSummary: z
+  keyCorrelations: z
     .string()
     .describe(
-      'A summary of the cross-disciplinary correlation analysis, highlighting key relationships and drivers in the marine environment.'
+      'A numbered or bulleted list of the most significant correlations found between the datasets.'
+    ),
+  potentialDrivers: z
+    .string()
+    .describe(
+      'An analysis of the likely causal factors or drivers behind the observed correlations.'
+    ),
+  projectedImpact: z
+    .string()
+    .describe(
+      'A projection of the potential short-term and long-term impacts on the marine ecosystem if the current trends continue.'
+    ),
+  confidenceScore: z
+    .number()
+    .min(0)
+    .max(100)
+    .describe(
+      'A confidence score (0-100) representing the AI\'s confidence in the analysis based on the provided data quality and clarity.'
     ),
 });
 export type EnableCrossDisciplinaryAnalysisOutput = z.infer<
@@ -51,18 +68,23 @@ const prompt = ai.definePrompt({
   name: 'crossDisciplinaryAnalysisPrompt',
   input: {schema: EnableCrossDisciplinaryAnalysisInputSchema},
   output: {schema: EnableCrossDisciplinaryAnalysisOutputSchema},
-  prompt: `You are an expert marine researcher.
+  prompt: `You are an expert marine researcher and data scientist for a global oceanographic institute.
 
-You will use the provided ocean parameters, biodiversity data, fish distribution data, and ecosystem health data to perform a cross-disciplinary correlation analysis.
+You will perform a cross-disciplinary correlation analysis on the provided datasets. Your analysis must identify and explain key relationships and drivers in the marine environment, focusing on cause-and-effect.
 
-Your analysis should identify and explain key relationships and drivers in the marine environment.
+**Input Data:**
+- **Ocean Parameters:** {{{oceanParameters}}}
+- **Biodiversity Data:** {{{biodiversityData}}}
+- **Fish Distribution Data:** {{{fishDistributionData}}}
+- **Ecosystem Health Data:** {{{ecosystemHealthData}}}
 
-Ocean Parameters: {{{oceanParameters}}}
-Biodiversity Data: {{{biodiversityData}}}
-Fish Distribution Data: {{{fishDistributionData}}}
-Ecosystem Health Data: {{{ecosystemHealthData}}}
-
-Analysis Summary:`,
+**Your Task:**
+Generate a structured analysis containing the following fields:
+1.  **keyCorrelations**: Identify the most significant statistical and logical correlations. Present as a concise list.
+2.  **potentialDrivers**: Analyze and explain the underlying causes for these correlations. What is driving these changes?
+3.  **projectedImpact**: Based on the trends, project the likely future impacts on the ecosystem, including species health, biodiversity, and commercial fisheries.
+4.  **confidenceScore**: Provide a numerical score from 0 to 100 representing your confidence in this analysis, considering the completeness and coherence of the input data. A higher score means higher confidence.
+`,
 });
 
 const enableCrossDisciplinaryAnalysisFlow = ai.defineFlow(

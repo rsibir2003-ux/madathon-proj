@@ -3,6 +3,7 @@ import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
 import { ThemeProvider } from '@/components/theme-provider';
 import 'leaflet/dist/leaflet.css';
+import { MotionConfig } from "framer-motion"
 
 export const metadata: Metadata = {
   title: 'AquaInsight',
@@ -27,12 +28,14 @@ export default function RootLayout({
       <body className="font-body antialiased">
         <ThemeProvider
           attribute="class"
-          defaultTheme="system"
+          defaultTheme="dark"
           enableSystem
           disableTransitionOnChange
         >
-          {children}
-          <Toaster />
+          <MotionConfig reducedMotion="user">
+            {children}
+            <Toaster />
+          </MotionConfig>
         </ThemeProvider>
       </body>
     </html>

@@ -8,11 +8,10 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "../ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "../ui/dialog";
 import { handleRealTimeDecision } from "@/app/actions";
-import { Loader2, Lightbulb } from "lucide-react";
+import { Loader2, Lightbulb, X } from "lucide-react";
 import type { SupportRealTimeDecisionsOutput } from "@/ai/flows/support-real-time-decisions";
 import { Separator } from "../ui/separator";
-
-type AlertStatus = 'Clear' | 'Warning' | 'Violation';
+import 'leaflet/dist/leaflet.css';
 
 type Event = {
     vesselId: string;
@@ -24,16 +23,15 @@ type Event = {
     activity: string;
     speciesCaught: string | null;
     catchWeightKg: number;
-    alertStatus: AlertStatus;
+    alertStatus: 'Clear' | 'Warning' | 'Violation';
     alertReason?: string;
 };
 
 type InteractiveMapProps = {
     events: Event[];
-    center: [number, number];
 };
 
-const getMarkerIcon = (status: AlertStatus) => {
+const getMarkerIcon = (status: string) => {
     let bgColor = 'bg-gray-500';
     if (status === 'Violation') bgColor = 'bg-red-600';
     if (status === 'Warning') bgColor = 'bg-yellow-500';
@@ -53,10 +51,11 @@ const getMarkerIcon = (status: AlertStatus) => {
       });
 };
 
-const getBadgeVariant = (status: AlertStatus): "destructive" | "warning" | "success" => {
+const getBadgeVariant = (status: string): "destructive" | "warning" | "success" | "default" | "secondary" | "outline" | null | undefined => {
     if (status === 'Violation') return 'destructive';
     if (status === 'Warning') return 'warning';
-    return 'success';
+    if (status === 'Clear') return 'success';
+    return 'default';
 };
 
 const MapUpdater = ({ events }: { events: Event[] }) => {
@@ -72,7 +71,7 @@ const MapUpdater = ({ events }: { events: Event[] }) => {
     return null;
 }
 
-export default function InteractiveMapContent({ events, center }: InteractiveMapProps) {
+const InteractiveMapContent = ({ events }: InteractiveMapProps) => {
     const [selectedEvent, setSelectedEvent] = useState<Event | null>(null);
     const [isAnalysisLoading, setIsAnalysisLoading] = useState(false);
     const [analysisResult, setAnalysisResult] = useState<SupportRealTimeDecisionsOutput | null>(null);
@@ -83,8 +82,8 @@ export default function InteractiveMapContent({ events, center }: InteractiveMap
         setSelectedEvent(event);
         try {
             const result = await handleRealTimeDecision({
-                eventDescription: `Vessel ${event.vesselName} (${event.vesselId}) reported ${event.activity} activity with status: ${event.alertStatus}. Reason: ${event.alertReason || 'None'}`,
-                oceanographicData: `Location: ${event.latitude}, ${event.longitude}.`,
+                eventDescription: `Vessel ${event.vesselName} (${event.vesselId}) reported ${event.activity} activity.`,
+                oceanographicData: `Location: ${event.latitude}, ${event.longitude}. Status: ${event.alertStatus}.`,
                 fisheriesData: `Species: ${event.speciesCaught || 'N/A'}, Weight: ${event.catchWeightKg} kg.`
             });
             setAnalysisResult(result);
@@ -102,27 +101,20 @@ export default function InteractiveMapContent({ events, center }: InteractiveMap
     
     return (
         <>
-            <MapContainer center={center} zoom={8} style={{ height: "100%", width: "100%" }}>
-                 <TileLayer
-                    attribution='&copy; <a href="https://carto.com/attributions">CARTO</a>'
-                    url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
-                />
-                {events.map((event) => (
-                <Marker key={event.vesselId} position={[event.latitude, event.longitude]} icon={getMarkerIcon(event.alertStatus)}>
-                    <Popup>
-                        <div className="space-y-2 text-sm">
-                            <div className="font-bold text-base">{event.vesselName}</div>
-                            <div><span className="font-semibold">Vessel ID:</span> {event.vesselId} ({event.vesselFlag})</div>
-                            <div><span className="font-semibold">Activity:</span> {event.activity}</div>
-                            <div><span className="font-semibold">Status:</span> <Badge variant={getBadgeVariant(event.alertStatus)}>{event.alertStatus}</Badge></div>
-                            {event.alertReason && <div className="text-xs text-destructive">{event.alertReason}</div>}
-                            <Button size="sm" className="w-full" onClick={() => handleAnalyze(event)}>Analyze with AI</Button>
-                        </div>
-                    </Popup>
-                </Marker>
-                ))}
-                <MapUpdater events={events} />
-            </MapContainer>
+            {events.map((event) => (
+            <Marker key={event.vesselId} position={[event.latitude, event.longitude]} icon={getMarkerIcon(event.alertStatus)}>
+                <Popup>
+                    <div className="space-y-2 text-sm">
+                        <div className="font-bold text-base">{event.vesselName}</div>
+                        <div><span className="font-semibold">Vessel ID:</span> {event.vesselId} ({event.vesselFlag})</div>
+                        <div><span className="font-semibold">Activity:</span> {event.activity}</div>
+                        <div><span className="font-semibold">Status:</span> <Badge variant={getBadgeVariant(event.alertStatus)}>{event.alertStatus}</Badge></div>
+                        <Button size="sm" className="w-full" onClick={() => handleAnalyze(event)}>Analyze with AI</Button>
+                    </div>
+                </Popup>
+            </Marker>
+            ))}
+            <MapUpdater events={events} />
             <Dialog open={!!selectedEvent} onOpenChange={(isOpen) => !isOpen && handleCloseDialog()}>
                 <DialogContent className="sm:max-w-[500px]">
                     <DialogHeader>
@@ -153,3 +145,16 @@ export default function InteractiveMapContent({ events, center }: InteractiveMap
     );
 }
 
+export function InteractiveMap(props: InteractiveMapProps) {
+    const center: [number, number] = props.events.length > 0 ? [props.events[0].latitude, props.events[0].longitude] : [9.93, 76.26];
+    
+    return (
+        <MapContainer center={center} zoom={8} style={{ height: "100%", width: "100%" }}>
+            <TileLayer
+                attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+                url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
+            />
+            <InteractiveMapContent {...props} />
+        </MapContainer>
+    );
+}
