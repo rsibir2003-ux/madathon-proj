@@ -210,15 +210,21 @@ export function FileIngestionDashboard() {
                      <TableBody>
                         <AnimatePresence>
                         {ingestions.slice(0,5).map((ing) => (
-                             <motion.tr key={ing.id} layout initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="relative">
+                            <React.Fragment key={ing.id}>
+                             <motion.tr layout initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
                                 <TableCell>{getStatusIcon(ing.status)}</TableCell>
                                 <TableCell className="font-medium">{ing.name}</TableCell>
                                 <TableCell className="text-muted-foreground">{ing.size}</TableCell>
                                 <TableCell className="text-muted-foreground">{ing.timestamp.toLocaleTimeString()}</TableCell>
-                                {(ing.status === 'Processing') && (
-                                    <Progress value={ing.progress} className="absolute bottom-0 left-0 right-0 h-0.5" indicatorClassName="bg-blue-400"/>
-                                )}
                             </motion.tr>
+                            {ing.status === 'Processing' && (
+                                <motion.tr layout initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+                                    <TableCell colSpan={4} className="p-0">
+                                        <Progress value={ing.progress} className="h-0.5" indicatorClassName="bg-blue-400"/>
+                                    </TableCell>
+                                </motion.tr>
+                            )}
+                            </React.Fragment>
                         ))}
                          </AnimatePresence>
                     </TableBody>
