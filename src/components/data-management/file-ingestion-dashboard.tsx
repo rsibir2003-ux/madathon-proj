@@ -10,6 +10,7 @@ import { Icons } from '@/components/icons';
 import { Progress } from '@/components/ui/progress';
 import { useToast } from '@/hooks/use-toast';
 import { ScrollArea } from '../ui/scroll-area';
+import { Download } from 'lucide-react';
 
 type IngestionStatus = 'Processing' | 'Completed' | 'Failed';
 type FileIngestion = {
@@ -141,6 +142,40 @@ export function FileIngestionDashboard() {
     }
   };
 
+  const downloadCSV = () => {
+    if (masterData.length === 0) return;
+
+    const csvRows = [
+      masterHeaders.join(','), // header row
+      ...masterData.map(row => 
+        masterHeaders.map(header => {
+          const value = row[header];
+          // Handle values that might contain commas
+          if (typeof value === 'string' && value.includes(',')) {
+            return `"${value}"`;
+          }
+          return value;
+        }).join(',')
+      )
+    ];
+
+    const csvContent = csvRows.join('\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    const url = URL.createObjectURL(blob);
+    link.setAttribute('href', url);
+    link.setAttribute('download', 'master_data.csv');
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    
+    toast({
+      title: "Download Started",
+      description: "Your merged master data file is being downloaded.",
+    });
+  };
+
+
   return (
     <div className="grid gap-6">
       <Card {...getRootProps()} className={`border-2 border-dashed transition-colors ${isDragActive ? 'border-primary bg-primary/10' : 'border-border/30 bg-card'}`}>
@@ -197,9 +232,15 @@ export function FileIngestionDashboard() {
         </Card>
         
         <Card>
-            <CardHeader>
-                <CardTitle>Master Data Preview</CardTitle>
-                <CardDescription>A live preview of the merged master dataset.</CardDescription>
+            <CardHeader className="flex flex-row items-center justify-between">
+                <div>
+                    <CardTitle>Master Data Preview</CardTitle>
+                    <CardDescription>A live preview of the merged master dataset ({masterData.length} records).</CardDescription>
+                </div>
+                <Button onClick={downloadCSV} disabled={masterData.length === 0} variant="outline" size="sm">
+                   <Download className="mr-2 h-4 w-4" />
+                   Download Merged CSV
+                </Button>
             </CardHeader>
             <CardContent>
               <ScrollArea className="h-72">
