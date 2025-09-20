@@ -15,6 +15,10 @@ import * as XLSX from 'xlsx';
 import Papa from 'papaparse';
 
 type DataRow = { [key: string]: string | number };
+type MasterDataState = {
+  headers: string[];
+  rows: DataRow[];
+};
 type IngestionStatus = 'Pending' | 'Processing' | 'Completed' | 'Failed';
 type FileIngestion = {
   id: number;
@@ -28,39 +32,35 @@ type FileIngestion = {
 };
 
 const FileIngestionDashboard: React.FC = () => {
-  const [masterData, setMasterData] = useState<DataRow[]>([]);
-  const [masterHeaders, setMasterHeaders] = useState<string[]>([]);
+  const [masterData, setMasterData] = useState<MasterDataState>({ headers: [], rows: [] });
   const [ingestions, setIngestions] = useState<FileIngestion[]>([]);
   const [filesToProcess, setFilesToProcess] = useState<File[]>([]);
   const { toast } = useToast();
-
+  
   const handleNewData = useCallback((newData: DataRow[]) => {
-    if (newData.length > 0) {
-      setMasterData(currentMasterData => {
-        const currentHeaders = masterHeaders;
-        const newHeaders = newData.length > 0 ? Object.keys(newData[0]) : [];
-        const combinedHeaders = Array.from(new Set([...currentHeaders, ...newHeaders]));
-        
-        // Update masterHeaders state if it has changed
-        if (combinedHeaders.length > masterHeaders.length) {
-          setMasterHeaders(combinedHeaders);
+    if (newData.length === 0) return;
+
+    setMasterData(currentState => {
+      const newHeaders = Object.keys(newData[0]);
+      const combinedHeaders = Array.from(new Set([...currentState.headers, ...newHeaders]));
+
+      const standardizeRow = (row: DataRow): DataRow => {
+        const newRow: DataRow = {};
+        for (const header of combinedHeaders) {
+          newRow[header] = row[header] ?? '';
         }
+        return newRow;
+      };
 
-        const standardizeRow = (row: DataRow, headers: string[]): DataRow => {
-            const newRow: DataRow = {};
-            for (const header of headers) {
-                newRow[header] = row[header] ?? '';
-            }
-            return newRow;
-        }
-
-        const updatedOldData = currentMasterData.map(row => standardizeRow(row, combinedHeaders));
-        const standardizedNewData = newData.map(row => standardizeRow(row, combinedHeaders));
-
-        return [...updatedOldData, ...standardizedNewData];
-      });
-    }
-  }, [masterHeaders]);
+      const updatedOldRows = currentState.rows.map(standardizeRow);
+      const standardizedNewRows = newData.map(standardizeRow);
+      
+      return {
+        headers: combinedHeaders,
+        rows: [...updatedOldRows, ...standardizedNewRows],
+      };
+    });
+  }, []);
 
   const onDrop = useCallback((acceptedFiles: File[]) => {
     setFilesToProcess(currentQueue => [...currentQueue, ...acceptedFiles]);
@@ -96,6 +96,7 @@ const FileIngestionDashboard: React.FC = () => {
                  Papa.parse(file, {
                     header: true,
                     skipEmptyLines: true,
+                    dynamicTyping: true,
                     complete: (results) => {
                         if (results.errors.length) {
                             console.warn("CSV Parsing Errors:", results.errors);
@@ -153,13 +154,16 @@ const FileIngestionDashboard: React.FC = () => {
 
   useEffect(() => {
     if (filesToProcess.length > 0) {
-      parseAndProcessFile(filesToProcess[0]);
+      const isProcessing = ingestions.some(ing => ing.status === 'Processing');
+      if (!isProcessing) {
+        parseAndProcessFile(filesToProcess[0]);
+      }
     }
-  }, [filesToProcess, parseAndProcessFile]);
+  }, [filesToProcess, ingestions, parseAndProcessFile]);
 
 
   const downloadData = () => {
-    if (masterData.length === 0) {
+    if (masterData.rows.length === 0) {
       toast({
         title: "No Data to Download",
         description: "Please upload some files first.",
@@ -167,7 +171,7 @@ const FileIngestionDashboard: React.FC = () => {
       });
       return;
     }
-    const csv = Papa.unparse(masterData);
+    const csv = Papa.unparse(masterData.rows);
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const link = document.createElement('a');
     const url = URL.createObjectURL(blob);
@@ -251,9 +255,9 @@ const FileIngestionDashboard: React.FC = () => {
         <CardHeader className="flex flex-row items-center justify-between">
           <div>
             <CardTitle>Master Data Preview</CardTitle>
-            <CardDescription>A live preview of all merged data from your uploaded files. Total Records: {masterData.length}</CardDescription>
+            <CardDescription>A live preview of all merged data from your uploaded files. Total Records: {masterData.rows.length}</CardDescription>
           </div>
-          <Button onClick={downloadData} disabled={masterData.length === 0}>
+          <Button onClick={downloadData} disabled={masterData.rows.length === 0}>
             <Download className="mr-2 h-4 w-4" />
             Download Merged Data
           </Button>
@@ -263,25 +267,25 @@ const FileIngestionDashboard: React.FC = () => {
             <Table>
               <TableHeader className="sticky top-0 bg-background/95 backdrop-blur-sm z-10">
                 <TableRow>
-                  {masterHeaders.map(header => <TableHead key={header}>{header}</TableHead>)}
+                  {masterData.headers.map(header => <TableHead key={header}>{header}</TableHead>)}
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {masterData.slice(0, 100).map((row, rowIndex) => (
+                {masterData.rows.slice(0, 100).map((row, rowIndex) => (
                   <TableRow key={rowIndex}>
-                    {masterHeaders.map(header => <TableCell key={`${rowIndex}-${header}`}>{String(row[header] ?? '')}</TableCell>)}
+                    {masterData.headers.map(header => <TableCell key={`${rowIndex}-${header}`}>{String(row[header] ?? '')}</TableCell>)}
                   </TableRow>
                 ))}
               </TableBody>
             </Table>
-             {masterData.length === 0 && (
+             {masterData.rows.length === 0 && (
                 <div className="text-center py-10 text-muted-foreground text-sm">
                     Awaiting data from file ingestion...
                 </div>
             )}
-             {masterData.length > 100 && (
+             {masterData.rows.length > 100 && (
                 <div className="text-center py-4 text-muted-foreground text-sm font-semibold">
-                    Showing first 100 of {masterData.length} records.
+                    Showing first 100 of {masterData.rows.length} records.
                 </div>
             )}
           </ScrollArea>
@@ -293,3 +297,5 @@ const FileIngestionDashboard: React.FC = () => {
 };
 
 export default FileIngestionDashboard;
+
+    
