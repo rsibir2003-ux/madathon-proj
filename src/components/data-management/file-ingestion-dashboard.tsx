@@ -34,55 +34,50 @@ const FileIngestionDashboard: React.FC = () => {
   const [filesToProcess, setFilesToProcess] = useState<File[]>([]);
   const { toast } = useToast();
 
-  const parseFile = (file: File): Promise<DataRow[]> => {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = (event) => {
-        try {
-          const content = event.target?.result as string;
-          if (file.name.endsWith('.csv')) {
-            Papa.parse(content, {
-              header: true,
-              skipEmptyLines: true,
-              complete: (results) => {
-                if (results.errors.length) {
-                  console.warn("CSV Parsing Errors:", results.errors);
-                  // Optionally reject on errors, but for now we'll proceed with valid data
-                  // reject(new Error(`CSV parsing errors found in ${file.name}`));
-                }
-                resolve(results.data as DataRow[]);
-              },
-              error: (error: any) => {
-                reject(new Error(`Failed to parse CSV: ${error.message}`));
-              }
-            });
-          } else if (file.name.endsWith('.xlsx') || file.name.endsWith('.xls')) {
-            const workbook = XLSX.read(content, { type: 'binary' });
-            const sheetName = workbook.SheetNames[0];
-            const sheet = workbook.Sheets[sheetName];
-            const data = XLSX.utils.sheet_to_json<DataRow>(sheet);
-            resolve(data);
-          } else {
-            reject(new Error(`Unsupported file type: ${file.type}`));
-          }
-        } catch (error) {
-          reject(error);
+  const handleNewData = useCallback((newData: DataRow[]) => {
+    if (newData.length > 0) {
+      setMasterData(currentMasterData => {
+        const currentHeaders = masterHeaders;
+        const newHeaders = newData.length > 0 ? Object.keys(newData[0]) : [];
+        const combinedHeaders = Array.from(new Set([...currentHeaders, ...newHeaders]));
+        
+        // Update masterHeaders state if it has changed
+        if (combinedHeaders.length > masterHeaders.length) {
+          setMasterHeaders(combinedHeaders);
         }
-      };
-      reader.onerror = (error) => reject(error);
 
-       if (file.name.endsWith('.xlsx') || file.name.endsWith('.xls')) {
-        reader.readAsBinaryString(file);
-      } else {
-        reader.readAsText(file);
-      }
-    });
-  };
+        const standardizeRow = (row: DataRow, headers: string[]): DataRow => {
+            const newRow: DataRow = {};
+            for (const header of headers) {
+                newRow[header] = row[header] ?? '';
+            }
+            return newRow;
+        }
 
-  const processQueue = useCallback(async () => {
-    if (filesToProcess.length === 0) return;
+        const updatedOldData = currentMasterData.map(row => standardizeRow(row, combinedHeaders));
+        const standardizedNewData = newData.map(row => standardizeRow(row, combinedHeaders));
 
-    const file = filesToProcess[0];
+        return [...updatedOldData, ...standardizedNewData];
+      });
+    }
+  }, [masterHeaders]);
+
+  const onDrop = useCallback((acceptedFiles: File[]) => {
+    setFilesToProcess(currentQueue => [...currentQueue, ...acceptedFiles]);
+  }, []);
+
+  const { getRootProps, getInputProps, isDragActive, open: openFileDialog } = useDropzone({
+    onDrop,
+    noClick: true,
+    noKeyboard: true,
+    accept: {
+      'text/csv': ['.csv'],
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ['.xlsx'],
+      'application/vnd.ms-excel': ['.xls'],
+    }
+  });
+
+  const parseAndProcessFile = useCallback(async (file: File) => {
     const ingestionId = Date.now();
     const newIngestion: FileIngestion = {
       id: ingestionId,
@@ -96,37 +91,44 @@ const FileIngestionDashboard: React.FC = () => {
     setIngestions(prev => [newIngestion, ...prev]);
 
     try {
-      const newData = await parseFile(file);
+        const newData = await new Promise<DataRow[]>((resolve, reject) => {
+            if (file.name.endsWith('.csv')) {
+                 Papa.parse(file, {
+                    header: true,
+                    skipEmptyLines: true,
+                    complete: (results) => {
+                        if (results.errors.length) {
+                            console.warn("CSV Parsing Errors:", results.errors);
+                        }
+                        resolve(results.data as DataRow[]);
+                    },
+                    error: (error: any) => reject(new Error(`Failed to parse CSV: ${error.message}`)),
+                });
+            } else if (file.name.endsWith('.xlsx') || file.name.endsWith('.xls')) {
+                 const reader = new FileReader();
+                 reader.onload = (event) => {
+                    try {
+                        const content = event.target?.result;
+                        const workbook = XLSX.read(content, { type: 'binary' });
+                        const sheetName = workbook.SheetNames[0];
+                        const sheet = workbook.Sheets[sheetName];
+                        const data = XLSX.utils.sheet_to_json<DataRow>(sheet);
+                        resolve(data);
+                    } catch (error) {
+                       reject(error);
+                    }
+                 };
+                 reader.onerror = (error) => reject(error);
+                 reader.readAsBinaryString(file);
+            } else {
+                 reject(new Error(`Unsupported file type: ${file.type}`));
+            }
+        });
+
       setIngestions(prev => prev.map(ing => ing.id === ingestionId ? { ...ing, progress: 75 } : ing));
 
       if (newData.length > 0) {
-        setMasterData(currentMasterData => {
-          const currentHeaders = masterHeaders;
-          const newHeaders = newData.length > 0 ? Object.keys(newData[0]) : [];
-          const combinedHeaders = Array.from(new Set([...currentHeaders, ...newHeaders]));
-          setMasterHeaders(combinedHeaders);
-
-          const updatedMasterData = currentMasterData.map(row => {
-            const newRow = { ...row };
-            combinedHeaders.forEach(header => {
-              if (!(header in newRow)) {
-                (newRow as any)[header] = '';
-              }
-            });
-            return newRow;
-          });
-          
-          const standardizedNewData = newData.map(row => {
-            const newRow: DataRow = {};
-            combinedHeaders.forEach(header => {
-              (newRow as any)[header] = row[header] ?? '';
-            });
-            return newRow;
-          });
-          
-          return [...updatedMasterData, ...standardizedNewData];
-        });
-
+        handleNewData(newData);
         const successMessage = `Successfully processed and merged ${newData.length} records.`;
         setIngestions(prev => prev.map(ing => ing.id === ingestionId ? { ...ing, status: 'Completed', progress: 100, message: successMessage, recordsCount: newData.length } : ing));
         toast({
@@ -147,26 +149,14 @@ const FileIngestionDashboard: React.FC = () => {
     } finally {
       setFilesToProcess(currentQueue => currentQueue.slice(1));
     }
-  }, [filesToProcess, masterHeaders, toast]);
+  }, [handleNewData, toast]);
 
   useEffect(() => {
-    processQueue();
-  }, [processQueue]);
-
-  const onDrop = useCallback((acceptedFiles: File[]) => {
-    setFilesToProcess(currentQueue => [...currentQueue, ...acceptedFiles]);
-  }, []);
-
-  const { getRootProps, getInputProps, isDragActive, open: openFileDialog } = useDropzone({
-    onDrop,
-    noClick: true,
-    noKeyboard: true,
-    accept: {
-      'text/csv': ['.csv'],
-      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ['.xlsx'],
-      'application/vnd.ms-excel': ['.xls'],
+    if (filesToProcess.length > 0) {
+      parseAndProcessFile(filesToProcess[0]);
     }
-  });
+  }, [filesToProcess, parseAndProcessFile]);
+
 
   const downloadData = () => {
     if (masterData.length === 0) {
@@ -303,5 +293,3 @@ const FileIngestionDashboard: React.FC = () => {
 };
 
 export default FileIngestionDashboard;
-
-    
