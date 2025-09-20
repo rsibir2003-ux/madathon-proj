@@ -13,7 +13,7 @@ import { ScrollArea } from '../ui/scroll-area';
 import { Download } from 'lucide-react';
 import React from 'react';
 
-type IngestionStatus = 'Processing' | 'Completed' | 'Failed';
+type IngestionStatus = 'Pending' | 'Processing' | 'Completed' | 'Failed';
 type FileIngestion = {
   id: number;
   name: string;
@@ -25,12 +25,11 @@ type FileIngestion = {
 };
 type DataRow = Record<string, any>;
 
-// A basic client-side CSV parser
 function parseCSV(csv: string): DataRow[] {
   const lines = csv.trim().split('\n');
   if (lines.length < 2) return [];
   const headers = lines[0].split(',').map(h => h.trim().replace(/\r$/, ''));
-  const records = lines.slice(1).map(line => {
+  return lines.slice(1).map(line => {
     const values = line.split(',').map(v => v.trim().replace(/\r$/, ''));
     return headers.reduce((obj, header, index) => {
       const value = values[index];
@@ -38,122 +37,126 @@ function parseCSV(csv: string): DataRow[] {
       return obj;
     }, {} as DataRow);
   });
-  return records;
 }
 
 export function FileIngestionDashboard() {
   const [ingestions, setIngestions] = useState<FileIngestion[]>([]);
   const [masterData, setMasterData] = useState<DataRow[]>([]);
   const [masterHeaders, setMasterHeaders] = useState<string[]>([]);
+  const [filesToProcess, setFilesToProcess] = useState<File[]>([]);
   const { toast } = useToast();
 
-  const handleNewData = useCallback((newData: DataRow[], fileName: string) => {
-    setMasterData(currentMasterData => {
-        const currentHeaders = masterHeaders;
-        const newHeaders = newData.length > 0 ? Object.keys(newData[0]) : [];
-        const allHeaders = Array.from(new Set([...currentHeaders, ...newHeaders]));
+  const onDrop = useCallback((acceptedFiles: File[]) => {
+    setFilesToProcess(prev => [...prev, ...acceptedFiles]);
+    const newIngestions: FileIngestion[] = acceptedFiles.map(file => ({
+      id: Date.now() + Math.random(),
+      name: file.name,
+      size: `${(file.size / 1024 / 1024).toFixed(2)} MB`,
+      status: 'Pending',
+      timestamp: new Date(),
+      progress: 0,
+    }));
+    setIngestions(prev => [...newIngestions, ...prev]);
+  }, []);
 
-        setMasterHeaders(allHeaders);
+  useEffect(() => {
+    if (filesToProcess.length === 0) return;
 
-        // Standardize existing data against all headers
-        const standardizedOldData = currentMasterData.map(row => {
-            const newRow: DataRow = {};
-            allHeaders.forEach(header => {
-                newRow[header] = row[header] ?? '';
-            });
-            return newRow;
-        });
+    const fileToProcess = filesToProcess[0];
+    const ingestion = ingestions.find(ing => ing.name === fileToProcess.name && ing.status === 'Pending');
+    if (!ingestion) return;
 
-        // Standardize new data against all headers
-        const standardizedNewData = newData.map(row => {
-            const newRow: DataRow = {};
-            allHeaders.forEach(header => {
-                newRow[header] = row[header] ?? '';
-            });
-            return newRow;
-        });
+    const ingestionId = ingestion.id;
+    const updateProgress = (progress: number, status?: IngestionStatus, message?: string) => {
+        setIngestions(prev => prev.map(ing => 
+            ing.id === ingestionId 
+            ? { ...ing, progress, ...(status && {status}), ...(message && {message}) } 
+            : ing
+        ));
+    };
+
+    updateProgress(25, 'Processing');
+    
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      const fileContent = event.target?.result as string;
+      updateProgress(50);
+      
+      try {
+        const newData = parseCSV(fileContent);
+        if (newData.length === 0) {
+          throw new Error('No valid data records found in the file.');
+        }
         
-        const mergedData = [...standardizedOldData, ...standardizedNewData];
+        updateProgress(75);
+
+        setMasterData(currentMasterData => {
+          const newHeaders = newData.length > 0 ? Object.keys(newData[0]) : [];
+          const allHeaders = Array.from(new Set([...masterHeaders, ...newHeaders]));
+          setMasterHeaders(allHeaders);
+
+          const standardizedOldData = currentMasterData.map(row => {
+              const newRow: DataRow = {};
+              allHeaders.forEach(header => {
+                  newRow[header] = row[header] ?? '';
+              });
+              return newRow;
+          });
+
+          const standardizedNewData = newData.map(row => {
+              const newRow: DataRow = {};
+              allHeaders.forEach(header => {
+                  newRow[header] = row[header] ?? '';
+              });
+              return newRow;
+          });
+          
+          return [...standardizedOldData, ...standardizedNewData];
+        });
 
         toast({
           title: "File Merged Successfully",
-          description: `Added ${newData.length} records from ${fileName}. Total records are now ${mergedData.length}.`,
+          description: `Added ${newData.length} records from ${fileToProcess.name}.`,
         });
 
-        return mergedData;
-    });
-  }, [masterHeaders, toast]);
+        updateProgress(100, 'Completed', `Merged ${newData.length} new records.`);
 
-  const onDrop = useCallback((acceptedFiles: File[]) => {
-    acceptedFiles.forEach((file) => {
-      const ingestionId = Date.now();
-      const newIngestion: FileIngestion = {
-        id: ingestionId,
-        name: file.name,
-        size: `${(file.size / 1024 / 1024).toFixed(2)} MB`,
-        status: 'Processing',
-        timestamp: new Date(),
-        progress: 0,
-      };
-      setIngestions(prev => [newIngestion, ...prev]);
-
-      const updateProgress = (progress: number, status?: IngestionStatus, message?: string) => {
-          setIngestions(prev => prev.map(ing => 
-              ing.id === ingestionId 
-              ? { ...ing, progress, ...(status && {status}), ...(message && {message}) } 
-              : ing
-          ));
-      };
-      
-      updateProgress(25);
-
-      const reader = new FileReader();
-      reader.onload = (event) => {
-        const fileContent = event.target?.result as string;
-        updateProgress(50);
-        
-        try {
-          const newData = parseCSV(fileContent);
-          if (newData.length === 0) {
-            throw new Error('No valid data records found in the file.');
-          }
-          updateProgress(75);
-          handleNewData(newData, file.name);
-          updateProgress(100, 'Completed', `Merged ${newData.length} new records.`);
-        } catch (error: any) {
-          const errorMessage = error.message || 'File processing failed.';
-          updateProgress(100, 'Failed', errorMessage);
-          toast({
-            title: "Processing Failed",
-            description: errorMessage,
-            variant: 'destructive',
-          });
-        }
-      };
-
-      reader.onerror = () => {
-        const errorMessage = "Failed to read the file.";
+      } catch (error: any) {
+        const errorMessage = error.message || 'File processing failed.';
         updateProgress(100, 'Failed', errorMessage);
         toast({
-          title: "Read Error",
+          title: "Processing Failed",
           description: errorMessage,
           variant: 'destructive',
         });
-      };
-      reader.readAsText(file);
-    });
-  }, [toast, handleNewData]); 
+      } finally {
+        setFilesToProcess(prev => prev.slice(1));
+      }
+    };
+
+    reader.onerror = () => {
+      const errorMessage = "Failed to read the file.";
+      updateProgress(100, 'Failed', errorMessage);
+      toast({
+        title: "Read Error",
+        description: errorMessage,
+        variant: 'destructive',
+      });
+      setFilesToProcess(prev => prev.slice(1));
+    };
+
+    reader.readAsText(fileToProcess);
+  }, [filesToProcess, ingestions, masterHeaders, toast]);
+
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({ onDrop, noClick: true });
 
   const getStatusIcon = (status: IngestionStatus) => {
     switch (status) {
-      case 'Processing':
-        return <Icons.processing className="h-4 w-4 text-blue-400 animate-spin" />;
-      case 'Completed':
-        return <Icons.fileCheck className="h-4 w-4 text-green-500" />;
-      case 'Failed':
-        return <Icons.fileX className="h-4 w-4 text-red-500" />;
+      case 'Processing': return <Icons.processing className="h-4 w-4 text-blue-400 animate-spin" />;
+      case 'Completed': return <Icons.fileCheck className="h-4 w-4 text-green-500" />;
+      case 'Failed': return <Icons.fileX className="h-4 w-4 text-red-500" />;
+      case 'Pending': return <Icons.fileCheck className="h-4 w-4 text-gray-400" />;
     }
   };
 
@@ -234,9 +237,9 @@ export function FileIngestionDashboard() {
                                 <TableCell className="text-muted-foreground">{ing.size}</TableCell>
                                 <TableCell className="text-muted-foreground">{ing.timestamp.toLocaleTimeString()}</TableCell>
                             </motion.tr>
-                             {ing.status === 'Processing' && (
+                             {(ing.status === 'Processing') && (
                                 <motion.tr layout>
-                                    <TableCell colSpan={4} className="p-0">
+                                    <TableCell colSpan={4} className="p-0 !border-0">
                                         <Progress value={ing.progress} className="h-0.5" indicatorClassName="bg-blue-400"/>
                                     </TableCell>
                                 </motion.tr>
@@ -279,7 +282,7 @@ export function FileIngestionDashboard() {
                              <motion.tr key={index} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }}>
                                 {masterHeaders.map(header => (
                                     <TableCell key={header} className="text-xs whitespace-nowrap">
-                                        {String(row[header])}
+                                        {String(row[header] ?? '')}
                                     </TableCell>
                                 ))}
                             </motion.tr>
