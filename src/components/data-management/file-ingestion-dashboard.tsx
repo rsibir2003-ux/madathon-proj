@@ -40,14 +40,23 @@ const FileIngestionDashboard: React.FC = () => {
       reader.onload = (event) => {
         try {
           const content = event.target?.result as string;
-          if (file.type.includes('csv')) {
-            const result = Papa.parse<DataRow>(content, { header: true, skipEmptyLines: true });
-            if (result.errors.length > 0) {
-              console.error('CSV Parsing Errors:', result.errors);
-              // Still resolve with data, but log errors
-            }
-            resolve(result.data);
-          } else if (file.type.includes('sheet')) { // xlsx
+          if (file.name.endsWith('.csv')) {
+            Papa.parse(content, {
+              header: true,
+              skipEmptyLines: true,
+              complete: (results) => {
+                if (results.errors.length) {
+                  console.warn("CSV Parsing Errors:", results.errors);
+                  // Optionally reject on errors, but for now we'll proceed with valid data
+                  // reject(new Error(`CSV parsing errors found in ${file.name}`));
+                }
+                resolve(results.data as DataRow[]);
+              },
+              error: (error: any) => {
+                reject(new Error(`Failed to parse CSV: ${error.message}`));
+              }
+            });
+          } else if (file.name.endsWith('.xlsx') || file.name.endsWith('.xls')) {
             const workbook = XLSX.read(content, { type: 'binary' });
             const sheetName = workbook.SheetNames[0];
             const sheet = workbook.Sheets[sheetName];
@@ -62,7 +71,7 @@ const FileIngestionDashboard: React.FC = () => {
       };
       reader.onerror = (error) => reject(error);
 
-      if (file.type.includes('sheet')) {
+       if (file.name.endsWith('.xlsx') || file.name.endsWith('.xls')) {
         reader.readAsBinaryString(file);
       } else {
         reader.readAsText(file);
@@ -294,3 +303,5 @@ const FileIngestionDashboard: React.FC = () => {
 };
 
 export default FileIngestionDashboard;
+
+    
