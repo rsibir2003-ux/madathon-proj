@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useCallback, useEffect, Fragment, useMemo } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { useDropzone } from 'react-dropzone';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -103,6 +103,19 @@ export function FileIngestionDashboard() {
   const [filesToProcess, setFilesToProcess] = useState<File[]>([]);
   const { toast } = useToast();
   
+  const onDrop = useCallback((acceptedFiles: File[]) => {
+    setFilesToProcess(prev => [...prev, ...acceptedFiles]);
+    const newIngestions: FileIngestion[] = acceptedFiles.map(file => ({
+      id: Date.now() + Math.random(),
+      name: file.name,
+      size: `${(file.size / 1024 / 1024).toFixed(2)} MB`,
+      status: 'Pending',
+      timestamp: new Date(),
+      progress: 0,
+    }));
+    setIngestions(prev => [...newIngestions, ...prev]);
+  }, []);
+
   const { getRootProps, getInputProps, isDragActive } = useDropzone({ onDrop, noClick: true });
 
   const handleNewData = useCallback((newData: DataRow[]) => {
@@ -181,20 +194,6 @@ export function FileIngestionDashboard() {
 
     reader.readAsText(fileToProcess);
   }, [filesToProcess, ingestions, handleNewData, toast]);
-
-
-  const onDrop = useCallback((acceptedFiles: File[]) => {
-    setFilesToProcess(prev => [...prev, ...acceptedFiles]);
-    const newIngestions: FileIngestion[] = acceptedFiles.map(file => ({
-      id: Date.now() + Math.random(),
-      name: file.name,
-      size: `${(file.size / 1024 / 1024).toFixed(2)} MB`,
-      status: 'Pending',
-      timestamp: new Date(),
-      progress: 0,
-    }));
-    setIngestions(prev => [...newIngestions, ...prev]);
-  }, []);
 
   const getStatusIcon = (status: IngestionStatus) => {
     switch (status) {
@@ -276,21 +275,15 @@ export function FileIngestionDashboard() {
                      <TableBody>
                         <AnimatePresence>
                         {ingestions.slice(0,5).map((ing) => (
-                            <Fragment key={ing.id}>
-                             <motion.tr layout initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
+                             <motion.tr key={ing.id} layout initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="relative">
                                 <TableCell>{getStatusIcon(ing.status)}</TableCell>
                                 <TableCell className="font-medium">{ing.name}</TableCell>
                                 <TableCell className="text-muted-foreground">{ing.size}</TableCell>
                                 <TableCell className="text-muted-foreground">{ing.timestamp.toLocaleTimeString()}</TableCell>
+                                {(ing.status === 'Processing') && (
+                                    <Progress value={ing.progress} className="absolute bottom-0 left-0 right-0 h-0.5" indicatorClassName="bg-blue-400"/>
+                                )}
                             </motion.tr>
-                             {(ing.status === 'Processing') && (
-                                <motion.tr layout>
-                                    <TableCell colSpan={4} className="p-0 !border-0">
-                                        <Progress value={ing.progress} className="h-0.5" indicatorClassName="bg-blue-400"/>
-                                    </TableCell>
-                                </motion.tr>
-                            )}
-                            </Fragment>
                         ))}
                          </AnimatePresence>
                     </TableBody>
