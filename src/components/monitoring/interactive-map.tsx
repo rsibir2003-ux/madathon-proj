@@ -12,6 +12,10 @@ import { Loader2, Lightbulb, X } from "lucide-react";
 import type { SupportRealTimeDecisionsOutput } from "@/ai/flows/support-real-time-decisions";
 import { Separator } from "../ui/separator";
 import 'leaflet/dist/leaflet.css';
+import 'leaflet.markercluster/dist/MarkerCluster.css';
+import 'leaflet.markercluster/dist/MarkerCluster.Default.css';
+import L from 'leaflet';
+import 'leaflet.markercluster';
 
 type Event = {
     vesselId: string;
@@ -32,23 +36,31 @@ type InteractiveMapProps = {
 };
 
 const getMarkerIcon = (status: string) => {
-    let bgColor = 'bg-gray-500';
-    if (status === 'Violation') bgColor = 'bg-red-600';
-    if (status === 'Warning') bgColor = 'bg-yellow-500';
-    if (status === 'Clear') bgColor = 'bg-green-600';
-
+    let color = 'var(--primary)';
+    if (status === 'Violation') color = 'var(--destructive)';
+    if (status === 'Warning') color = 'var(--accent)';
+    
     const iconMarkup = renderToStaticMarkup(
-        <div className={`relative flex items-center justify-center w-6 h-6 rounded-full ${bgColor} border-2 border-white shadow-md animate-pulse`}>
-         <div className="w-2 h-2 bg-white rounded-full"></div>
+        <div 
+            className="relative flex items-center justify-center w-4 h-4 rounded-full border-2 border-white/80 shadow-lg"
+            style={{ 
+                backgroundColor: color,
+                boxShadow: `0 0 8px 2px ${color}50`
+            }}
+        >
+            <div 
+                className="animate-pulse absolute w-full h-full rounded-full"
+                style={{ backgroundColor: color, opacity: 0.5 }}
+            ></div>
         </div>
-      );
+    );
       
-      return divIcon({
+    return divIcon({
         html: iconMarkup,
         className: 'bg-transparent border-0',
-        iconSize: [24, 24],
-        iconAnchor: [12, 12],
-      });
+        iconSize: [16, 16],
+        iconAnchor: [8, 8],
+    });
 };
 
 const getBadgeVariant = (status: string): "destructive" | "warning" | "success" | "default" | "secondary" | "outline" | null | undefined => {
@@ -64,7 +76,7 @@ const MapUpdater = ({ events }: { events: Event[] }) => {
         if (events.length > 0) {
             const bounds = events.map(e => [e.latitude, e.longitude] as LatLngExpression);
             if (bounds.length > 0) {
-                map.fitBounds(bounds, { padding: [50, 50] });
+                map.fitBounds(bounds, { padding: [50, 50], maxZoom: 10 });
             }
         }
     }, [events, map]);
@@ -75,6 +87,51 @@ const InteractiveMapContent = ({ events }: InteractiveMapProps) => {
     const [selectedEvent, setSelectedEvent] = useState<Event | null>(null);
     const [isAnalysisLoading, setIsAnalysisLoading] = useState(false);
     const [analysisResult, setAnalysisResult] = useState<SupportRealTimeDecisionsOutput | null>(null);
+    const map = useMap();
+
+    const markers = L.markerClusterGroup({
+        chunkedLoading: true,
+        maxClusterRadius: 60,
+        iconCreateFunction: function (cluster) {
+            const childCount = cluster.getChildCount();
+            let c = ' marker-cluster-';
+            if (childCount < 10) {
+                c += 'small';
+            } else if (childCount < 100) {
+                c += 'medium';
+            } else {
+                c += 'large';
+            }
+            return new L.DivIcon({ html: '<div><span>' + childCount + '</span></div>', className: 'marker-cluster' + c, iconSize: new L.Point(40, 40) });
+        }
+    });
+
+    useEffect(() => {
+        markers.clearLayers();
+        events.forEach(event => {
+            const marker = L.marker([event.latitude, event.longitude], { icon: getMarkerIcon(event.alertStatus) });
+            marker.bindPopup(`
+                <div class="space-y-2 text-sm text-foreground">
+                    <div class="font-bold text-base">${event.vesselName}</div>
+                    <div><span class="font-semibold">Vessel ID:</span> ${event.vesselId} (${event.vesselFlag})</div>
+                    <div><span class="font-semibold">Activity:</span> ${event.activity}</div>
+                    <div><span class="font-semibold">Status:</span> <span class="px-2 py-0.5 rounded-full text-xs font-semibold" style="background-color: ${event.alertStatus === 'Violation' ? 'var(--destructive-foreground)' : 'var(--secondary)'}; color: ${event.alertStatus === 'Violation' ? 'var(--destructive)' : 'var(--secondary-foreground)'}">${event.alertStatus}</span></div>
+                    ${event.alertReason ? `<div class="text-yellow-400"><span class="font-semibold">Reason:</span> ${event.alertReason}</div>` : ''}
+                    <button class="w-full text-center p-2 rounded-md bg-primary text-primary-foreground hover:bg-primary/90" onclick="document.getElementById('ai-analyze-btn-${event.vesselId}').click()">Request AI Mission Support</button>
+                </div>
+            `);
+             markers.addLayer(marker);
+        });
+        map.addLayer(markers);
+
+        return () => {
+             if (map.hasLayer(markers)) {
+                map.removeLayer(markers);
+            }
+        };
+
+    }, [events, map]);
+
 
     const handleAnalyze = async (event: Event) => {
         setIsAnalysisLoading(true);
@@ -101,20 +158,13 @@ const InteractiveMapContent = ({ events }: InteractiveMapProps) => {
     
     return (
         <>
-            {events.map((event) => (
-            <Marker key={event.vesselId} position={[event.latitude, event.longitude]} icon={getMarkerIcon(event.alertStatus)}>
-                <Popup>
-                    <div className="space-y-2 text-sm">
-                        <div className="font-bold text-base">{event.vesselName}</div>
-                        <div><span className="font-semibold">Vessel ID:</span> {event.vesselId} ({event.vesselFlag})</div>
-                        <div><span className="font-semibold">Activity:</span> {event.activity}</div>
-                        <div><span className="font-semibold">Status:</span> <Badge variant={getBadgeVariant(event.alertStatus)}>{event.alertStatus}</Badge></div>
-                        {event.alertReason && <div className='text-yellow-400'><span className="font-semibold">Reason:</span> {event.alertReason}</div>}
-                        <Button size="sm" className="w-full" onClick={() => handleAnalyze(event)}>Request AI Decision Support</Button>
-                    </div>
-                </Popup>
-            </Marker>
-            ))}
+            {/* Hidden buttons to be triggered from Leaflet popups */}
+            <div style={{ display: 'none' }}>
+                {events.map(event => (
+                    <button key={event.vesselId} id={`ai-analyze-btn-${event.vesselId}`} onClick={() => handleAnalyze(event)} />
+                ))}
+            </div>
+            
             <MapUpdater events={events} />
             <Dialog open={!!selectedEvent} onOpenChange={(isOpen) => !isOpen && handleCloseDialog()}>
                 <DialogContent className="sm:max-w-[500px]">
