@@ -1,28 +1,61 @@
 
 'use client';
 import { useState, useEffect } from 'react';
+import dynamic from 'next/dynamic';
 import axios from 'axios';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { KpiCard } from "@/components/kpi-card";
-import { InteractiveMap } from "@/components/monitoring/interactive-map";
 import { motion } from 'framer-motion';
 import { Badge } from '@/components/ui/badge';
 import { AlertCircle, CheckCircle, Fish, Siren, Waves, Zap, Loader2, Info } from 'lucide-react';
 import { DashboardShell } from '@/components/dashboard-shell';
-import { RecentEventsTable } from '@/components/dashboard/recent-events-table';
 import { fallbackVesselData } from '@/lib/data';
+import { RecentEventsTable } from '@/components/dashboard/recent-events-table';
+
+const InteractiveMap = dynamic(() => import('@/components/monitoring/interactive-map').then(mod => mod.InteractiveMap), {
+  ssr: false,
+  loading: () => <div className="flex items-center justify-center h-full"><Loader2 className="h-8 w-8 animate-spin" /><span className="ml-2">Loading Map...</span></div>
+});
+
 
 type EcosystemStatus = 'Clear' | 'Warning' | 'Detected';
 type NetworkStatus = 'Operational' | 'Degraded' | 'Offline';
+type AlertStatus = 'Clear' | 'Warning' | 'Violation';
 
-const getAISAlertStatus = (vessel: any) => {
-    // Basic heuristics for alerts. This would be much more complex in a real system.
-    if (vessel.sog > 15) return { status: 'Warning', reason: 'High speed in potential fishing zone' };
-    if (vessel.nav_status_code === 1) return { status: 'Warning', reason: 'Anchored in shipping lane' };
+type VesselEvent = {
+    vesselId: string;
+    latitude: number;
+    longitude: number;
+    timestamp: string;
+    vesselName: string;
+    vesselFlag: string;
+    activity: string;
+    speciesCaught: string | null;
+    catchWeightKg: number;
+    alertStatus: AlertStatus;
+    alertReason?: string;
+};
+
+
+const getAISAlertStatus = (vessel: any): { status: AlertStatus; reason?: string } => {
+    // Advanced heuristics for alerts
+    const speed = parseFloat(vessel.SPEED) || 0;
+    const navStatus = vessel.NAV_STATUS || '';
+    const name = vessel.NAME || 'N/A';
+
+    if (navStatus.toLowerCase().includes('fishing') && speed > 5) {
+        return { status: 'Violation', reason: 'High-speed trawling detected' };
+    }
+    if (speed > 25) {
+        return { status: 'Warning', reason: `Unusually high speed (${speed} knots) for vessel type` };
+    }
+    if (vessel.NAV_STATUS_CODE === 1 && name.toLowerCase().includes('cargo')) {
+        return { status: 'Warning', reason: 'Large cargo vessel anchored in unusual location' };
+    }
     return { status: 'Clear', reason: undefined };
-}
+};
 
-const formatVesselData = (vessels: any[]) => {
+const formatVesselData = (vessels: any[]): VesselEvent[] => {
     if (!Array.isArray(vessels)) return [];
     return vessels.map((v: any) => {
         const {status, reason} = getAISAlertStatus(v);
@@ -43,7 +76,7 @@ const formatVesselData = (vessels: any[]) => {
 };
 
 export default function MonitoringPage() {
-    const [vessels, setVessels] = useState<any[]>([]);
+    const [vessels, setVessels] = useState<VesselEvent[]>([]);
     const [loading, setLoading] = useState(true);
 
     const [algalBloomStatus, setAlgalBloomStatus] = useState<EcosystemStatus>('Clear');
@@ -132,9 +165,9 @@ export default function MonitoringPage() {
                     <motion.div custom={4} initial="hidden" animate="visible" variants={cardVariants} className="flex-grow min-h-[400px] lg:min-h-0">
                          <Card className="h-full">
                             <CardHeader>
-                                <CardTitle>Live AIS Vessel Monitoring</CardTitle>
+                                <CardTitle>Live Mission Control</CardTitle>
                                 <CardDescription>
-                                    Real-time vessel tracking in the Arabian Sea off the Kerala coast.
+                                    Real-time vessel tracking and anomaly detection in the Arabian Sea.
                                 </CardDescription>
                             </CardHeader>
                             <CardContent className="h-[calc(100%-4rem)]">
@@ -146,8 +179,8 @@ export default function MonitoringPage() {
                     <motion.div custom={5} initial="hidden" animate="visible" variants={cardVariants}>
                         <Card>
                             <CardHeader>
-                                <CardTitle>Recent Vessel Activity</CardTitle>
-                                <CardDescription>Summary of the most recently updated vessel positions.</CardDescription>
+                                <CardTitle>Recent Activity Log</CardTitle>
+                                <CardDescription>Summary of the most recently updated vessel positions and alerts.</CardDescription>
                             </CardHeader>
                             <CardContent>
                                <RecentEventsTable events={vessels.slice(0, 5)} />
@@ -162,10 +195,10 @@ export default function MonitoringPage() {
                         <KpiCard title="Vessels Tracked" value={String(vessels.length)} change="" changeType="neutral" />
                     </motion.div>
                      <motion.div custom={1} initial="hidden" animate="visible" variants={cardVariants}>
-                        <KpiCard title="Active Warnings" value={String(warningCount)} change="" changeType="neutral" />
+                        <KpiCard title="Active Warnings" value={String(warningCount)} change={`+${warningCount > 0 ? 1 : 0}`} changeType="increase" />
                     </motion.div>
                      <motion.div custom={2} initial="hidden" animate="visible" variants={cardVariants}>
-                        <KpiCard title="Potential Violations" value={String(violationCount)} change="" changeType="neutral" />
+                        <KpiCard title="Potential Violations" value={String(violationCount)} change={`+${violationCount > 0 ? 1 : 0}`} changeType="increase" />
                     </motion.div>
                      <motion.div custom={7} initial="hidden" animate="visible" variants={cardVariants}>
                         <Card>
