@@ -125,80 +125,58 @@ export default function MonitoringPage() {
     };
 
     return (
-        <div className="app">
-            <header>
-                <div className="brand">
-                    <div className="logo">AI</div>
-                    <div>
-                        <h1>AquaInsight — Real-Time Command Center</h1>
-                        <div style={{ fontSize: '12px', color: '#93bfe0' }}>Live simulation • Government-grade UI • Auto-updating activity & ecosystem feeds</div>
-                    </div>
-                </div>
-                <div className="controls">
-                    <label style={{ fontSize: '12px', color: '#9fd8ff' }}>Refresh:</label>
-                    <Select value={String(refreshInterval/1000)} onValueChange={(val) => setRefreshInterval(Number(val) * 1000)}>
-                         <SelectTrigger className="w-[80px] h-8 bg-transparent border-white/10" />
-                         <SelectContent>
-                            <SelectItem value="5">5s</SelectItem>
-                            <SelectItem value="10">10s</SelectItem>
-                            <SelectItem value="20">20s</SelectItem>
-                            <SelectItem value="60">60s</SelectItem>
-                         </SelectContent>
-                    </Select>
-                    <Button variant="ghost" onClick={() => setIsPaused(!isPaused)} className="h-8">{isPaused ? 'Resume' : 'Pause'}</Button>
-                    <Button variant="ghost" onClick={handleExport} className="h-8">Export PDF</Button>
-                </div>
-            </header>
+        <DashboardShell>
+            <div className="app-content">
+                <motion.div initial={{opacity: 0}} animate={{opacity: 1}} transition={{duration: 1}} className="main-map card" style={{ padding: 0 }}>
+                    <InteractiveMap vessels={vessels} />
+                </motion.div>
 
-            <motion.div initial={{opacity: 0}} animate={{opacity: 1}} transition={{duration: 1}} className="main-map card" style={{ padding: 0 }}>
-                <InteractiveMap vessels={vessels} />
-            </motion.div>
-
-            <aside className="side">
-                <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                    <div className="section-title">Recent Activity Log</div>
-                    <div className="activity-log">
-                        <div id="feed" className="feed">
-                            {feed.map((item, i) => <div key={i} className="feed-item">{item}</div>)}
-                        </div>
-                        <div style={{ marginTop: '8px' }} className="stat-row">
-                            <div className="stat"><strong>{vessels.length}</strong>Vessels Tracked</div>
-                            <div className="stat"><strong>{warningsCount}</strong>Active Warnings</div>
+                <aside className="side">
+                    <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                        <div className="section-title">Recent Activity Log</div>
+                        <div className="activity-log">
+                            <div id="feed" className="feed">
+                                {feed.map((item, i) => <div key={i} className="feed-item">{item}</div>)}
+                            </div>
+                            <div style={{ marginTop: '8px' }} className="stat-row">
+                                <div className="stat"><strong>{vessels.length}</strong>Vessels Tracked</div>
+                                <div className="stat"><strong>{warningsCount}</strong>Active Warnings</div>
+                            </div>
                         </div>
                     </div>
-                </div>
-                <div className="card">
-                    <div className="section-title">Live Ecosystem Status</div>
-                    <div className="ecos-row">
-                        <div style={{ padding: '10px' }}>
-                            <div style={{ fontSize: '13px', color: '#9fd8ff', marginBottom: '6px' }}>Algal Bloom</div>
-                            <div style={{ color: algaeStatus.color }}>{algaeStatus.text}</div>
+                    <div className="card">
+                        <div className="section-title">Live Ecosystem Status</div>
+                        <div className="ecos-row">
+                            <div style={{ padding: '10px' }}>
+                                <div style={{ fontSize: '13px', color: '#9fd8ff', marginBottom: '6px' }}>Algal Bloom</div>
+                                <div style={{ color: algaeStatus.color }}>{algaeStatus.text}</div>
+                            </div>
+                            <div style={{ padding: '10px' }}>
+                                <div style={{ fontSize: '13px', color: '#9fd8ff', marginBottom: '6px' }}>Invasive Species</div>
+                                <div style={{ color: invasiveStatus.color }}>{invasiveStatus.text}</div>
+                            </div>
                         </div>
-                        <div style={{ padding: '10px' }}>
-                            <div style={{ fontSize: '13px', color: '#9fd8ff', marginBottom: '6px' }}>Invasive Species</div>
-                            <div style={{ color: invasiveStatus.color }}>{invasiveStatus.text}</div>
+                        <div style={{ height: '10px' }}></div>
+                        <div style={{ display: 'flex', gap: '8px', alignItems: 'center', justifyContent: 'space-between' }}>
+                            <div className="section-title">Sensor Network</div>
+                            <div style={{ fontSize: '13px', color: '#9fd8ff' }}>Operational</div>
+                        </div>
+                        <div style={{ marginTop: '8px', display: 'flex', gap: '8px' }}>
+                            <div className="stat" style={{ flex: 1 }}><strong>{buoyCount}</strong> Buoys Online</div>
+                            <div className="stat" style={{ flex: 1 }}><strong>{coverage}%</strong> Coverage</div>
                         </div>
                     </div>
-                    <div style={{ height: '10px' }}></div>
-                    <div style={{ display: 'flex', gap: '8px', alignItems: 'center', justifyContent: 'space-between' }}>
-                        <div className="section-title">Sensor Network</div>
-                        <div style={{ fontSize: '13px', color: '#9fd8ff' }}>Operational</div>
+                    <div className="card">
+                        <div className="section-title">Live Ticker</div>
+                        <div className="ticker"><div className="ticker-inner">{ticker}</div></div>
+                        <div style={{ height: '8px' }}></div>
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                            <div className="legend"><div className="dot green"></div>Clear <div style={{ width: '8px' }}></div><div className="dot yellow"></div>Watch <div style={{ width: '8px' }}></div><div className="dot red"></div>Alert</div>
+                            <div className="footer-note">Gov Command Mock • Simulated Live Data</div>
+                        </div>
                     </div>
-                    <div style={{ marginTop: '8px', display: 'flex', gap: '8px' }}>
-                        <div className="stat" style={{ flex: 1 }}><strong>{buoyCount}</strong> Buoys Online</div>
-                        <div className="stat" style={{ flex: 1 }}><strong>{coverage}%</strong> Coverage</div>
-                    </div>
-                </div>
-                <div className="card">
-                    <div className="section-title">Live Ticker</div>
-                    <div className="ticker"><div className="ticker-inner">{ticker}</div></div>
-                    <div style={{ height: '8px' }}></div>
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                        <div className="legend"><div className="dot green"></div>Clear <div style={{ width: '8px' }}></div><div className="dot yellow"></div>Watch <div style={{ width: '8px' }}></div><div className="dot red"></div>Alert</div>
-                        <div className="footer-note">Gov Command Mock • Simulated Live Data</div>
-                    </div>
-                </div>
-            </aside>
-        </div>
+                </aside>
+            </div>
+        </DashboardShell>
     );
 }
