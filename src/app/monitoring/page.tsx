@@ -2,246 +2,190 @@
 'use client';
 import { useState, useEffect } from 'react';
 import dynamic from 'next/dynamic';
-import axios from 'axios';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { KpiCard } from "@/components/kpi-card";
-import { motion } from 'framer-motion';
-import { Badge } from '@/components/ui/badge';
-import { AlertCircle, CheckCircle, Fish, Siren, Waves, Zap, Loader2, Info } from 'lucide-react';
-import { DashboardShell } from '@/components/dashboard-shell';
-import { fallbackVesselData } from '@/lib/data';
-import { RecentEventsTable } from '@/components/dashboard/recent-events-table';
 
 const InteractiveMap = dynamic(() => import('@/components/monitoring/interactive-map').then(mod => mod.InteractiveMap), {
   ssr: false,
-  loading: () => <div className="flex items-center justify-center h-full"><Loader2 className="h-8 w-8 animate-spin" /><span className="ml-2">Loading Map...</span></div>
+  loading: () => <div className="flex items-center justify-center h-full"><div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" /></div>
 });
 
-
-type EcosystemStatus = 'Clear' | 'Warning' | 'Detected';
-type NetworkStatus = 'Operational' | 'Degraded' | 'Offline';
-type AlertStatus = 'Clear' | 'Warning' | 'Violation';
-
-type VesselEvent = {
-    vesselId: string;
-    latitude: number;
-    longitude: number;
-    timestamp: string;
-    vesselName: string;
-    vesselFlag: string;
-    activity: string;
-    speciesCaught: string | null;
-    catchWeightKg: number;
-    alertStatus: AlertStatus;
-    alertReason?: string;
-};
-
-
-const getAISAlertStatus = (vessel: any): { status: AlertStatus; reason?: string } => {
-    // Advanced heuristics for alerts
-    const speed = parseFloat(vessel.SPEED) || 0;
-    const navStatus = vessel.NAV_STATUS || '';
-    const name = vessel.NAME || 'N/A';
-
-    if (navStatus.toLowerCase().includes('fishing') && speed > 5) {
-        return { status: 'Violation', reason: 'High-speed trawling detected' };
-    }
-    if (speed > 25) {
-        return { status: 'Warning', reason: `Unusually high speed (${speed} knots) for vessel type` };
-    }
-    if (vessel.NAV_STATUS_CODE === 1 && name.toLowerCase().includes('cargo')) {
-        return { status: 'Warning', reason: 'Large cargo vessel anchored in unusual location' };
-    }
-    return { status: 'Clear', reason: undefined };
-};
-
-const formatVesselData = (vessels: any[]): VesselEvent[] => {
-    if (!Array.isArray(vessels)) return [];
-    return vessels.map((v: any) => {
-        const {status, reason} = getAISAlertStatus(v);
-        return {
-            vesselId: v.MMSI,
-            latitude: v.LAT,
-            longitude: v.LON,
-            timestamp: new Date(v.TIMESTAMP).toISOString(),
-            vesselName: v.NAME || 'N/A',
-            vesselFlag: v.FLAG,
-            activity: v.NAV_STATUS || 'Under way',
-            speciesCaught: null,
-            catchWeightKg: 0,
-            alertStatus: status,
-            alertReason: reason,
-        };
-    });
-};
-
 export default function MonitoringPage() {
-    const [vessels, setVessels] = useState<VesselEvent[]>([]);
-    const [loading, setLoading] = useState(true);
+    const [vessels, setVessels] = useState([]);
+    const [feed, setFeed] = useState([]);
+    const [counts, setCounts] = useState({ vessels: 0, warnings: 0 });
+    const [ecosystem, setEcosystem] = useState({ algae: 'Clear', invasive: 'Clear', buoys: 0, coverage: 0 });
+    const [simulationState, setSimulationState] = useState({ running: true, refresh: 10000 });
+    const [ticker, setTicker] = useState('');
 
-    const [algalBloomStatus, setAlgalBloomStatus] = useState<EcosystemStatus>('Clear');
-    const [invasiveSpeciesStatus, setInvasiveSpeciesStatus] = useState<EcosystemStatus>('Clear');
-    const [sensorNetworkStatus, setSensorNetworkStatus] = useState<NetworkStatus>('Operational');
+    function rand(min, max) { return Math.random() * (max - min) + min; }
+    function randInt(min, max) { return Math.floor(rand(min, max + 1)); }
 
+    function pushFeed(text, level = 'info') {
+        const time = new Date().toLocaleTimeString();
+        setFeed(prev => [`[${time}] ${text}`, ...prev.slice(0, 199)]);
+        setTicker(prev => `${time} - ${text}    |    ${prev}`.slice(0, 2000));
+    }
+    
+    useEffect(() => {
+        function seedVessels() {
+            let seededVessels = [];
+            for (let i = 0; i < 1200; i++) {
+                const lat = rand(5, 25);
+                const lng = rand(65, 95);
+                const typ = ['cargo', 'tanker', 'fishing', 'research', 'patrol'][randInt(0, 4)];
+                seededVessels.push({ id: 'V' + (100000 + i), name: `Vessel-${i}`, lat, lng, typ, speed: rand(0, 18), heading: randInt(0, 359), status: 'clear', trail: [] });
+            }
+            setVessels(seededVessels);
+        }
+
+        seedVessels();
+        pushFeed('✅ System initialized. Simulated vessel grid loaded.');
+        pushFeed('🔒 Data integrity: simulated blockchain ledger active.');
+        for(let i=0;i<6;i++) pushFeed(['✅ MSC Chennai cleared customs','⚠️ Matsya Ganga approaching protected zone','🛰️ Satellite feed connected','🌱 Buoy network 95% online'][i%4]);
+    }, []);
 
     useEffect(() => {
-        const fetchVesselData = async () => {
-            setLoading(true);
-            try {
-                const response = await axios.get('/api/vessels');
-                
-                if (response.data && response.data.AIS && Array.isArray(response.data.AIS) && response.data.AIS.length > 0) {
-                    setVessels(formatVesselData(response.data.AIS));
+        const stepSimulation = () => {
+            setVessels(currentVessels => currentVessels.map(v => {
+                let newStatus = v.status;
+                if (Math.random() < 0.0008) {
+                    newStatus = 'alert';
+                    pushFeed(`🚨 ${v.name} (${v.id}) reported suspicious behavior near protected zone.`);
+                } else if (Math.random() < 0.002) {
+                    newStatus = 'watch';
+                    pushFeed(`⚠️ ${v.name} (${v.id}) under watch for unusual movement.`);
                 } else {
-                    // If live feed is empty, use the realistic fallback data.
-                    setVessels(formatVesselData(fallbackVesselData));
+                    newStatus = 'clear';
                 }
-            } catch (err) {
-                console.error("Failed to fetch vessel data, using fallback:", err);
-                // If the API call fails, use the realistic fallback data.
-                setVessels(formatVesselData(fallbackVesselData));
-            } finally {
-                setLoading(false);
-            }
+
+                const newHeading = v.heading + (Math.random() - 0.5) * 12;
+                const dist = v.speed / 800;
+                let newLat = v.lat + Math.cos(newHeading * Math.PI / 180) * dist;
+                let newLng = v.lng + Math.sin(newHeading * Math.PI / 180) * dist;
+
+                if (newLat > 28) newLat = 5; if (newLat < 2) newLat = 28;
+                if (newLng > 95) newLng = 65; if (newLng < 65) newLng = 95;
+
+                const newTrail = [...v.trail, [newLat, newLng]].slice(-8);
+
+                return { ...v, lat: newLat, lng: newLng, heading: newHeading, status: newStatus, trail: newTrail };
+            }));
+
+            if (Math.random() < 0.08) pushFeed(`🛰️ Satellite detected algal bloom expansion ~${randInt(5, 80)} km²`);
+            if (Math.random() < 0.03) pushFeed(`🌱 Sensor buoy ${randInt(1000, 2000)} reports microplastic spike`);
+            if (Math.random() < 0.02) pushFeed(`🌊 Cyclone track updated — expected landfall in ${randInt(24, 96)} hrs`);
+            
+            setEcosystem(prev => {
+                const states = ['Clear', 'Watch', 'Active'];
+                const algae = Math.random() < 0.92 ? states[0] : Math.random() < 0.6 ? states[1] : states[2];
+                const invasive = Math.random() < 0.98 ? 'Clear' : 'Watch';
+                return {
+                    algae,
+                    invasive,
+                    buoys: Math.floor(800 + Math.random() * 500),
+                    coverage: Math.floor(70 + Math.random() * 30),
+                };
+            });
         };
-
-        fetchVesselData();
-        const interval = setInterval(fetchVesselData, 120000); // Refresh every 2 minutes
-
-        const ecosystemInterval = setInterval(() => {
-            setAlgalBloomStatus(Math.random() < 0.1 ? 'Warning' : 'Clear');
-            setInvasiveSpeciesStatus(Math.random() < 0.2 ? 'Detected' : 'Clear');
-            const networkRand = Math.random();
-            setSensorNetworkStatus(networkRand < 0.05 ? 'Offline' : networkRand < 0.15 ? 'Degraded' : 'Operational');
-        }, 7000); // Update ecosystem status every 7 seconds
-
-
-        return () => {
-            clearInterval(interval);
-            clearInterval(ecosystemInterval);
+        
+        if (simulationState.running) {
+            const intervalId = setInterval(stepSimulation, simulationState.refresh);
+            return () => clearInterval(intervalId);
         }
-    }, []);
-    
-    const getEcosystemBadge = (status: EcosystemStatus): { variant: 'success' | 'warning' | 'destructive', icon: React.ReactNode } => {
-        switch (status) {
-            case 'Warning': return { variant: 'warning', icon: <AlertCircle className="w-3.5 h-3.5" /> };
-            case 'Detected': return { variant: 'destructive', icon: <Siren className="w-3.5 h-3.5" /> };
-            case 'Clear':
-            default: return { variant: 'success', icon: <CheckCircle className="w-3.5 h-3.5" /> };
-        }
-    }
-    
-    const getNetworkBadge = (status: NetworkStatus): { variant: 'success' | 'warning' | 'destructive', icon: React.ReactNode } => {
-        switch (status) {
-            case 'Degraded': return { variant: 'warning', icon: <AlertCircle className="w-3.5 h-3.5" /> };
-            case 'Offline': return { variant: 'destructive', icon: <Zap className="w-3.5 h-3.5" /> };
-            case 'Operational':
-            default: return { variant: 'success', icon: <CheckCircle className="w-3.5 h-3.5" /> };
-        }
-    }
+    }, [simulationState]);
 
+    useEffect(() => {
+      setCounts({
+        vessels: vessels.length,
+        warnings: vessels.filter(v => v.status !== 'clear').length
+      });
+    }, [vessels]);
 
-    const cardVariants = {
-        hidden: { opacity: 0, y: 20 },
-        visible: (i: number) => ({
-            opacity: 1,
-            y: 0,
-            transition: {
-                delay: i * 0.1,
-                duration: 0.5,
-                ease: "easeOut"
-            }
-        })
+    const handleRefreshChange = (e) => {
+        setSimulationState(s => ({ ...s, refresh: parseInt(e.target.value) * 1000 }));
     };
-    
-    const violationCount = vessels.filter(v => v.alertStatus === 'Violation').length;
-    const warningCount = vessels.filter(v => v.alertStatus === 'Warning').length;
+
+    const handlePauseToggle = () => {
+        setSimulationState(s => ({ ...s, running: !s.running }));
+    };
 
     return (
-        <DashboardShell>
-            <div className="grid grid-cols-12 gap-6 h-full">
-                {/* Center Column */}
-                <div className="col-span-12 lg:col-span-8 flex flex-col space-y-6">
-                    <motion.div custom={4} initial="hidden" animate="visible" variants={cardVariants} className="flex-grow min-h-[400px] lg:min-h-0">
-                         <Card className="h-full">
-                            <CardHeader>
-                                <CardTitle>Live Mission Control</CardTitle>
-                                <CardDescription>
-                                    Real-time vessel tracking and anomaly detection in the Arabian Sea.
-                                </CardDescription>
-                            </CardHeader>
-                            <CardContent className="h-[calc(100%-4rem)]">
-                                {loading && <div className="flex items-center justify-center h-full"><Loader2 className="h-8 w-8 animate-spin" /><span className="ml-2">Connecting to live feed...</span></div>}
-                                {!loading && <InteractiveMap events={vessels} />}
-                            </CardContent>
-                        </Card>
-                    </motion.div>
-                    <motion.div custom={5} initial="hidden" animate="visible" variants={cardVariants}>
-                        <Card>
-                            <CardHeader>
-                                <CardTitle>Recent Activity Log</CardTitle>
-                                <CardDescription>Summary of the most recently updated vessel positions and alerts.</CardDescription>
-                            </CardHeader>
-                            <CardContent>
-                               <RecentEventsTable events={vessels.slice(0, 5)} />
-                            </CardContent>
-                        </Card>
-                    </motion.div>
+        <>
+            <style jsx global>{`@import url('./monitoring.css');`}</style>
+            <div id="app" className="app">
+                <header>
+                    <div className="brand">
+                        <div className="logo">AI</div>
+                        <div>
+                            <h1>AquaInsight — Real-Time Command Center</h1>
+                            <div style={{ fontSize: '12px', color: '#93bfe0' }}>Live simulation • Government-grade UI • Auto-updating activity & ecosystem feeds</div>
+                        </div>
+                    </div>
+                    <div className="controls">
+                        <label style={{ fontSize: '12px', color: '#9fd8ff' }}>Refresh:</label>
+                        <select id="refreshSelect" value={simulationState.refresh / 1000} onChange={handleRefreshChange} className="bg-transparent border border-white/10 rounded-md p-1">
+                            <option value="5">5s</option>
+                            <option value="10">10s</option>
+                            <option value="20">20s</option>
+                            <option value="60">60s</option>
+                        </select>
+                        <button id="pauseBtn" onClick={handlePauseToggle}>{simulationState.running ? 'Pause' : 'Resume'}</button>
+                        <button id="exportPdf" onClick={() => alert('PDF export simulated.')}>Export PDF</button>
+                    </div>
+                </header>
+
+                <div className="main-map card" style={{ padding: 0 }}>
+                    <InteractiveMap vessels={vessels} />
                 </div>
 
-                {/* Right Column */}
-                <div className="col-span-12 lg:col-span-4 space-y-6">
-                     <motion.div custom={0} initial="hidden" animate="visible" variants={cardVariants}>
-                        <KpiCard title="Vessels Tracked" value={String(vessels.length)} change="" changeType="neutral" />
-                    </motion.div>
-                     <motion.div custom={1} initial="hidden" animate="visible" variants={cardVariants}>
-                        <KpiCard title="Active Warnings" value={String(warningCount)} change={`+${warningCount > 0 ? 1 : 0}`} changeType="increase" />
-                    </motion.div>
-                     <motion.div custom={2} initial="hidden" animate="visible" variants={cardVariants}>
-                        <KpiCard title="Potential Violations" value={String(violationCount)} change={`+${violationCount > 0 ? 1 : 0}`} changeType="increase" />
-                    </motion.div>
-                     <motion.div custom={7} initial="hidden" animate="visible" variants={cardVariants}>
-                        <Card>
-                            <CardHeader>
-                                <CardTitle>Live Ecosystem Status</CardTitle>
-                                <CardDescription>Live feed from environmental sensor arrays.</CardDescription>
-                            </CardHeader>
-                            <CardContent className="space-y-4">
-                               <div className='flex items-center justify-between'>
-                                   <div className='flex items-center gap-2'>
-                                       <Waves className="w-5 h-5 text-cyan-400"/>
-                                       <span className="font-medium">Algal Bloom</span>
-                                   </div>
-                                    <Badge variant={getEcosystemBadge(algalBloomStatus).variant} className="flex items-center gap-1.5 min-w-[90px] justify-center">
-                                       {getEcosystemBadge(algalBloomStatus).icon}
-                                       {algalBloomStatus}
-                                    </Badge>
-                               </div>
-                               <div className='flex items-center justify-between'>
-                                   <div className='flex items-center gap-2'>
-                                       <Siren className="w-5 h-5 text-yellow-400"/>
-                                       <span className="font-medium">Invasive Species</span>
-                                   </div>
-                                    <Badge variant={getEcosystemBadge(invasiveSpeciesStatus).variant} className="flex items-center gap-1.5 min-w-[90px] justify-center">
-                                         {getEcosystemBadge(invasiveSpeciesStatus).icon}
-                                         {invasiveSpeciesStatus}
-                                    </Badge>
-                               </div>
-                               <div className='flex items-center justify-between'>
-                                   <div className='flex items-center gap-2'>
-                                       <Zap className="w-5 h-5 text-purple-400"/>
-                                       <span className="font-medium">Sensor Network</span>
-                                   </div>
-                                   <Badge variant={getNetworkBadge(sensorNetworkStatus).variant} className="flex items-center gap-1.5 min-w-[90px] justify-center">
-                                        {getNetworkBadge(sensorNetworkStatus).icon}
-                                        {sensorNetworkStatus}
-                                    </Badge>
-                               </div>
-                            </CardContent>
-                        </Card>
-                    </motion.div>
-                </div>
+                <aside className="side">
+                    <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                        <div className="section-title">Recent Activity Log</div>
+                        <div className="activity-log">
+                            <div id="feed" className="feed">
+                                {feed.map((item, i) => <div key={i} className="feed-item">{item}</div>)}
+                            </div>
+                            <div style={{ marginTop: '8px' }} className="stat-row">
+                                <div className="stat"><strong>{counts.vessels}</strong>Vessels Tracked</div>
+                                <div className="stat"><strong>{counts.warnings}</strong>Active Warnings</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="card">
+                        <div className="section-title">Live Ecosystem Status</div>
+                        <div className="ecos-row">
+                            <div style={{ padding: '10px' }}>
+                                <div style={{ fontSize: '13px', color: '#9fd8ff', marginBottom: '6px' }}>Algal Bloom</div>
+                                <div id="algaeStatus" style={{ color: ecosystem.algae === 'Active' ? 'var(--danger)' : ecosystem.algae === 'Watch' ? 'var(--warn)' : 'var(--ok)' }}>{ecosystem.algae}</div>
+                            </div>
+                            <div style={{ padding: '10px' }}>
+                                <div style={{ fontSize: '13px', color: '#9fd8ff', marginBottom: '6px' }}>Invasive Species</div>
+                                <div id="invasiveStatus" style={{ color: ecosystem.invasive === 'Clear' ? 'var(--ok)' : 'var(--warn)' }}>{ecosystem.invasive}</div>
+                            </div>
+                        </div>
+                        <div style={{ height: '10px' }}></div>
+                        <div style={{ display: 'flex', gap: '8px', alignItems: 'center', justifyContent: 'space-between' }}>
+                            <div className="section-title">Sensor Network</div>
+                            <div style={{ fontSize: '13px', color: '#9fd8ff' }}>Operational</div>
+                        </div>
+                        <div style={{ marginTop: '8px', display: 'flex', gap: '8px' }}>
+                            <div className="stat" style={{ flex: 1 }}><strong>{ecosystem.buoys}</strong> Buoys Online</div>
+                            <div className="stat" style={{ flex: 1 }}><strong>{ecosystem.coverage}%</strong> Coverage</div>
+                        </div>
+                    </div>
+
+                    <div className="card">
+                        <div className="section-title">Live Ticker</div>
+                        <div className="ticker"><div id="tickerInner" className="ticker-inner">{ticker}</div></div>
+                        <div style={{ height: '8px' }}></div>
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                            <div className="legend"><div className="dot green"></div>Clear <div style={{ width: '8px' }}></div><div className="dot yellow"></div>Watch <div style={{ width: '8px' }}></div><div className="dot red"></div>Alert</div>
+                            <div className="footer-note">Gov Command Mock • Simulated Live Data</div>
+                        </div>
+                    </div>
+                </aside>
             </div>
-        </DashboardShell>
+        </>
     );
-}
+
+    
