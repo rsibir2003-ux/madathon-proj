@@ -23,10 +23,14 @@ type InteractiveMapProps = {
     vessels: Vessel[];
 };
 
+const getStatusColor = (status: string) => {
+    if (status === 'alert') return 'var(--danger)';
+    if (status === 'watch') return 'var(--warn)';
+    return 'var(--accent)';
+}
+
 const makeIcon = (status: string) => {
-    let color = 'var(--accent)';
-    if (status === 'alert') color = 'var(--danger)';
-    if (status === 'watch') color = 'var(--warn)';
+    const color = getStatusColor(status);
     const html = `<div class="pulse" style="background:${color}"></div>`;
     return divIcon({ html, className: 'ai-icon', iconSize: [18, 18], iconAnchor: [9, 9] });
 };
@@ -55,6 +59,7 @@ const MapUpdater = ({ vessels }: { vessels: Vessel[] }) => {
             markers.addLayer(m);
 
             if (v.trail.length > 1) {
+                const color = getStatusColor(v.status);
                 const pl = L.polyline(v.trail as LatLngExpression[], { weight: 2, opacity: 0.6, color: color });
                 markers.addLayer(pl);
             }
