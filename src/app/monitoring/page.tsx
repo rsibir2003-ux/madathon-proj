@@ -17,8 +17,9 @@ type NetworkStatus = 'Operational' | 'Degraded' | 'Offline';
 
 const getAISAlertStatus = (vessel: any) => {
     // Basic heuristics for alerts. This would be much more complex in a real system.
-    if (vessel.sog > 15) return { status: 'Warning', reason: 'High speed in potential fishing zone' };
-    if (vessel.nav_status_code === 1) return { status: 'Warning', reason: 'Anchored in shipping lane' };
+    if (vessel.SPEED > 15 && vessel.NAV_STATUS === 'Fishing') return { status: 'Violation', reason: 'High-speed trawling detected.' };
+    if (vessel.SPEED < 1 && vessel.NAV_STATUS === 'Under way' && vessel.COURSE === 0) return { status: 'Warning', reason: 'Vessel is adrift.' };
+    if (vessel.NAV_STATUS === 'At anchor' && vessel.LAT > 10.5) return { status: 'Warning', reason: 'Anchored in a high-traffic shipping lane.' };
     return { status: 'Clear', reason: undefined };
 }
 
@@ -77,7 +78,7 @@ export default function MonitoringPage() {
 
         const ecosystemInterval = setInterval(() => {
             setAlgalBloomStatus(Math.random() < 0.1 ? 'Warning' : 'Clear');
-            setInvasiveSpeciesStatus(Math.random() < 0.2 ? 'Detected' : 'Clear');
+            setInvasiveSpeciesStatus(Math.random() < 0.05 ? 'Detected' : 'Clear');
             const networkRand = Math.random();
             setSensorNetworkStatus(networkRand < 0.05 ? 'Offline' : networkRand < 0.15 ? 'Degraded' : 'Operational');
         }, 7000); // Update ecosystem status every 7 seconds
@@ -127,14 +128,14 @@ export default function MonitoringPage() {
     return (
         <DashboardShell>
             <div className="grid grid-cols-12 gap-6 h-full">
-                {/* Center Column */}
+                {/* Main Column */}
                 <div className="col-span-12 lg:col-span-8 flex flex-col space-y-6">
                     <motion.div custom={4} initial="hidden" animate="visible" variants={cardVariants} className="flex-grow min-h-[400px] lg:min-h-0">
                          <Card className="h-full">
                             <CardHeader>
-                                <CardTitle>Live AIS Vessel Monitoring</CardTitle>
+                                <CardTitle>Live Mission Control: Arabian Sea</CardTitle>
                                 <CardDescription>
-                                    Real-time vessel tracking in the Arabian Sea off the Kerala coast.
+                                    Real-time data fusion from AIS, satellite, and autonomous sensor arrays.
                                 </CardDescription>
                             </CardHeader>
                             <CardContent className="h-[calc(100%-4rem)]">
@@ -146,8 +147,8 @@ export default function MonitoringPage() {
                     <motion.div custom={5} initial="hidden" animate="visible" variants={cardVariants}>
                         <Card>
                             <CardHeader>
-                                <CardTitle>Recent Vessel Activity</CardTitle>
-                                <CardDescription>Summary of the most recently updated vessel positions.</CardDescription>
+                                <CardTitle>Recent Activity Log</CardTitle>
+                                <CardDescription>Summary of the most recently updated vessel positions and statuses.</CardDescription>
                             </CardHeader>
                             <CardContent>
                                <RecentEventsTable events={vessels.slice(0, 5)} />
@@ -162,10 +163,10 @@ export default function MonitoringPage() {
                         <KpiCard title="Vessels Tracked" value={String(vessels.length)} change="" changeType="neutral" />
                     </motion.div>
                      <motion.div custom={1} initial="hidden" animate="visible" variants={cardVariants}>
-                        <KpiCard title="Active Warnings" value={String(warningCount)} change="" changeType="neutral" />
+                        <KpiCard title="Active Warnings" value={String(warningCount)} change={warningCount > 0 ? `+${warningCount}`: ''} changeType={warningCount > 0 ? "increase" : "neutral"} />
                     </motion.div>
                      <motion.div custom={2} initial="hidden" animate="visible" variants={cardVariants}>
-                        <KpiCard title="Potential Violations" value={String(violationCount)} change="" changeType="neutral" />
+                        <KpiCard title="Potential Violations" value={String(violationCount)} change={violationCount > 0 ? `+${violationCount}`: ''} changeType={violationCount > 0 ? "decrease" : "neutral"} />
                     </motion.div>
                      <motion.div custom={7} initial="hidden" animate="visible" variants={cardVariants}>
                         <Card>

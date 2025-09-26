@@ -83,8 +83,8 @@ const InteractiveMapContent = ({ events }: InteractiveMapProps) => {
         try {
             const result = await handleRealTimeDecision({
                 eventDescription: `Vessel ${event.vesselName} (${event.vesselId}) reported ${event.activity} activity.`,
-                oceanographicData: `Location: ${event.latitude}, ${event.longitude}. Status: ${event.alertStatus}.`,
-                fisheriesData: `Species: ${event.speciesCaught || 'N/A'}, Weight: ${event.catchWeightKg} kg.`
+                oceanographicData: `Location: ${event.latitude}, ${event.longitude}. Status: ${event.alertStatus}. Reason: ${event.alertReason}`,
+                fisheriesData: `Vessel has a history of operating in restricted zones.`
             });
             setAnalysisResult(result);
         } catch (error) {
@@ -109,7 +109,8 @@ const InteractiveMapContent = ({ events }: InteractiveMapProps) => {
                         <div><span className="font-semibold">Vessel ID:</span> {event.vesselId} ({event.vesselFlag})</div>
                         <div><span className="font-semibold">Activity:</span> {event.activity}</div>
                         <div><span className="font-semibold">Status:</span> <Badge variant={getBadgeVariant(event.alertStatus)}>{event.alertStatus}</Badge></div>
-                        <Button size="sm" className="w-full" onClick={() => handleAnalyze(event)}>Analyze with AI</Button>
+                        {event.alertReason && <div className='text-yellow-400'><span className="font-semibold">Reason:</span> {event.alertReason}</div>}
+                        <Button size="sm" className="w-full" onClick={() => handleAnalyze(event)}>Request AI Decision Support</Button>
                     </div>
                 </Popup>
             </Marker>
@@ -118,7 +119,7 @@ const InteractiveMapContent = ({ events }: InteractiveMapProps) => {
             <Dialog open={!!selectedEvent} onOpenChange={(isOpen) => !isOpen && handleCloseDialog()}>
                 <DialogContent className="sm:max-w-[500px]">
                     <DialogHeader>
-                        <DialogTitle>AI Decision Support</DialogTitle>
+                        <DialogTitle>AI Mission Support</DialogTitle>
                         <DialogDescription>
                             AI-powered analysis for event involving vessel {selectedEvent?.vesselName}.
                         </DialogDescription>
@@ -127,8 +128,8 @@ const InteractiveMapContent = ({ events }: InteractiveMapProps) => {
                         {isAnalysisLoading && <div className="flex items-center justify-center h-40"><Loader2 className="h-8 w-8 animate-spin" /></div>}
                         {analysisResult && (
                              <div className="space-y-4">
-                                <div className="p-4 bg-accent/20 border-l-4 border-accent">
-                                    <h4 className="font-semibold flex items-center gap-2"><Lightbulb className="text-accent" /> Recommendation</h4>
+                                <div className="p-4 bg-primary/10 border-l-4 border-primary">
+                                    <h4 className="font-semibold flex items-center gap-2 text-primary"><Lightbulb /> Recommended Action</h4>
                                     <p className="mt-1 text-lg font-semibold">{analysisResult.recommendation}</p>
                                 </div>
                                 <Separator/>
@@ -151,7 +152,7 @@ export function InteractiveMap(props: InteractiveMapProps) {
     return (
         <MapContainer center={center} zoom={8} style={{ height: "100%", width: "100%" }}>
             <TileLayer
-                attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+                attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
                 url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
             />
             <InteractiveMapContent {...props} />
