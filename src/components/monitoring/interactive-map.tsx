@@ -1,6 +1,6 @@
 
 'use client'
-import React, { useEffect } from "react";
+import React, { useEffect, useRef } from "react";
 import { MapContainer, TileLayer, useMap } from "react-leaflet";
 import { divIcon, LatLngExpression } from 'leaflet';
 import 'leaflet/dist/leaflet.css';
@@ -26,7 +26,7 @@ type InteractiveMapProps = {
 const getStatusColor = (status: string) => {
     if (status === 'alert') return 'var(--danger)';
     if (status === 'watch') return 'var(--warn)';
-    return 'var(--accent)';
+    return 'var(--ok)';
 }
 
 const makeIcon = (status: string) => {
@@ -37,9 +37,15 @@ const makeIcon = (status: string) => {
 
 const MapUpdater = ({ vessels }: { vessels: Vessel[] }) => {
     const map = useMap();
+    const markersRef = useRef<L.MarkerClusterGroup | null>(null);
 
     useEffect(() => {
-        const markers = L.markerClusterGroup({ chunkedLoading: true, maxClusterRadius: 60 });
+        if (!markersRef.current) {
+            markersRef.current = L.markerClusterGroup({ chunkedLoading: true, maxClusterRadius: 60 });
+            map.addLayer(markersRef.current);
+        }
+        const markers = markersRef.current;
+        markers.clearLayers();
         
         for (const v of vessels) {
             const ic = makeIcon(v.status);
@@ -65,11 +71,6 @@ const MapUpdater = ({ vessels }: { vessels: Vessel[] }) => {
             }
         }
         
-        map.addLayer(markers);
-
-        return () => {
-            map.removeLayer(markers);
-        }
     }, [vessels, map]);
 
     return null;
@@ -83,7 +84,7 @@ export function InteractiveMap({ vessels }: InteractiveMapProps) {
     },[])
 
     return (
-        <MapContainer center={[20.5, 79.0]} zoom={4} style={{ height: "100%", width: "100%" }} zoomControl={false}>
+        <MapContainer center={[15.5, 79.0]} zoom={5} style={{ height: "100%", width: "100%" }} zoomControl={false}>
             <TileLayer
                 url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
                 attribution=''
