@@ -21,7 +21,6 @@ import {
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import { usePathname } from 'next/navigation';
 import {
-  AlertTriangle,
   BarChart,
   Bell,
   Database,
@@ -51,8 +50,6 @@ const getPageTitle = (pathname: string) => {
       return { title: 'Correlation Analysis', icon: BarChart };
     case '/reports':
       return { title: 'Report Generation', icon: FileText };
-    case '/monitoring':
-      return { title: 'Real-Time Monitoring', icon: AlertTriangle };
     case '/taxonomy':
       return { title: 'Taxonomy', icon: Fish };
     case '/otoliths':

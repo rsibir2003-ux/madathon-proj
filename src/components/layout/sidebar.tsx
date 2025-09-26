@@ -12,7 +12,6 @@ import {
   SidebarGroupLabel
 } from '@/components/ui/sidebar';
 import {
-  AlertTriangle,
   BarChart,
   Database,
   Dna,
@@ -27,7 +26,6 @@ import { usePathname } from 'next/navigation';
 
 const coreNavItems = [
   { href: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
-  { href: '/monitoring', icon: AlertTriangle, label: 'Real-Time Monitoring' },
 ];
 
 const dataNavItems = [
