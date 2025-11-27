@@ -9,6 +9,7 @@
 
 
 
+
 export type OtolithSample = {
   id: string;
   species: string;
@@ -30,8 +31,8 @@ export type OtolithSample = {
 };
 
 const analysts = ['Dr. Aris', 'Dr. Chen', 'Dr. Boyer'];
-const locations = ['North Sea', 'Baltic Sea', 'English Channel', 'Bay of Biscay', 'Celtic Sea', 'Mediterranean Sea', 'Adriatic Sea', 'Alboran Sea', 'Irish Sea', 'Black Sea'];
-const speciesList = ['Gadus morhua', 'Salmo salar', 'Pleuronectes platessa', 'Merluccius merluccius', 'Scomber scombrus', 'Thunnus thynnus', 'Engraulis encrasicolus', 'Sardina pilchardus', 'Lophius piscatorius', 'Dicentrarchus labrax'];
+const otolithLocations = ['North Sea', 'Baltic Sea', 'English Channel', 'Bay of Biscay', 'Celtic Sea', 'Mediterranean Sea', 'Adriatic Sea', 'Alboran Sea', 'Irish Sea', 'Black Sea'];
+const otolithSpecies = ['Gadus morhua', 'Salmo salar', 'Pleuronectes platessa', 'Merluccius merluccius', 'Scomber scombrus', 'Thunnus thynnus', 'Engraulis encrasicolus', 'Sardina pilchardus', 'Lophius piscatorius', 'Dicentrarchus labrax'];
 
 const generateOtolithData = (count: number): OtolithSample[] => {
   const data: OtolithSample[] = [];
@@ -44,9 +45,9 @@ const generateOtolithData = (count: number): OtolithSample[] => {
 
     data.push({
       id: `OT${String(i + 1).padStart(3, '0')}`,
-      species: speciesList[i % speciesList.length],
+      species: otolithSpecies[i % otolithSpecies.length],
       collectionDate: collectionDate.toLocaleDateString('en-CA'),
-      location: locations[i % locations.length],
+      location: otolithLocations[i % otolithLocations.length],
       imageId: `otolith${(i % 10) + 1}`,
       ageYears: age,
       lengthMm: Math.round(length),
@@ -86,7 +87,6 @@ const generateSiteData = (siteId: string, siteName: string, region: string, lat:
     const date = new Date(today);
     date.setDate(today.getDate() - (numDays - 1 - i));
     
-    // Create a slow-moving sine wave over the 90 days for the core metrics
     const dayOfYearSin = Math.sin((i / numDays) * Math.PI * 2);
     const dayOfYearCos = Math.cos((i / numDays) * Math.PI * 2);
 
@@ -113,7 +113,6 @@ const generateSiteData = (siteId: string, siteName: string, region: string, lat:
 
 
 export const oceanHealthDataBySite = {
-  // Kerala Coast
   thiruvananthapuram: generateSiteData('thiruvananthapuram', 'Thiruvananthapuram', 'Laccadive Sea', 8.5241, 76.9366, 28.5, 34.2, 5.6),
   kollam: generateSiteData('kollam', 'Kollam', 'Laccadive Sea', 8.8932, 76.6141, 28.7, 34.1, 5.7),
   alappuzha: generateSiteData('alappuzha', 'Alappuzha', 'Laccadive Sea', 9.4981, 76.3388, 28.8, 34.0, 5.8),
@@ -121,20 +120,14 @@ export const oceanHealthDataBySite = {
   kozhikode: generateSiteData('kozhikode', 'Kozhikode', 'Laccadive Sea', 11.2588, 75.7804, 29.2, 33.8, 6.0),
   kannur: generateSiteData('kannur', 'Kannur', 'Laccadive Sea', 11.8745, 75.3704, 29.3, 33.7, 6.1),
   kasaragod: generateSiteData('kasaragod', 'Kasaragod', 'Laccadive Sea', 12.5089, 74.9803, 29.4, 33.6, 6.2),
-
-  // West Coast
   mumbai: generateSiteData('mumbai', 'Mumbai', 'Arabian Sea', 19.0760, 72.8777, 28.2, 35.1, 5.4),
   goa: generateSiteData('goa', 'Goa', 'Arabian Sea', 15.2993, 74.1240, 28.9, 34.8, 5.8),
   mangalore: generateSiteData('mangalore', 'Mangalore', 'Arabian Sea', 12.9141, 74.8560, 29.3, 34.5, 6.0),
   surat: generateSiteData('surat', 'Surat', 'Gulf of Khambhat', 21.1702, 72.8311, 27.9, 35.5, 5.3),
-
-  // East Coast
   chennai: generateSiteData('chennai', 'Chennai', 'Bay of Bengal', 13.0827, 80.2707, 29.5, 33.5, 5.9),
   visakhapatnam: generateSiteData('visakhapatnam', 'Visakhapatnam', 'Bay of Bengal', 17.6868, 83.2185, 29.8, 33.2, 6.1),
   paradip: generateSiteData('paradip', 'Paradip', 'Bay of Bengal', 20.2664, 86.6763, 29.6, 33.0, 6.2),
   haldia: generateSiteData('haldia', 'Haldia', 'Bay of Bengal', 22.0253, 88.0585, 29.1, 32.5, 6.0),
-
-  // Island Territories
   port_blair: generateSiteData('port_blair', 'Port Blair', 'Andaman Sea', 11.6234, 92.7265, 29.1, 33.0, 6.3),
   kavaratti: generateSiteData('kavaratti', 'Kavaratti', 'Laccadive Sea', 10.5669, 72.6417, 29.5, 34.0, 6.5),
 };
@@ -154,60 +147,37 @@ export const speciesSightingsData = [
 
 export const otolithData = generateOtolithData(40);
 
-export const ednaData = [
-  { id: 'EDNA001', sequenceId: 'MW134589.1', collectionDate: '2023-09-10', location: 'Arabian Sea', speciesDetected: 'Thunnus albacares', assayTarget: 'COI', ctValue: 22.5, confidence: 99.8 },
-  { id: 'EDNA002', sequenceId: 'MW134590.1', collectionDate: '2023-09-11', location: 'Arabian Sea', speciesDetected: 'Sardinella longiceps', assayTarget: '12S', ctValue: 25.1, confidence: 99.5 },
-  { id: 'EDNA003', sequenceId: 'AP012345.1', collectionDate: '2023-09-15', location: 'Bay of Bengal', speciesDetected: 'Rastrelliger kanagurta', assayTarget: 'COI', ctValue: 21.3, confidence: 99.9 },
-  { id: 'EDNA004', sequenceId: 'GU543210.1', collectionDate: '2023-09-18', location: 'Laccadive Sea', speciesDetected: 'Lethrinus nebulosus', assayTarget: '16S', ctValue: 28.9, confidence: 98.2 },
-  { id: 'EDNA005', sequenceId: 'JX123456.1', collectionDate: '2023-10-02', location: 'Andaman Sea', speciesDetected: 'Pampus argenteus', assayTarget: 'COI', ctValue: 24.6, confidence: 99.1 },
-  { id: 'EDNA006', sequenceId: 'KY789012.1', collectionDate: '2023-10-05', location: 'Timor Sea', speciesDetected: 'Lates calcarifer', assayTarget: '12S', ctValue: 29.1, confidence: 97.5 },
-  { id: 'EDNA007', sequenceId: 'MZ345678.1', collectionDate: '2023-10-12', location: 'Arafura Sea', speciesDetected: 'Epinephelus coioides', assayTarget: 'COI', ctValue: 26.3, confidence: 98.8 },
-  { id: 'EDNA008', sequenceId: 'NC901234.1', collectionDate: '2023-10-20', location: 'Banda Sea', speciesDetected: 'Katsuwonus pelamis', assayTarget: '12S', ctValue: 19.8, confidence: 99.9 },
-  { id: 'EDNA009', sequenceId: 'OM456789.1', collectionDate: '2023-11-01', location: 'Celebes Sea', speciesDetected: 'Decapterus russelli', assayTarget: 'COI', ctValue: 23.9, confidence: 99.6 },
-  { id: 'EDNA010', sequenceId: 'PQ012345.1', collectionDate: '2023-11-10', location: 'Sulu Sea', speciesDetected: 'Stolephorus indicus', assayTarget: '16S', ctValue: 20.5, confidence: 99.7 },
-  { id: 'EDNA011', sequenceId: 'OK548912.1', collectionDate: '2023-11-12', location: 'Arabian Sea', speciesDetected: 'Carcharhinus leucas', assayTarget: 'COI', ctValue: 31.2, confidence: 96.5 },
-  { id: 'EDNA012', sequenceId: 'OK548913.1', collectionDate: '2023-11-15', location: 'Bay of Bengal', speciesDetected: 'Unidentified Bacterium', assayTarget: '16S', ctValue: 18.4, confidence: 92.1 },
-  { id: 'EDNA013', sequenceId: 'OK548914.1', collectionDate: '2023-11-18', location: 'Laccadive Sea', speciesDetected: 'Pterois miles', assayTarget: 'COI', ctValue: 27.8, confidence: 99.4 },
-  { id: 'EDNA014', sequenceId: 'OK548915.1', collectionDate: '2023-11-20', location: 'Arabian Sea', speciesDetected: 'Sardinella gibbosa', assayTarget: '12S', ctValue: 24.1, confidence: 98.9 },
-  { id: 'EDNA015', sequenceId: 'OK548916.1', collectionDate: '2023-11-25', location: 'Bay of Bengal', speciesDetected: 'Acanthaster planci', assayTarget: 'COI', ctValue: 33.5, confidence: 95.0 },
-  { id: 'EDNA016', sequenceId: 'OK548917.1', collectionDate: '2023-12-01', location: 'Maldives', speciesDetected: 'Holothuria atra', assayTarget: '16S', ctValue: 26.8, confidence: 98.5 },
-  { id: 'EDNA017', sequenceId: 'OK548918.1', collectionDate: '2023-12-03', location: 'Sri Lanka Shelf', speciesDetected: 'Panulirus homarus', assayTarget: 'COI', ctValue: 30.1, confidence: 97.8 },
-  { id: 'EDNA018', sequenceId: 'OK548919.1', collectionDate: '2023-12-05', location: 'Somali Coast', speciesDetected: 'Carcharhinus longimanus', assayTarget: '12S', ctValue: 32.4, confidence: 96.2 },
-  { id: 'EDNA019', sequenceId: 'OK548920.1', collectionDate: '2023-12-10', location: 'Gulf of Mannar', speciesDetected: 'Dugong dugon', assayTarget: 'COI', ctValue: 34.0, confidence: 95.5 },
-  { id: 'EDNA020', sequenceId: 'OK548921.1', collectionDate: '2023-12-12', location: 'Palk Bay', speciesDetected: 'Chelonia mydas', assayTarget: '16S', ctValue: 31.5, confidence: 97.1 },
-  { id: 'EDNA021', sequenceId: 'OK548922.1', collectionDate: '2023-12-15', location: 'Arabian Sea', speciesDetected: 'Mobula birostris', assayTarget: 'COI', ctValue: 33.8, confidence: 95.8 },
-  { id: 'EDNA022', sequenceId: 'OK548923.1', collectionDate: '2023-12-18', location: 'Laccadive Sea', speciesDetected: 'Rhincodon typus', assayTarget: '12S', ctValue: 35.1, confidence: 94.9 },
-  { id: 'EDNA023', sequenceId: 'OK548924.1', collectionDate: '2023-12-20', location: 'Bay of Bengal', speciesDetected: 'Vibrio sp.', assayTarget: '16S', ctValue: 20.1, confidence: 99.0 },
-  { id: 'EDNA024', sequenceId: 'OK548925.1', collectionDate: '2024-01-22', location: 'Andaman Sea', speciesDetected: 'Acropora millepora', assayTarget: 'COI', ctValue: 28.2, confidence: 98.3 },
-  { id: 'EDNA025', sequenceId: 'OK548926.1', collectionDate: '2024-01-25', location: 'Arabian Sea', speciesDetected: 'Scomberomorus commerson', assayTarget: 'COI', ctValue: 23.4, confidence: 99.7 },
-  { id: 'EDNA026', sequenceId: 'OK548927.1', collectionDate: '2024-02-02', location: 'Laccadive Sea', speciesDetected: 'Epinephelus fuscoguttatus', assayTarget: '12S', ctValue: 29.5, confidence: 97.9 },
-  { id: 'EDNA027', sequenceId: 'OK548928.1', collectionDate: '2024-02-05', location: 'Bay of Bengal', speciesDetected: 'Portunus pelagicus', assayTarget: '16S', ctValue: 26.6, confidence: 98.7 },
-  { id: 'EDNA028', sequenceId: 'OK548929.1', collectionDate: '2024-02-08', location: 'Arabian Sea', speciesDetected: 'Auxis thazard', assayTarget: 'COI', ctValue: 22.9, confidence: 99.8 },
-  { id: 'EDNA029', sequenceId: 'OK548930.1', collectionDate: '2024-02-10', location: 'Maldives', speciesDetected: 'Pocillopora damicornis', assayTarget: 'COI', ctValue: 30.5, confidence: 97.2 },
-  { id: 'EDNA030', sequenceId: 'OK548931.1', collectionDate: '2024-02-14', location: 'Sri Lanka Shelf', speciesDetected: 'Lutjanus gibbus', assayTarget: '12S', ctValue: 28.0, confidence: 98.4 },
-  { id: 'EDNA031', sequenceId: 'OK548932.1', collectionDate: '2024-02-18', location: 'Somali Coast', speciesDetected: 'Unidentified Dinoflagellate', assayTarget: '18S', ctValue: 24.8, confidence: 93.4 },
-  { id: 'EDNA032', sequenceId: 'OK548933.1', collectionDate: '2024-02-22', location: 'Gulf of Mannar', speciesDetected: 'Siganus javus', assayTarget: 'COI', ctValue: 27.1, confidence: 98.6 },
-  { id: 'EDNA033', sequenceId: 'OK548934.1', collectionDate: '2024-02-25', location: 'Palk Bay', speciesDetected: 'Stichopus chloronotus', assayTarget: '16S', ctValue: 31.8, confidence: 96.8 },
-  { id: 'EDNA034', sequenceId: 'OK548935.1', collectionDate: '2024-02-28', location: 'Arabian Sea', speciesDetected: 'Tursiops truncatus', assayTarget: '12S', ctValue: 34.5, confidence: 95.2 },
-  { id: 'EDNA035', sequenceId: 'OK548936.1', collectionDate: '2024-03-01', location: 'Laccadive Sea', speciesDetected: 'Sardinella albella', assayTarget: 'COI', ctValue: 23.1, confidence: 99.7 },
-  { id: 'EDNA036', sequenceId: 'OK548937.1', collectionDate: '2024-03-04', location: 'Bay of Bengal', speciesDetected: 'Megalops cyprinoides', assayTarget: '12S', ctValue: 30.8, confidence: 97.0 },
-  { id: 'EDNA037', sequenceId: 'OK548938.1', collectionDate: '2024-03-07', location: 'Andaman Sea', speciesDetected: 'Unidentified Copepod', assayTarget: '18S', ctValue: 25.5, confidence: 94.1 },
-  { id: 'EDNA038', sequenceId: 'OK548939.1', collectionDate: '2024-03-10', location: 'Arabian Sea', speciesDetected: 'Stenella longirostris', assayTarget: '12S', ctValue: 33.3, confidence: 96.1 },
-  { id: 'EDNA039', sequenceId: 'OK548940.1', collectionDate: '2024-03-12', location: 'Maldives', speciesDetected: 'Amphiprion clarkii', assayTarget: 'COI', ctValue: 26.1, confidence: 99.0 },
-  { id: 'EDNA040', sequenceId: 'OK548941.1', collectionDate: '2024-03-15', location: 'Sri Lanka Shelf', speciesDetected: 'Eretmochelys imbricata', assayTarget: 'COI', ctValue: 32.9, confidence: 96.3 },
-  { id: 'EDNA041', sequenceId: 'OK548942.1', collectionDate: '2024-03-18', location: 'Somali Coast', speciesDetected: 'Thalassoma lunare', assayTarget: '12S', ctValue: 28.7, confidence: 98.1 },
-  { id: 'EDNA042', sequenceId: 'OK548943.1', collectionDate: '2024-03-20', location: 'Gulf of Mannar', speciesDetected: 'Penaeus monodon', assayTarget: '16S', ctValue: 29.8, confidence: 97.6 },
-  { id: 'EDNA043', sequenceId: 'OK548944.1', collectionDate: '2024-03-22', location: 'Palk Bay', speciesDetected: 'Ophiothrix (Ophiothrix) purpurea', assayTarget: 'COI', ctValue: 31.0, confidence: 96.9 },
-  { id: 'EDNA044', sequenceId: 'OK548945.1', collectionDate: '2024-03-25', location: 'Arabian Sea', speciesDetected: 'Pseudomonas aeruginosa', assayTarget: '16S', ctValue: 21.7, confidence: 99.2 },
-  { id: 'EDNA045', sequenceId: 'OK548946.1', collectionDate: '2024-03-28', location: 'Laccadive Sea', speciesDetected: 'Aurelia aurita', assayTarget: '18S', ctValue: 30.2, confidence: 97.4 },
-  { id: 'EDNA046', sequenceId: 'OK548947.1', collectionDate: '2024-04-02', location: 'Bay of Bengal', speciesDetected: 'Gymnothorax javanicus', assayTarget: 'COI', ctValue: 32.1, confidence: 96.6 },
-  { id: 'EDNA047', sequenceId: 'OK548948.1', collectionDate: '2024-04-05', location: 'Andaman Sea', speciesDetected: 'Tridacna gigas', assayTarget: '16S', ctValue: 33.0, confidence: 96.0 },
-  { id: 'EDNA048', sequenceId: 'OK548949.1', collectionDate: '2024-04-08', location: 'Arabian Sea', speciesDetected: 'Arius thalassinus', assayTarget: '12S', ctValue: 27.5, confidence: 98.5 },
-  { id: 'EDNA049', sequenceId: 'OK548950.1', collectionDate: '2024-04-10', location: 'Maldives', speciesDetected: 'Galeocerdo cuvier', assayTarget: 'COI', ctValue: 34.8, confidence: 95.1 },
-  { id: 'EDNA050', sequenceId: 'OK548951.1', collectionDate: '2024-04-12', location: 'Sri Lanka Shelf', speciesDetected: 'Unidentified Diatom', assayTarget: '18S', ctValue: 23.8, confidence: 94.5 },
-  { id: 'EDNA051', sequenceId: 'OK548952.1', collectionDate: '2024-04-15', location: 'Somali Coast', speciesDetected: 'Platax teira', assayTarget: 'COI', ctValue: 29.3, confidence: 98.0 },
-];
+const ednaSpecies = ['Thunnus albacares', 'Sardinella longiceps', 'Rastrelliger kanagurta', 'Lethrinus nebulosus', 'Pampus argenteus', 'Lates calcarifer', 'Epinephelus coioides', 'Katsuwonus pelamis', 'Carcharhinus leucas', 'Pterois miles', 'Dugong dugon', 'Chelonia mydas', 'Vibrio sp.', 'Unidentified Dinoflagellate'];
+const ednaLocations = ['Arabian Sea', 'Bay of Bengal', 'Laccadive Sea', 'Andaman Sea', 'Maldives', 'Somali Coast', 'Gulf of Mannar', 'Palk Bay', 'Sri Lanka Shelf'];
+const assayTargets = ['COI', '12S', '16S', '18S'];
 
+const generateEdnaData = (count: number) => {
+  const data = [];
+  for (let i = 0; i < count; i++) {
+    const species = ednaSpecies[i % ednaSpecies.length];
+    const isKnownSpecies = !species.toLowerCase().includes('unidentified');
+    const confidence = isKnownSpecies ? parseFloat((97 + Math.random() * 2.9).toFixed(1)) : parseFloat((90 + Math.random() * 5).toFixed(1));
+    const ctValue = parseFloat((20 + Math.random() * 15).toFixed(1));
+    const collectionDate = new Date(2023, 0, 1);
+    collectionDate.setDate(collectionDate.getDate() + Math.floor(Math.random() * 450));
+    const sequenceId = `${['MW', 'AP', 'GU', 'JX', 'KY', 'MZ', 'NC', 'OK'][i % 8]}${Math.floor(100000 + Math.random() * 900000)}.1`;
+
+    data.push({
+      id: `EDNA${String(i + 1).padStart(3, '0')}`,
+      sequenceId: sequenceId,
+      collectionDate: collectionDate.toLocaleDateString('en-CA'),
+      location: ednaLocations[i % ednaLocations.length],
+      speciesDetected: species,
+      assayTarget: assayTargets[i % assayTargets.length],
+      ctValue: ctValue,
+      confidence: confidence,
+    });
+  }
+  return data;
+};
+
+
+export const ednaData = generateEdnaData(200);
 
 export const acousticData = [
   { transectId: 'TR001', date: '2023-11-01T10:00:00Z', area: 'Area 5', frequency: '38 kHz', svMean: -65.2, biomassEst: 1200.5, targetSpecies: 'Sardine', depth: 50, nasc: 5000 },
