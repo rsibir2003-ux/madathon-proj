@@ -53,7 +53,7 @@ export function AppSidebar() {
       <SidebarHeader>
         <div className="flex items-center gap-2">
           <Icons.logo className="h-8 w-8 text-primary" />
-          <span className="text-lg font-semibold text-primary">AquaInsight</span>
+          <span className="text-lg font-semibold text-primary">OceanIntel</span>
         </div>
       </SidebarHeader>
       <SidebarContent>

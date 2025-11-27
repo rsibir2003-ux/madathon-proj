@@ -1,12 +1,12 @@
-# AquaInsight: Architectural & Data Flow
+# OceanIntel: Architectural & Data Flow
 
-This document details the end-to-end flow of data and user interaction within the AquaInsight platform. It follows the journey from raw data ingestion to the generation of AI-powered intelligence.
+This document details the end-to-end flow of data and user interaction within the OceanIntel platform. It follows the journey from raw data ingestion to the generation of AI-powered intelligence.
 
 ---
 
 ## The Core Principle: From Raw Data to Actionable Intelligence
 
-The fundamental flow of AquaInsight can be summarized in four key stages:
+The fundamental flow of OceanIntel can be summarized in four key stages:
 
 1.  **INGEST:** Acquiring raw data from diverse, fragmented sources.
 2.  **UNIFY:** Standardizing and storing this data in a centralized, analysis-ready repository.
@@ -44,4 +44,4 @@ This is where the user's request is turned into an AI task.
 1.  **Returning Data to the UI:** The Genkit flow passes the structured JSON result back to the Server Action, which in turn returns it to the **AnalysisForm** component on the frontend.
 2.  **Displaying the Report:** The React component updates its state with the new data, and the results are instantly rendered in the formatted AI Analysis Report card for the user to review.
 
-This entire workflow—from a simple text input to a detailed, AI-generated report—is how AquaInsight transforms raw data into actionable intelligence. The use of Server Actions and Genkit provides a secure and scalable architecture for integrating powerful AI capabilities directly into the user experience.
+This entire workflow—from a simple text input to a detailed, AI-generated report—is how OceanIntel transforms raw data into actionable intelligence. The use of Server Actions and Genkit provides a secure and scalable architecture for integrating powerful AI capabilities directly into the user experience.

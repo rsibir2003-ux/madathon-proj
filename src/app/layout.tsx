@@ -6,7 +6,7 @@ import 'leaflet/dist/leaflet.css';
 import { MotionConfig } from "framer-motion"
 
 export const metadata: Metadata = {
-  title: 'AquaInsight',
+  title: 'OceanIntel',
   description: 'AI-driven Unified Data Platform for Oceanographic, Fisheries, and Molecular Biodiversity Insights',
 };
 

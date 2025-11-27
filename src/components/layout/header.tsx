@@ -65,7 +65,7 @@ const getPageTitle = (pathname: string) => {
     case '/dna-analysis':
         return { title: 'DNA Analysis', icon: Dna };
     default:
-      return { title: 'AquaInsight', icon: LayoutDashboard };
+      return { title: 'OceanIntel', icon: LayoutDashboard };
   }
 };
 

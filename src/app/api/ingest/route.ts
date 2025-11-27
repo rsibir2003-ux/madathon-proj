@@ -54,7 +54,7 @@ export async function POST(req: Request) {
     });
 
     await client.connect();
-    const db = client.db("AquaInsight");
+    const db = client.db("OceanIntel");
     const collection = db.collection('ocean_data');
 
     const result = await collection.insertMany(timestampedRecords);

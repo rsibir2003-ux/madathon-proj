@@ -1,4 +1,4 @@
-# **App Name**: AquaInsight
+# **App Name**: OceanIntel
 
 ## Core Features:
 
